@@ -507,6 +507,7 @@ compared; the seed Q (`-v`) and first gradient (`-vv`) are printed only because 
 | SIM-2 seeded GTR20, laptop demonstration: a seeded fit's training lnL against the truth's (oracle) | not lower | 046 (Peter, 2026-11-24) |
 | SIM-2 seeded GTR20 in `analyze`: datasets against round 1's (gene SHA-256; masked, `data.json`'s file hashes and `curve_sha256`); gtr20f frequencies against round 1's; gtr20pi frequencies against π* | identical; equal at the checkpoint's 10 digits; equal at 10 digits | 046 (Peter, 2026-11-24) |
 | SIM-2 seeded GTR20 in `analyze`: R0 unmasked gtr20pi training lnL against the truth's | reported; a shortfall read against the same data's relaxed refit; the check of range limitation since the ceiling row became reported | 046 (Peter, 2026-11-24) |
+| SIM-2 `analyze`: GTR20 rate metrics rebuilt from the metrics record's exchangeabilities and frequencies (truth from `pipeline.truth`) against the recorded ones, which the floor-held split rests on | every scalar within 1e-9 absolute | SIM-2 commit 4 (Peter, 2026-11-25, with its plan) |
 
 h_k is the step's displacement (`CODE_PLAN.md` section 2.1); for the export's central differences,
 h⁺_k + h⁻_k. S4 applies the compiled-Q row to the exported Q and the residual row to its file. The

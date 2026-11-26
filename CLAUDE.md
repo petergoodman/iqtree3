@@ -166,9 +166,12 @@ cmake --build ~/iqtree3-build -j 4
         (with `--write-fixture` it writes `sim/fixtures/sim2_crossmachine.json`);
       - `sim2.py run --smoke --skip-checks --out DIR --shard 1 --shards 1 --cores 12 --curve FILE ...`
         (the smoke run);
-      - `sim2.py collect --out RUNDIR`.
+      - `sim2.py collect --out RUNDIR`;
+      - `sim2.py analyze --main TARBALL [--seeded TARBALL] --git git.exe` (laptop only; the only step that
+        imports matplotlib).
     - On Puma, through `sim/slurm/sim2.sbatch SHARD SHARDS RUNDIR FROZEN GATE CLONE` (runbook steps 4
-      and 5), with `--git git`.
+      and 5), with `--git git`. No `git pull` in Puma's clone while jobs run from it: each phase starts from
+      the clone's scripts.
     - CLOAK's curve: `sim/cloak.py run --balibase ~/iqtree3-data/raw/balibase/BAliBASE_R1-5.tar.gz
       --cloak-dir ~/iqtree3-data/tools/muscle-cloak-v0.3.0`, resumable with `--out` on the same
       directory; then `cloak.py curve --run RUNDIR` with the same two paths. It writes

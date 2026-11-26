@@ -1,11 +1,11 @@
 # Plan: π-constrained non-reversible amino-acid models
 
-> **Status, 2026-11-24: S0 to S5 complete, so gates G0 to G3 and G4 as reduced by D01 are met (one
+> **Status, 2026-11-25: S0 to S5 complete, so gates G0 to G3 and G4 as reduced by D01 are met (one
 > S5 comparison failed, counted and accepted by Peter; its cause, retired risk 27, settled by
 > decision 039's revision) and the branch is the first release
 > candidate; SIM-1, the first simulation slice (decision 040), closed 2026-11-18; SIM-2's five shards
-> ran 2026-11-21 to 24, its seeded GTR20 arm (decision 046) coded and calibrated, its Puma jobs next;
-> approach accepted by the IQ-TREE maintainers (reported by Peter, 2026-10-01).**
+> ran 2026-11-21 to 24, its seeded GTR20 arm (decision 046) running on Puma since 2026-11-25, `analyze`
+> written (commit 4); approach accepted by the IQ-TREE maintainers (reported by Peter, 2026-10-01).**
 > Peter owns this document.
 
 This is the project's living core document: what we are building and why, the constraints the
@@ -203,7 +203,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | S4 | G3 | Export, re-import and report | export then `-m FILE` reproduces the log-likelihood of a Level 1 fit; metadata complete; first release candidate | done 2026-10-27 (`a0ebf5cf`); first release candidate |
 | S5 | G4, as reduced by D01 | Independent reference | D10's direct balanced-flux fit in Python (decision 042) passes its known-answer validation; on four small Level 1 problems it reaches, from NQC's start and from NQC's relaxed endpoint, the peak NQC's own chart reaches, within the calibrated line, with every compared fit converged and NQC's endpoints not above that peak; failures counted; comparison report (`CODE_PLAN.md` sections 3.1, 3.3, 4) | done 2026-11-09 (gate at `13799127`); aa_example's A6 failed, labelled "W stopped short", counted and accepted by Peter (risk 27) |
 | SIM-1 | G5 (simulation support), G6 (part) | Simulator check, exact recovery and screen, pipeline and pilot | AliSim's two-taxon exact check (three joint-law configurations, the root composition, frozen and gate binaries byte-identical) passes, or its fallback does; the oracle's NQC objective fitted to exact pattern frequencies returns the true Q in R1 to R6 within decision 021's SIM-1 rows; the screen's 14 fits tabled with flags and follow-ups; bird scaffold committed; pipeline with its reproducibility and wiring checks; pilot run (SIM-2's plan, first listed here, moved to its own session by Peter on 2026-11-18) | done 2026-11-18 (gate record in `CHANGELOG.md`, SIM-1 close; exact recovery passed after R4's counted failure and a solver fix) |
-| SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | planned and approved 2026-11-19 (`docs/agent/archive/SIM2_plan_2026-11-19.md`); five shards run 2026-11-21 to 24, every phase done; the seeded GTR20 arm (decision 046, `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`) coded and calibrated on the laptop 2026-11-24 (p = 0.05), its Puma jobs next, then `analyze` and the close |
+| SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | planned and approved 2026-11-19 (`docs/agent/archive/SIM2_plan_2026-11-19.md`); five shards run 2026-11-21 to 24, every phase done; the seeded GTR20 arm (decision 046, `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`) coded and calibrated on the laptop 2026-11-24 (p = 0.05), its Puma jobs running since 2026-11-25; `analyze` written 2026-11-25, its confirmatory run and the close next |
 | S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started |
 | S7 | G6 | Science | the confirmatory plan's checks, with decision 039's convergence protocol; the parametric bootstraps of decisions 040 and 041 and the gene resampling of π*; G6's remaining conditions | not started |
 
@@ -358,7 +358,8 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   SIM-2's arms: decision 045; specification `CODE_PLAN.md` section 3.8; transport 044; pass lines 021.
 - **SIM-2 (planned and approved 2026-11-19; commits 2 and 3 pushed; its five shards run on Puma from
   `22ef0db7`, 2026-11-21 to 24; the seeded GTR20 arm decided 2026-11-24, coded and calibrated on the laptop
-  the same day, p = 0.05 by Peter; its Puma jobs next):** the design, cells, methods,
+  the same day, p = 0.05 by Peter; pushed, its three Puma jobs running since 2026-11-25; `analyze`, commit 4,
+  written 2026-11-25):** the design, cells, methods,
   Puma execution and Peter's runbooks are `CODE_PLAN.md` section 3.8's "SIM-2's plan" and "SIM-2's seeded
   GTR20 arm"; the task list is section 4. Every NQC fit runs IQ-TREE capped at 20 rounds (stage P), then
   the oracle's climb (stage B, `optimize.stage_b_climb`, "highest found" unless certified; decision 039).
@@ -366,8 +367,10 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   at 100 genes or more stalled before their caps, and none was certified. Cell D's GTR20 arms failed by
   IQ-TREE's range limit (risk 30): they are kept as the "default seed" arm, and decision 046 adds a
   "GTR20 seeded" arm, the primary reversible arm of D's comparison, as its own study and Puma jobs. The
-  read's scripts and outputs: `~/iqtree3-runs/sim2/20261124-round2-read/`. BAliBASE 3.0 is in place
-  (CLAUDE.md, CLOAK). S6's list is written at SIM-2's close.
+  read's scripts and outputs: `~/iqtree3-runs/sim2/20261124-round2-read/`. `sim2.py analyze` (section 3.8)
+  computes the planned summaries, figures and pass lines from the collected records; its development run on
+  round 2's tarball reproduced the round 2 read's cell means (`CHANGELOG.md`, 2026-11-25, fifteenth session).
+  BAliBASE 3.0 is in place (CLAUDE.md, CLOAK). S6's list is written at SIM-2's close.
 - **CR (a side excursion, not a slice; its reuse review done, the consolidation not started):** the
   code consolidation and reuse review behind risk 29, on a side branch (decision 001; `CLAUDE.md`,
   Git). Task list and checks: `CODE_PLAN.md` section 4, CR; investigation:
@@ -385,21 +388,19 @@ SIM-2's five shards are done (rounds 1 and 2, 2026-11-21 to 24; `CHANGELOG.md`, 
 GTR20 arm as its own study and Puma jobs (decision 046; specification `CODE_PLAN.md` 3.8, "SIM-2's seeded
 GTR20 arm"; the approved plan with its review: `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`).
 
-SIM-2 commit 3d is coded and its laptop runs are done (2026-11-24; `CHANGELOG.md`, 2026-11-24, thirteenth
-session): p = 0.05 and a reported ceiling row, both by Peter after the calibration (decisions 021, 046).
+SIM-2 commit 3d is pushed (`e5cc945c`, CI passed): p = 0.05 and a reported ceiling row, both by Peter after the
+calibration (decisions 021, 046). The seeded arm's three Puma jobs run from it, submitted 2026-11-25, every fit
+started in its first wave (job numbers: `CHANGELOG.md`, 2026-11-25). Commit 4, `sim2.py analyze`, is committed
+on the laptop (`CHANGELOG.md`, 2026-11-25, fifteenth session); it is pushed when Peter asks. Puma's clone is not
+pulled while the seeded jobs run, since each phase starts from the clone's scripts.
 
 Remaining steps:
-0. `sim2_gtr20.py design` repeated from 3d's second commit, identical to the projection in risk 26; the push,
-   with Peter's approval (it also carries the records commits since `22ef0db7`).
-1. Peter runs the seeded arm's test job and three jobs from 3d's second commit, the branch head (its runbook,
-   `CODE_PLAN.md` 3.8), collects and downloads; the agent reads the tarball, reports any failed fixed-rate
-   row and the flagged ceiling hits, and projects the total against the 40,000 ceiling (risk 26).
-2. Commit 4 (`sim2.py analyze`) in its own session, which may run while Puma runs step 1: both run
-   directories, the seeded arm primary for D's reversible comparison.
-3. Commit 5, SIM-2's close (`CODE_PLAN.md` section 4).
-
-Puma's clone moves to 3d's second commit for step 1 (the first, `182a0dd7`, still has p = 0.02); the five
-shards need nothing more from it.
+1. When the jobs end, Peter collects and downloads (its runbook's step 4, `CODE_PLAN.md` 3.8); the agent reads
+   the tarball, reports any failed fixed-rate row and the flagged ceiling hits, and projects the total against
+   the 40,000 ceiling (risk 26). Then, from a clean tree, the confirmatory `sim2.py analyze --main
+   ~/iqtree3-runs/sim2/collect-20261124T164042Z.tar.gz --seeded <the seeded tarball> --git git.exe`; a failed
+   identity, frequency or fixed-rate row withholds cell D for Peter (`CODE_PLAN.md` 3.8).
+2. Commit 5, SIM-2's close (`CODE_PLAN.md` section 4).
 
 Side work, in its own sessions and in either order with steps 1 and 2: CR (`CODE_PLAN.md` section 4,
 CR). Its reuse review is done; next come Peter's open choices on risk 29, then the CR plan session in

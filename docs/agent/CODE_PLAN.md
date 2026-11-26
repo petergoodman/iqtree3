@@ -21,7 +21,7 @@ Labels are those of PLAN.md. Source anchors refer to `63c330d9` and were verifie
 | `model/modelnonrevfixedeq.{h,cpp}` | S2 to S4 | Class `ModelNonrevFixedEq : public ModelProtein`, public name "NQC" held in one constant (decision 002; section 2.2); from S3b also `public LinkedModelHooks`, listed second |
 | `model/linkedmodelhooks.h` | S3b | Header only: the abstract `LinkedModelHooks` through which `PartitionModel::optimizeLinkedModel` lets a linked model check, differentiate and record its fits (decision 005; section 2.2, "Linked hooks"). A separate header because NQC's header is included by `model/modelmixture.cpp` and `partitionmodel.h` pulls in the super tree, so putting the interface in either would create an include cycle |
 | `unittest/` | S1 | Standalone CMake project that compiles `model/fixedeqchart.cpp` directly, with IQ-TREE's clang Release flags and the `model` target's SSE flags (verified, `CMakeLists.txt:420`, `711-718`, `984`), and fetches googletest 1.12.1 at cmaple's pinned commit, checked by the archive's SHA-256 (verified, `cmaple/CMakeLists.txt:283-293`; decision 012); `fixtures/`, 27 chart cases and `targets.txt` in plain text at 17 significant digits with a provenance header (section 3.2); its own `.gitattributes` (decision 014) |
-| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `unittests/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py` |
+| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `unittests/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py`. Commit 4: `sim/sim2_analysis.py` and `sim/sim2_figures.py` (`sim2.py analyze`), `tests/test_sim2_analysis.py`, and matplotlib-base in the environment (laptop only) |
 | `.github/workflows/fixedeq.yaml` | S1 | Fork-only workflow that builds and runs the unit tests and the oracle's tests on Linux, and from S2 a short NQC run |
 
 Run outputs never go into the working copy; they go under `~/iqtree3-runs/` in WSL. Fixtures and
@@ -1281,7 +1281,29 @@ given: on Puma, one under Peter's xdisk directory; on the laptop,
         decides it;
       - the log-normal power test moves to commit 4 with `analyze`.
     - `collect`: one small tarball.
-    - `analyze`: on the laptop.
+    - `analyze` (commit 4; `sim/sim2_analysis.py`, figures `sim/sim2_figures.py`), on the laptop only, so
+      matplotlib-base (3.11.2, added to the environment 2026-11-25 by Peter; the lock only gained lines) is
+      imported only there and Puma's environment is not rebuilt:
+      - `sim2.py analyze --main RUN [--seeded RUN] [--smoke] [--out DIR] --git git.exe`; RUN is a collect tarball
+        (recorded by SHA-256) or a run directory. Confirmatory with both runs, development otherwise. No IQ-TREE:
+        every estimand is in the phase records.
+      - Output in `~/iqtree3-runs/sim2/<stamp>-<commit8>-analyze/`: report.md (rows), analysis.md (tables),
+        cells.tsv (every cell summary), fits.tsv (one row per fit and stage), results.json, `figures/` (six, PDF
+        and SVG, the dataviz skill's validated palette).
+      - Rows: each run's design.json against the commit's design; job-start rows from each run's results.json,
+        or, for a job stopped before writing it, AliSim's results and the cross-machine genes against the fixture,
+        the rest inferred from phases started (`cmd_run` starts none after a failed check); dataset copies across
+        shards identical; the per-phase rows re-collected (G's B row reported, outside 021's); 039's failures by
+        kind and cell; the seeded rows below; the GTR20 rate metrics rebuilt against the recorded ones (021).
+      - Choices fixed in commit 4: SD with ddof 1; MCSEs of SDs and q95s from 2,000 bootstrap resamples seeded by
+        (20261125, n); a resample with SD 0 takes the limiting value; data needs from cell means; a GTR20 pair at
+        IQ-TREE's floor (exchangeability ≤ 1.0001e-4) dropped with both rates, quintiles keeping their all-rates
+        membership; GTR20's training excess is IQ-TREE's printed final lnL minus the oracle's truth lnL from the
+        NQC B record on the same data; G's training excess is never paired with A's (its own tree).
+      - Exploratory, labelled: each aim 4 null's exceedance of R0's q95; measured core-hours by phase kind and
+        size; the floor-held split of the default-seed arm.
+      - Not recorded, stated with the results: P's last-round gain (stdout is collected only for failed phases;
+        Peter, 2026-11-25).
   - **Shards.** Cells D, its GTR20 convergence check and F are alone in shard 5, so that waiting for
     CLOAK's curve delays nothing else. The other cells are balanced over shards 1 to 4 by estimated
     core-hours. A dataset two shards need is simulated in each from the same seeds, and the manifests'
@@ -1608,9 +1630,12 @@ frozen in `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`).**
      tell the agent.
 - **Cost:** `sim2_gtr20.py design` at p = 0.05 and ratio 1.0141, its numbers in PLAN.md risk 26; every fit
   starts in its shard's first wave, and round 1's longest fit times the ratio is 27.9 h, inside the 40 h cap.
-- **`analyze`** (commit 4) takes both run directories: D's reversible comparison uses the seeded arm,
-  with the default-seed arm beside it as failed; rate metrics with and without floor-held pairs, for
-  both arms; the pass lines above.
+- **`analyze`** (commit 4; "SIM-2's plan" above) takes both runs: D's reversible comparison uses the seeded
+  arm, with the default-seed arm beside it as failed; rate metrics with and without floor-held pairs, for
+  both arms; the pass lines above. A failed identity, frequency or fixed-rate row, or a seeded checkpoint that
+  could not be read, withholds all of cell D's summaries and figure for Peter; a gtr20f fit whose round 1
+  metrics are missing fails the frequency row (identity cannot be shown); a seeded fit at its cap has no
+  metrics and is counted "not checkable".
 
 ## 4. Per-slice lists
 
@@ -1838,7 +1863,7 @@ sanitizer run. Commits:
    - Round 2 read 2026-11-24: all 1,640 phases of the five shards done, none failed, every check row
      passed; about 19,600 charged. Cell D's GTR20 arms failed by IQ-TREE's range limit (PLAN.md risk 30),
      kept as the "default seed" arm (`CHANGELOG.md`, 2026-11-24).
-   - **3d, the seeded GTR20 arm (decision 046), in progress, steps 1 to 4 done** (specification, runbook and
+   - **3d, the seeded GTR20 arm (decision 046), steps 1 to 5 done, its Puma jobs running** (specification, runbook and
      pass lines: section 3.8, "SIM-2's seeded GTR20 arm"):
      1. done (2026-11-24): the commit: `sim/sim2_gtr20.py`, `sim/slurm/sim2_gtr20.sbatch`, `sim2.py`'s
         parameters, `do_phase` rows and `COLLECT`, `pipeline.gtr20_seed` and `rate_bounds`,
@@ -1849,8 +1874,9 @@ sanitizer run. Commits:
      3. done (2026-11-24): `explore/gtr20_window.py`, the demonstration and calibration; its bound rows
         failed; Peter made that row reported and chose p = 0.05 against the rule's 0.02 (decisions 021, 046);
      4. done (2026-11-24) on the tree being committed: `sim2_gtr20.py design`'s projection (PLAN.md risk 26);
-     5. the second commit (P, RATIO, the reported ceiling row, the laptop runs' record); `design` repeated from
-        it, `design.json` and projection identical; a push with Peter's approval; Peter's runbook.
+     5. done (2026-11-25): the second commit, `e5cc945c` (P, RATIO, the reported ceiling row, the laptop runs'
+        record); `design` repeated from it, `design.json` and projection identical; pushed, CI passed; Peter's
+        runbook steps 1 to 3, the jobs running (`CHANGELOG.md`, 2026-11-25).
 
      Known shortfalls, to state with the results: the seeded arm's start differs from IQ-TREE's default
      and its fits run on a different scale of free rates (section 3.8's caveat); a rate at the raised
@@ -1858,9 +1884,13 @@ sanitizer run. Commits:
      free rates can drift to the ceiling (at 30 genes, I–V at 100 in every seeded fit, at under 1 lnL's
      cost); p = 0.05 departs from the rule set before the calibration; no unit test runs IQ-TREE, so the seed's
      reach into every partition is shown by the smoke run's printed lines and checkpoint.
-4. `sim2.py analyze`, written while Puma runs, with vector figures in a colour-blind-safe palette. It
-   reads both run directories (the five shards and the seeded arm); D's reversible comparison uses the
-   seeded arm, with the default-seed arm beside it as failed; section 3.8's pass lines for the seeded arm.
+4. Done (2026-11-25): `sim2.py analyze` (section 3.8), with its tests and matplotlib in the environment;
+   development runs on round 2's tarball and on the main and seeded smoke runs (`CHANGELOG.md`, 2026-11-25,
+   fifteenth session). Its confirmatory run, with the seeded arm's tarball and from a clean tree, is PLAN.md's
+   next step. Known shortfalls: no test reaches `fit_rows`, the summaries' tables or the figures on records
+   other than the development runs'; the figures are checked by eye; P's last-round gain is not recorded; the
+   smoke pair cannot show D's seeded summaries (its round 1 GTR20+F metrics were rerun outside the driver), so
+   they are first computed on real data by the confirmatory run.
 5. The close: rounds collected and analysed with MCSEs; the gate record; records; S6's and S7's lists;
    the AI_DISCLOSURE entry.
 

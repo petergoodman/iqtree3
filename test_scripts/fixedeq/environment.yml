@@ -10,3 +10,5 @@ dependencies:
   - numpy=2.3.5
   - scipy=1.17.0
   - pytest=8.4
+  # SIM-2's analyze figures (laptop only; Puma's environment, built from the earlier lock, does not need it)
+  - matplotlib-base=3.11.2

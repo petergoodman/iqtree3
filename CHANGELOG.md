@@ -8,6 +8,31 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-11-25 (fifteenth session): SIM-2 commit 4, `sim2.py analyze`
+
+- **Done.** `sim/sim2_analysis.py`, `sim/sim2_figures.py`, `sim2.py analyze`, 24 tests (pytest 456); matplotlib-base 3.11.2
+  in the environment (Peter; the lock gained 54 lines, none changed); decision 021's rebuild row. Fresh-agent reviews of
+  the plan (13 items) and the code (8 items), all taken but one (core-hours use the design's cores; no phase exceeded its job's).
+- **Development runs** (`~/iqtree3-runs/sim2/20261126T001135Z-e5cc945c-analyze`, dirty tree): round 2's tarball
+  (`c10cd93b`), 17 s, every row passed, 1,640 phases none failed, GTR20 rebuild exact, cell means as round 2's first look.
+  Preview, seeded arm pending: power at C = 0.00577 at B 0.03, 0.04, 0.45 ± 0.22, 1.00 at 30, 100, 300, 1000 genes; every
+  capped B still moving low-flux rates above 0.01. Smoke pair: 3 rows failed as its inputs predict, so D was withheld.
+- **Failed, fixed:** a missing round 1 record named a difference; a killed `--skip-checks` run failed its job-start row;
+  the R0 row raised on a fit without metrics; tables sorted gene counts as text.
+- **Next.** Push when Peter asks; no pull on Puma until the seeded jobs are collected; then PLAN step 1 (read, confirmatory `analyze`).
+
+## 2026-11-25 (fourteenth session): SIM-2 3d pushed; the seeded GTR20 arm's Puma jobs submitted
+
+- **Done.** Peter pushed `22ef0db7..e5cc945c` (3d's two commits, four records commits); CI 45694412123 passed. Puma's
+  clone: `git switch nq-constrained-pi` made the local branch, fast-forwarded to `e5cc945c`, tree clean.
+- **Puma.** Test job 24818850 (shard 3, 4 cores) cancelled by Peter at 21.6 min after runbook step 2. Submitted
+  2026-11-25 from `<run dir>`: 24819256 shard 1 (84 cores, r6u28n1), 24819257 shard 2 (84, r4u40n2), 24819258
+  shard 3 (34, r3u35n1); logs `<run dir>/slurm-<jobid>.out`. At 21 to 31 min: wiring checks exit 0; 201, 201 and 42
+  phases, none finished; 121, 121 and 26 started (every data phase and fit, the first wave projected); no FAIL line.
+- **Failed:** nothing. The runbook told Peter the checks print nothing; they print one line a case.
+- **Next.** Commit 4 (`analyze`) in its own session, in plan mode; when the jobs end, runbook step 4 and the read.
+  This entry and PLAN.md's update are uncommitted (Peter: no records-only commit); commit 4's first commit carries them.
+
 ## 2026-11-24 (thirteenth session): SIM-2 commit 3d, the seeded GTR20 arm, coded and calibrated
 
 - **Done.** `182a0dd7`: `sim/sim2_gtr20.py`, its sbatch, `sim2.py`'s parameters and seeded rows (main design's hash

@@ -6,6 +6,7 @@ and AliSim run as the frozen and gate binaries given.
   sim2.py run --out RUNDIR --shard K [--shards 5] --cores N --frozen BIN --gate BIN [--deadline-hours 46]
               [--curve FILE] [--smoke] [--skip-checks] --git git.exe [--allow-dirty]
   sim2.py collect --out RUNDIR
+  sim2.py analyze --main RUN [--seeded RUN] [--smoke] [--out DIR] --git git.exe [--allow-dirty]
 
 design: the datasets, the tasks (308 NQC fits, each with stage B, and 176 GTR20 fits), their phases with cores,
 caps and estimates, the shards (cells D and F in the last, CLOAK's contingency) and the charged-cost projection
@@ -15,7 +16,9 @@ sim2_crossmachine.json, which --write-fixture writes instead. run: one shard int
 (stopping on a failure), then phases longest first under --cores, each in its own process; a phase starts only if
 1.5 times its estimate fits before the deadline, works in a .partial directory renamed on success, and on a later
 run a leftover .partial becomes .interrupted-N and reruns. collect: one small tarball of RUNDIR's records.
---smoke: a miniature design (5 genes, replicate 1, 2 rounds, 60 s climbs, one shard) for the laptop.
+--smoke: a miniature design (5 genes, replicate 1, 2 rounds, 60 s climbs, one shard) for the laptop. analyze, on
+the laptop only: sim2_analysis.py on the five shards' records (--main) and the seeded GTR20 arm's (--seeded), each a
+collect tarball or a run directory; confirmatory with both, development otherwise.
 
 Stage B, the oracle's climb from a capped IQ-TREE fit's endpoint (decision 039), is stage_b; the calibration
 (explore/stage_b_calibration.py) times it on the pilot's endpoints.
@@ -878,6 +881,17 @@ def cmd_collect(a, prefix="collect"):
     print(f"wrote {target} ({target.stat().st_size / 1e6:.1f} MB)")
 
 
+def cmd_analyze(a):
+    """SIM-2's analysis (sim2_analysis.py), imported here so that Puma's steps never load it or matplotlib."""
+    import sim2_analysis
+
+    label = "confirmatory" if a.seeded and not a.smoke else "development"
+    prov = common.provenance(a, SCRIPT, "analyze-smoke" if a.smoke else "analyze", label, smoke=a.smoke)
+    out = common.new_out(a.out, prov, runs=RUNS)
+    rows, res = sim2_analysis.analyze(a.main, a.seeded, a.smoke, out, prov)
+    common.finish(out, prov, "SIM-2 analysis", rows, res)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="step", required=True)
@@ -895,6 +909,10 @@ def main():
     r.add_argument("--smoke", action="store_true")
     r.add_argument("--skip-checks", action="store_true", help="development only (the smoke run)")
     k = sub.add_parser("collect")
+    an = sub.add_parser("analyze")
+    an.add_argument("--main", required=True, help="the five shards' collect tarball or run directory")
+    an.add_argument("--seeded", help="the seeded GTR20 arm's collect tarball or run directory (sim2_gtr20.py)")
+    an.add_argument("--smoke", action="store_true", help="the runs are the smoke designs'")
     ph = sub.add_parser("phase", help="internal: one phase, started by run")
     ph.add_argument("--shard", type=int, required=True)
     ph.add_argument("--id", required=True)
@@ -905,15 +923,16 @@ def main():
         p.add_argument("--gate", required=True, help="the gate binary (IQ-TREE fits)")
     for p in (r, ph):
         p.add_argument("--curve", default=str(CURVE), help="CLOAK's binned removal curve")
-    for p in (d, c, r):
+    for p in (d, c, r, an):
         p.add_argument("--git", default="git", help="git executable (git.exe under WSL)")
         p.add_argument("--allow-dirty", action="store_true")
-    for p in (d, c):
+    for p in (d, c, an):
         p.add_argument("--out", help="new directory outside the repository (default under ~/iqtree3-runs/sim2/)")
     for p in (r, k, ph):
         p.add_argument("--out", required=True, help="the run directory")
     a = ap.parse_args()
-    {"design": cmd_design, "checks": cmd_checks, "run": cmd_run, "collect": cmd_collect, "phase": cmd_phase}[a.step](a)
+    {"design": cmd_design, "checks": cmd_checks, "run": cmd_run, "collect": cmd_collect, "phase": cmd_phase,
+     "analyze": cmd_analyze}[a.step](a)
 
 
 if __name__ == "__main__":
