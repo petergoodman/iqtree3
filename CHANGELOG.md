@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-11-28 (sixteenth session): the seeded GTR20 arm read; SIM-2's confirmatory analysis
+
+- **Done.** Pushed `e5cc945c..5ac0dbd1` (commit 4; Peter's approval). Jobs 24819256 to 58 COMPLETED, exit 0, 24.74, 19.01,
+  21.29 h (sacct); Peter's tarball (`be861349`) read in `~/iqtree3-runs/sim2-gtr20/20261128-seeded-read/` (exploratory):
+  444 phases done, none failed, at `e5cc945c` clean; fixed Tyr–Val row passed 176 of 176; 173 fits flagged with one rate
+  above 99, always I–V, exactly the fits that printed IQ-TREE's boundary warning (question 19); 164 with a rate at the
+  floor. Fits 0.73 to 0.87 of their estimates (medians); charged 4,398, SIM-2 about 24,012 of 40,000 (risk 26).
+- **Confirmatory `analyze`** (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze`, clean): no asserted row failed,
+  identity and frequency rows passed, cell D not withheld. R0 unmasked seeded GTR20+F{π*} training lnL 70.7 to 95.0 above
+  the truth's. NQC B minus seeded GTR20+F{π*} held-out: NQ 29.3 ± 1.7, R0 −9.0 ± 0.9 unmasked; power ≥ 0.8 at B from 1000 genes.
+- **Failed:** a first extraction through `wsl.exe bash -c` lost its variables (CLAUDE.md) and did nothing; rerun from a script.
+- **Next.** Commit 5, SIM-2's close, in its own session in plan mode; this entry and PLAN.md's update ride with it.
+
 ## 2026-11-25 (fifteenth session): SIM-2 commit 4, `sim2.py analyze`
 
 - **Done.** `sim/sim2_analysis.py`, `sim/sim2_figures.py`, `sim2.py analyze`, 24 tests (pytest 456); matplotlib-base 3.11.2
