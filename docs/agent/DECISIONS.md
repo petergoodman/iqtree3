@@ -25,17 +25,32 @@ and unit mean rate at π*, 360 free parameters, containing the 189-parameter rev
 
 ### 001. Develop on the fork's `nq-constrained-pi` branch, for an eventual upstream pull request
 
-**Rule.** All work happens on `nq-constrained-pi` of `petergoodman/iqtree3`, or on a short-lived
-branch off it for work that must stay apart from a running study, merged back by merge or
-fast-forward, never rebased or squashed; nothing is committed to `master` or pushed to
-`iqtree/iqtree3`. The work is to be offered upstream after testing, so every change to a shared
-IQ-TREE file is opt-in or behaviour-preserving.
+**Rule.** All work happens on `nq-constrained-pi` of `petergoodman/iqtree3`, or on a side branch
+off it for work kept apart from the code a study uses, merged back by merge or fast-forward, never
+rebased or squashed; code for the maintainers goes on branches off `master` (047), and nothing is
+committed to `master` or pushed to `iqtree/iqtree3`. The work is to be offered upstream after
+testing, so every change to a shared IQ-TREE file is opt-in or behaviour-preserving.
 **Why.** Peter's intent. A `master` that mirrors upstream keeps syncing a fast-forward, and opt-in
 changes keep the pull request reviewable. A side branch keeps `nq-constrained-pi` at the code a
 running study uses and the side work easy to drop; the records cite commit hashes.
 **Not chosen.** A permanent private fork, which would allow invasive edits but forfeit
 contribution.
-**Since** 2026-09-23; side branches 2026-11-20 (Peter, for CR). Git procedure: `CLAUDE.md`.
+**Since** 2026-09-23; side branches 2026-11-20, code-only branches 2026-11-29 (Peter, CR). Git: `CLAUDE.md`.
+
+### 047. CR keeps outputs bitwise; the maintainers get a code-only branch
+
+**Rule.** CR (`CODE_PLAN.md` section 4) runs on the side branch `nqc-consolidate` and makes only
+changes that keep outputs bitwise equal at `-T 1` to the latest gate binary (now `25d78d6e`), plus one
+labelled commit of the reuse review's message and help fixes; the chart joins the class's files (012).
+Tier B (changes to numbers or the interface) stays an option for the final stage before the upstream
+merge, when little validation remains. The reuse review's section 1.3 copies stay, unoffered. Code
+for the maintainers goes on a code-only branch off `master` with source diffs only (no fork tests,
+records or tooling); its commit message says so, and that a formal PR branch, maybe with more, follows.
+**Why.** The validation covers submitted code only while its outputs match the validated binary.
+IQ-TREE's own code has no unit tests; the copies (about 85 lines) weigh less than upstream edits.
+**Not chosen.** A pull request from `nq-constrained-pi`; an emailed diff; tier B in CR; offering the
+copies' removal (the reuse review's advice; an option if the maintainers raise reuse again).
+**Since** 2026-11-29 (Peter, CR step 2).
 
 ### D06. Change only the map from coordinates to generator, and no other IQ-TREE behaviour
 
@@ -291,18 +306,18 @@ ordinary fits, so without these keys the restored Q would not match the restored
 
 ### 005. Reach the scaled derivative step through both optimizer paths
 
-**Rule.** NQC overrides `derivativeFunk` for single-model fits, and `PartitionModel` gains a
-`derivativeFunk` override that delegates to `LinkedModelHooks` when the linked model implements
-it, falling back to `Optimization::derivativeFunk` for every other model (S3b). The step is D02's,
-taken backward when the forward probe would leave the domain; a central stencil exists for
-validation only. From `optimizeLinkedModel` the interface also takes a start call, which checks
-linked compatibility, and an end call, which runs the post-fit check (009).
-**Why.** Linked optimization runs `minimizeMultiDimen` on the `PartitionModel` object, which no
-model override reaches; delegating leaves `utils/optimization.cpp` untouched. Only
-`optimizeLinkedModel` knows when a linked fit ends and what the optimizer returned.
-**Not chosen.** A step hook inside `Optimization::derivativeFunk` (`-jointopt` is refused, 008);
-reporting linked fits only at the class's report and export, which can see neither.
-**Since** 2026-09-23; end call kept 2026-10-22 (S3 plan).
+**Rule.** NQC overrides `derivativeFunk` for single-model fits; `PartitionModel` gains one that calls
+NQC's linked derivative when a checked cast finds the linked model is NQC, and
+`Optimization::derivativeFunk` for every other model (S3b). The step is D02's, backward when the
+forward probe would leave the domain; a central stencil is for validation only. `optimizeLinkedModel`
+also calls NQC's start, which builds the linked list (one helper, shared with the report) and checks
+compatibility, and its end, which runs the post-fit check (009).
+**Why.** Linked optimization runs `minimizeMultiDimen` on the `PartitionModel` object, which no model
+override reaches; delegating leaves `utils/optimization.cpp` untouched, and only `optimizeLinkedModel`
+knows when a linked fit ends and what it returned. An interface would have one user (CR review).
+**Not chosen.** A step hook in `Optimization::derivativeFunk` (`-jointopt` is refused, 008); reporting
+linked fits only at export; the `LinkedModelHooks` interface (S3b to CR); defaulted virtuals on `ModelSubst`.
+**Since** 2026-09-23; end call 2026-10-22 (S3 plan); direct cast and linked list 2026-11-29 (Peter, CR).
 
 ### 006. Take the target through the existing `+F` routes and validate it strictly in the model
 
@@ -523,12 +538,14 @@ Peter's loosening clause 2026-11-18, used twice (certificate row 2026-11-17, see
 **Rule.** C++ unit tests live in `unittest/`, a standalone CMake project that compiles
 `model/fixedeqchart.cpp` directly and fetches googletest at cmaple's pinned commit. The class is
 tested through the binary. Fixtures are plain text at 17 significant digits, written by the
-oracle with a provenance header, and never regenerated to make a test pass. Integration into the
-main build is revisited only if class-level C++ tests become necessary.
+oracle with a provenance header, and never regenerated to make a test pass. CR moves the chart
+into the class's files (047); the tests run on `nq-constrained-pi` until CR merges back, which may
+wait until S6 and S7 are mostly done, and are then retired, kept in git history.
 **Why.** The pure module needs only Eigen, and a standalone project changes no shared build file;
-cmaple's test targets do not exist on Windows.
-**Not chosen.** cmaple's googletest targets; an opt-in test directory in the main build.
-**Since** 2026-09-23.
+cmaple's test targets do not exist on Windows. IQ-TREE's own code has no unit tests.
+**Not chosen.** cmaple's googletest targets; an opt-in test directory in the main build; the chart
+kept as a second file pair, or merged only on the delivery branch.
+**Since** 2026-09-23; retirement at CR's merge back 2026-11-29 (Peter).
 
 ### 017. Port IQ-TREE's optimizer into the oracle from the C++ source
 

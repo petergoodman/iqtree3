@@ -8,6 +8,20 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-11-29 (nineteenth session): CR step 2, Peter's choices
+
+- **Done.** Peter's CR choices, after a ground-up walk-through: decision 047 (new: tier A only, tier B held for the
+  final stage, the review's copies kept and not offered, a code-only branch off `master`, side branch `nqc-consolidate`);
+  012 (the chart joins the class's files; the C++ unit tests retire at CR's merge back, which may wait for S6 and S7);
+  005 (a checked cast to NQC replaces `linkedmodelhooks.h`; NQC builds its own linked list); 001 ("short-lived" dropped).
+  PLAN.md risk 29, current state, next step, question 18 withdrawn; `CODE_PLAN.md` section 4's CR steps.
+- **Read:** IQ-TREE's `master` (`6100a5f0`) has no unit tests of its own code; its CI checks 24 log-likelihoods from 28
+  commands within 1 unit, and two of three 2026 pull requests that added test commands had them removed within days.
+  Our `master` is 3 commits behind it.
+- **Failed:** I quoted the copied lines as about 75; the review's items sum to about 65 (PLAN.md corrected). One `git show`
+  path was rewritten by Git Bash until `MSYS_NO_PATHCONV=1` was set.
+- **Next.** The CR plan session, in plan mode (`CODE_PLAN.md` section 4, CR, step 3); S7's planning, in either order.
+
 ## 2026-11-29 (eighteenth session): SIM-2 closed (gate G6 in part)
 
 Gate record (PLAN.md's SIM-2 row; confirmatory `analyze`, `~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`, clean at

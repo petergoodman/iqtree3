@@ -1909,14 +1909,15 @@ Steps:
    section:
    - 1.2, reuse with outputs bitwise unchanged:
      - `readSeed`'s hand-copied rooting replaced by `setReversible(false)`;
-     - the linked-partition list built once rather than in both `optimizeLinkedModel` and `reportRun`
-       (this changes the hooks' signatures, so it goes with the hooks choice);
+     - the linked-partition list built by one NQC helper rather than in both `optimizeLinkedModel`
+       and `reportRun`, NQC's start building it (decision 005); IQ-TREE prints the partition order at
+       `-v` when it first computes it, so the helper computes it at the same moment as now;
      - the chart's repeated exit-rate division and the uncalled `freeDestinations`;
      - small items (`iEquals`, `init(FREQ_USER_DEFINED)`, `TOL_RATE`, one 17-digit formatter);
    - 1.3, copies that exist only because decisions 009 and 015 keep `optimization.*` and
      `modelmarkov.*` unedited (`optimizeParameters`, the derivative loop, the stationary solve, the
-     diagonal fill, the gradient test's scaling): left as they are while step 2's choice on them is
-     open;
+     diagonal fill, the gradient test's scaling), and the section's items 6 and 7 (the 17-digit
+     checkpoint writers, the seed's LG read): left as they are and not offered (decision 047);
    - 1.4, tier B: the reversible seed through `getQMatrix`;
    - 1.6, code comments found wrong or imprecise, corrected in the consolidation: `scaledStep`'s
      displacement and `FIRST_ORDER_GTOL` in `fixedeqchart.h`, the guard comment in `targetFunk`;
@@ -1925,19 +1926,25 @@ Steps:
      charsets name separate files, so step 4 adds both;
    - 3, side findings outside CR: `ModelMarkov::computeTrans` with derivatives is checked before it
      becomes a maintainer question.
-2. **Peter's choices.**
+2. **Peter's choices, done 2026-11-29.**
    - Taken 2026-11-21: the message and help fixes of review section 2.6 come into CR as one labelled
      commit, with the refusal comparisons' expected differences written down before the run
      (decision 021).
-   - Open:
-     - risk 29's items: the chart's layout; the hooks, now in three forms (review section 4); tier B;
-       the route to the maintainers; the branch's name;
-     - whether the section 1.3 copies are offered to the maintainers. Peter leans towards keeping
-       `ModelMarkov` and `Optimization` unchanged.
-   - Decisions 005 and 012 are rewritten only where they change.
+   - Taken 2026-11-29, decision 047: tier A only, tier B kept as options for the final stage before
+     the upstream merge; the section 1.3 copies kept and not offered; delivery on a code-only branch
+     off `master` with source diffs only, none of the fork's tests; the side branch `nqc-consolidate`.
+   - Taken 2026-11-29, decision 012: the chart joins the class's files; the C++ unit tests run on
+     `nq-constrained-pi` until CR merges back, then are retired.
+   - Taken 2026-11-29, decision 005: `linkedmodelhooks.h` deleted; `PartitionModel` reaches NQC's
+     three linked calls through a checked cast to `ModelNonrevFixedEq`, which drops the interface and
+     the calls' `virtual`; `partitionmodel.cpp` includes NQC's header; the build list loses the file;
+     NQC's start receives the `PartitionModel` and builds the linked list (step 1's item).
+   - Not yet in the code: sections 1.1, 2.2 and 5 and `model/CLAUDE.md` describe the code as it is,
+     and change with step 4.
 3. **The CR plan,** in plan mode: the change list and the full equivalence command list; the approved
    plan is frozen in `docs/agent/archive/`, and its test procedure goes into section 3.
-4. **The consolidation,** on the side branch (its CI trigger and build directory: `CLAUDE.md`, Git).
+4. **The consolidation,** on the side branch `nqc-consolidate` (its CI trigger and build directory:
+   `CLAUDE.md`, Git).
    Only changes that keep outputs bitwise (tier A) are made, with step 2's message fixes as their own
    commit. Checks, all existing tools:
    - a control build of the unchanged head, compared bitwise with `~/iqtree3-binaries/25d78d6e/`, since
@@ -1949,16 +1956,24 @@ Steps:
      whose charsets name separate files, `-p`, `-q` and `--link-model`; restart and
      `--undo`; export and re-import; every refusal, message and exit code; `--nqc-domain`;
      `--init-model`), at `-T 1` against `25d78d6e`; thread counts by decision 038's lines;
-   - `unittests.py`, its fixtures unchanged.
+   - `unittests.py`, its fixtures unchanged, until the chart moves into the class's files. That
+     move is CR's last code change; the tests run on the commit before it, and from it on the
+     branch's CI skips them, since they cannot compile the merged chart (decision 012).
    A difference in any bitwise check stops the work for diagnosis.
-5. **The merge,** by `CLAUDE.md`'s procedure (Git) with the equivalence rerun on the branch. Its wait
-   for SIM-2's last round, so that no pull for a round brought CR's code into Puma's clone, ended with
-   SIM-2's close.
+5. **The merge,** by `CLAUDE.md`'s procedure (Git) with the equivalence rerun on the branch against the
+   latest gate binary; it may wait until S6 and S7 are mostly done, and retires the C++ unit tests
+   (decision 012). Until then, each change to NQC's C++ on `nq-constrained-pi` is merged into the
+   branch soon after it is made, with the branch's checks rerun, so that no change made to
+   `fixedeqchart.*` waits to be carried by hand into the merged file (Peter, 2026-11-29). Its earlier
+   wait for SIM-2 ended with SIM-2's close.
 6. **One sanitizer run** (`sanitize.py`, section 3.6) before code reaches the maintainers.
+7. **The code-only branch** off `master` (decision 047), from `nqc-consolidate`'s code, so steps 6 and 7
+   need not wait for step 5; `master` is synced first. The CR plan sets its procedure, which then goes
+   into `CLAUDE.md` (Git).
 
 Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
-solve replaced by `computeStateFreqFromQMatrix`, or an option renamed) wait until after SIM-2 (closed
-2026-11-29) and the maintainers' reply, if Peter agrees (risk 29), and are listed for the maintainers as proposals.
+solve replaced by `computeStateFreqFromQMatrix`, or an option renamed) are kept as options for the final
+stage before the upstream merge, when little validation work remains (decision 047).
 
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
 at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. S7: its list waits for
