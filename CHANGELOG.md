@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-11-29 to 30 (twentieth session): CR step 3, the CR plan
+
+- **Done.** Peter approved the CR plan (`docs/agent/archive/CR_plan_2026-11-30.md`): tier A changes A1 to A9 and the
+  message commit's exact texts (`CODE_PLAN.md` 4, CR); the equivalence (3.9: a control build's bytes, then the whole
+  `nqcchecks.py` suite run by `25d78d6e` and the candidate, every `-T 1` run compared; case `entry-points`); sessions A
+  to D; records on two branches; the code-only branch, made and built without a checkout (`CLAUDE.md`, Git).
+- **Peter decided** (2026-11-30): NQC's comments in IQ-TREE's style, citing no record in code or output (constraint 10,
+  047; 39 citations now, and `.info`'s first line); 012 stands, fixtures kept; NONREV's overfitting warnings added.
+- **Reviews:** a fresh design agent found 1.2.8 not bitwise, the build-id, and that checking out a branch off `master`
+  deletes the fork's files (CLAUDE.md's sync line fixed); a records check found 4 must-fix and 8 minor gaps, fixed.
+- **Failed:** two shell commands (a `wsl.exe bash -c` losing `$d`, a heredoc's quoting), rerun another way; my first
+  question on comments was too thin, and Peter asked for a fuller explanation. **Next.** CR session A (PLAN.md).
+
 ## 2026-11-29 (nineteenth session): CR step 2, Peter's choices
 
 - **Done.** Peter's CR choices, after a ground-up walk-through: decision 047 (new: tier A only, tier B held for the

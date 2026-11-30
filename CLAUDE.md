@@ -40,7 +40,8 @@ loads automatically for work under `model/`.
 OpenMP 3.0 loops in `tree/phylokernelnew.h`; see `docs/agent/ARCHITECTURE.md` section 17). The
 build runs under WSL2 Debian 12 with clang 14, reading the source from this Windows working copy
 and writing build output to the Linux filesystem. There is one working copy; do not create a
-second clone. Verified 2026-09-23 (unmodified code, `[100%] Built target iqtree3`).
+second clone. The one exception is the code-only branch's build (Git), from a `git archive` snapshot
+with no history, read-only. Verified 2026-09-23 (unmodified code, `[100%] Built target iqtree3`).
 
 ```bash
 # one-time, needs sudo (already done on this machine):
@@ -98,6 +99,11 @@ cmake --build ~/iqtree3-build -j 4
   baseline/run12/baseline.json --baseline baseline/run13/baseline.json`.
 - **Gate binaries** are frozen under `~/iqtree3-binaries/<SHA-256 prefix>/`; PLAN.md's current
   state names the latest.
+- **CR equivalence** (`CODE_PLAN.md` 3.9; the tool arrives with CR's session A): `nqcchecks.py` with
+  every case, run twice from one clean commit into two new directories, once with `--binary
+  ~/iqtree3-binaries/25d78d6e/iqtree3` (R) and once with the candidate (C), the other arguments equal
+  (`--previous-binary` the gate binary); then `nqc/equivalence.py compare --reference R --candidate C
+  --out OUT`.
 - **Sanitizer build** (decision 022; flags, coverage, expected upstream reports and build times in
   `CODE_PLAN.md` section 3.6): `sanitize.py build --build-dir DIR --git git.exe` into a new
   directory; `sanitize.py run --binary DIR/iqtree3 --build-dir DIR --out OUT --git git.exe`, with
@@ -285,11 +291,34 @@ cmake --build ~/iqtree3-build -j 4
   - **Merge back:** `git merge nq-constrained-pi` on the branch, rerun the branch's checks, remove the
     trigger line, then `git switch nq-constrained-pi; git merge --ff-only <branch>`. Never rebase or
     squash (decision 001). Puma's clone stays on `nq-constrained-pi`.
+- **Code-only branch for the maintainers** (decision 047; first: `nqc-review`, from `nqc-consolidate`).
+  The working copy stays on the side branch throughout and never checks out `master` or the code-only
+  branch, whose trees lack `CLAUDE.md`, `.claude/` and the drivers. Pushing `master` needs Peter's
+  approval; pushing the branch needs it too, after the side branch's sanitizer run; Peter sends the link.
+  1. `git fetch upstream master:master` (fast-forward only, no checkout). `master` is not merged into
+     `nq-constrained-pi` here: upstream's changes would reach the code path a study runs.
+  2. The source paths: `model/modelnonrevfixedeq.{h,cpp}`, `model/CMakeLists.txt`,
+     `model/modelmixture.cpp`, `model/modelprotein.{h,cpp}`, `model/partitionmodel.{h,cpp}`,
+     `main/phyloanalysis.cpp`, `utils/tools.{h,cpp}`. Write `git diff 63c330d9 <side branch> -- <paths>`
+     to the scratchpad; with a temporary `GIT_INDEX_FILE`: `git read-tree master`, `git apply --cached`
+     (offsets allowed, no fuzz), `git write-tree`, `git commit-tree -p master`, `git branch <name>`.
+  3. Check: `git diff --name-status master <name>` lists exactly those paths, and
+     `git diff <side branch> <name> -- <paths>` has the same added and removed lines as
+     `git diff 63c330d9 master -- <paths>`.
+  4. The message says: source changes only; tests, records and tooling are on `nq-constrained-pi` of
+     `petergoodman/iqtree3` at commit X; a formal pull-request branch, maybe with more, follows. It is a
+     new commit, not a squash.
+  5. Build from `git archive <name>` plus each submodule's (`cmaple`, `lsd2`) at its recorded commit into
+     `~/iqtree3-src-<name>`, configured into `~/iqtree3-build-<name>`; freeze; then, from the working copy
+     on the side branch, run the candidate suite with that binary and compare it with the reference by
+     `CODE_PLAN.md` 3.9.
 - Baseline is `63c330d9` (upstream tag `v3.1.4`). The anchors in `docs/agent/` are verified
   against it.
-- To sync: `git switch master; git merge --ff-only upstream/master; git switch nq-constrained-pi;
-  git merge master`. Afterwards, re-verify the `docs/agent/` anchors for any file the merge
-  touched, in the same change.
+- To sync: `git fetch upstream master:master` (fast-forward only, without checking out `master`,
+  whose tree lacks the fork's files, `CLAUDE.md` and `.claude/` included), then, on
+  `nq-constrained-pi`, `git merge master`. Afterwards, re-verify the `docs/agent/` anchors for any
+  file the merge touched, in the same change. The code-only branch's procedure above syncs `master`
+  alone.
 
 ## Records
 

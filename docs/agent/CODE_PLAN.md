@@ -1641,6 +1641,102 @@ given: on Puma, one under Peter's xdisk directory; on the laptop,
   metrics are missing fails the frequency row (identity cannot be shown); a seeded fit at its cap has no
   metrics and is counted "not checkable".
 
+### 3.9 CR equivalence
+
+CR's consolidation (section 4, CR) is shown to keep outputs by comparison with the gate binary `25d78d6e`,
+not by re-validation (decision 047): if the consolidated binary reproduces its outputs bitwise at `-T 1` on
+every command the validated suite runs, plus the entry points no test had run, the consolidated code keeps
+the evidence of S1 to S5, SIM-1 and SIM-2. That is equivalence on a probe set, not a proof, so the probe set
+is the whole suite. Pass lines are decision 021's CR rows; the approved plan, with the facts it rests on, is
+`docs/agent/archive/CR_plan_2026-11-30.md`.
+
+- **Control build (toolchain).** The branch's first commit, whose C++ is `25d78d6e`'s, is built from a fresh
+  configure in `~/iqtree3-build-nqc-consolidate`, timed. `cmp -l` against `25d78d6e` passes when every
+  differing byte lies inside the binary's three `__DATE__` strings (`main/main.cpp`, `main/phyloanalysis.cpp`,
+  `cmaple/utils/tools.cpp`; found by their text, fixed length) or its `.note.gnu.build-id` (`readelf -n`).
+  Otherwise the toolchain or the build moved: the suite pair runs on the control binary first, and any output
+  difference stops the work for Peter.
+- **Suite pair.** From one clean commit, `nqcchecks.py` with every case runs twice at once into two new
+  directories: the reference R with `--binary ~/iqtree3-binaries/25d78d6e/iqtree3`, the candidate C with the
+  consolidated binary frozen under `~/iqtree3-binaries/<sha8>/`, both with the same `--alisim` (the frozen
+  v3.1.4 binary), `--calibration`, `--older-run` and `--previous-binary 25d78d6e`, so both make the same runs
+  under the same names. Each suite's own asserted checks must pass; both times are recorded (342 runs took
+  5687 s at the `36a43711` gate).
+- **Comparison,** `test_scripts/fixedeq/nqc/equivalence.py compare --reference R --candidate C --out OUT`,
+  writing `results.json` and `report.md` with provenance (script, commit, both binaries' SHA-256, date) and
+  exiting 1 on any asserted difference, which stops the work for diagnosis:
+  - premises, a failure stopping for Peter: the same run names, arguments and thread counts; the same toy and
+    twopart data (SHA-256 in each provenance); R and C from one commit, or from commits whose diff touches
+    nothing under `test_scripts/fixedeq/`;
+  - every `-T 1` run, after each side's output root is replaced by a placeholder: exit code; layer 4's items
+    (every `.iqtree` section except the header, "ALISIM COMMAND" and "TIME STAMP", REFERENCES included; the
+    tree file); the class's checkpoint keys in the final and every numbered checkpoint; `.NQC.qmat` bytes;
+    `.NQC.info` fields apart from `command`, and its first line; and the stdout lines matching
+    `^(WARNING: |ERROR: )?NQC`, `^ERROR`, `^1\. Initial log-likelihood:`, `^Initial log-likelihood:`,
+    `^Optimal log-likelihood:`, `^BEST SCORE FOUND`, `^Init pinv, alpha:`, `^Optimal pinv,alpha:`,
+    `^Partitions ordered by computation costs:` or `^  charset `, in order (each side's line count reported);
+  - determinism control: runs made by a binary that is the same on both sides (the frozen v3.1.4 binary, and
+    `25d78d6e` as previous binary) are compared by the same rules; a difference marks the command
+    non-deterministic and stops for Peter;
+  - threaded runs (`threads`, `export-threads`, the `options` run at `-T AUTO`) are not compared bitwise:
+    each suite's decision 038 rows hold them against its own `-T 1`; their count and largest relative
+    `export_lnl` difference are reported;
+  - expected differences, those of section 4's message commit and no others: an R error line equal to the
+    old text of M1, M2 or M3 (each written in full there, `ERROR: ` included) must be C's new text exactly;
+    M4 on every `.info`; W1's two lines, as a pair, removed from C before comparing, their count per run
+    reported; H1 by a diff of `-h` from both binaries, which must differ in H1's lines and nowhere else, or
+    not at all if H1 was dropped. None is added after a run without Peter.
+  - `probes.Run.record()` records the binary that made each run. pytest covers each rule: a differing item,
+    a missing or extra run, each expected difference, the placeholder, the determinism control, threaded runs
+    excluded.
+- **Case `entry-points`** (`nqcchecks.py`), on `nqc/twopart.py`'s data unless named, run first on `25d78d6e`:
+  - `-S` with a folder (the two partitions as PHYLIP files in `parts/`; `linked-fit-s-level1`'s command
+    with `-s tp.phy -S tp.nex` replaced by `-S parts`): seed −lnL and first gradient (`-vv`) against
+    `linked-fit-s-level1`'s within decision 021's lnL and same-rule lines; exit 0 with both export files and
+    `linked_partitions: 2`; reported: bitwise equality, final coordinates and `accepted_score` beside the
+    concatenated run's. `-p` with the folder, at the seed (one round), against the `linked-seed` case's `-p`
+    run, the same way;
+  - the published joint step: the frozen v3.1.4 binary runs `-S parts -m MFP -mset LG`; premise asserted:
+    `<p>.best_model.nex`'s charsets name the two files; then `-S <p>.best_model.nex -te <p>.treefile
+    --model-joint NQC+F{π*} --init-model LG`: exit 0 with both export files and `linked_partitions: 2`;
+    reported: the rate models applied, the scores;
+  - `-p` with `--link-model` (charsets each `NQC+F{π*}+G4{0.5}`) at the seed, against `-p --model-joint`'s
+    seed within the same lines;
+  - `--init-model WAG` (reversible, rebuilt at π*) and `--init-model NQ.pfam` (non-reversible, its jump
+    chain transferred) on aa_example at the seed (`-nparam 2 --show-lh -v`,
+    baseline run 2's rooted tree, `+G4{0.5}`): seed Q against the oracle's (the κ-scaled Q line) and first
+    lnL against the oracle (1e-8 × |lnL|);
+  - `--init-model NQ.pfam` on the `root` case's unrooted and rooted trees, and the `gradient` case's
+    non-reversible `.qmat` start on the unrooted one, at `-v`: an unrooted tree rooted at the midpoint, a
+    rooted one keeping its root, as the `root` case asserts;
+  - refusals no case ran, each by its reason: unlinked `-Q` ("unlinked partitions"); `-m MFP --model-joint
+    NQC+F{π*}` ("ModelFinder"); targets with 19 entries, a non-decimal token, `nan`, `inf`, a hexadecimal
+    number and a zero ("invalid target"); `--nqc-domain` with one number, with LO ≥ HI and with LO ≤ 0
+    (non-zero exit asserted; IQ-TREE's parse error reported);
+  - `NQC+FC10pi1` at the seed, reported (exit code, error line): whether a built-in frequency vector
+    resolves, which decides the help fix H1.
+- **Other checks.** `regress.py run` and `compare` against the three baselines; pytest; `unittests.py run`
+  in both variants at the last commit before the chart moves; a comment-only commit checked by stripping
+  comments with the preprocessor's comment-removal mode (`cpp -fpreprocessed -dD -P`, or clang's equivalent)
+  from the old and new version of each touched file and comparing them ignoring whitespace, the stripping
+  first shown to flag a known one-token change; one sanitizer build
+  (`~/iqtree3-build-asan-nqc-consolidate`) and run with the `743b6eab` gate's coverage (`--regression-runs
+  run02,run04 --probes a --nqc-cases root,seed,target,refusals,short,linked-short`) and that gate's separate
+  `-S` joint-rate refusal run on turtle (baseline run 9's trees; `auditfollowup_gate.sh`, step 6, in
+  `~/iqtree3-runs/audit-followup/20261030-gate-743b6eab/`), expecting
+  maintainer questions 4 and 10 only; a fresh read-only agent's review of `git diff
+  nq-constrained-pi...nqc-consolidate` (moves exact, IQ-TREE's comment style, nothing outside the change
+  list).
+- **Development comparisons** after each code commit up to the last before the move, not recorded: an
+  incremental build in the control build's directory, frozen, and the subset
+  `root,seed,gradient,refusals,fits,export,linked-seed,linked-fits,linked-export,entry-points` by C, against
+  R's subset run once at the branch's first commit. The move's commit changes `test_scripts/fixedeq/`, so
+  from it on R and C run from one commit (the recorded pair).
+- **Cannot show:** behaviour with other compilers and targets (with GCC's default FMA contraction on a CPU
+  with FMA, inlining across the old file boundary could move last bits); paths no case reaches (`-b N` with
+  partitions, MPI, a failed build mid-fit); threaded runs beyond decision 038's lines; the unit tests'
+  contrived chart inputs after the move.
+
 ## 4. Per-slice lists
 
 The working rules for every slice come first, then each slice's list. A closed slice keeps one
@@ -1681,6 +1777,9 @@ Working rules for every slice:
       by `runs_refused`); and a restart refusal, which also needs the restore's own error ("the
       checkpoint was written with a different"), the only sign that the restore refused it;
     - the free-parameter count, read from the report;
+    - CR's equivalence (section 3.9), which asserts listed stdout lines identical between two binaries
+      on the same command: a test of sameness between binaries, not of a print against an expected
+      content or count;
     - the `+I+G` restore check: the restored model, re-scored after the restore, scores as the
       best start, from the start scores IQ-TREE prints at 10 decimals, within decision 021's
       restore row (S2's `restore_check`; Peter kept it asserted on 2026-10-22, as the only test
@@ -1897,79 +1996,104 @@ Further limits from SIM-2's independent audit (2026-11-28; exploratory; findings
   - The seeded GTR20 arm was added after round 1's arm failed (decision 046), so it is post hoc.
 
 CR, the code consolidation and reuse review (a side excursion, not a slice: no row in PLAN.md's slice
-table and no gate). It answers the maintainers' two comments (PLAN.md risk 29, with the open choices).
-The investigation, its reasons and the agent's recommendations are frozen in
-`docs/agent/archive/CR_brief_2026-11-20.md`; the reuse review, with the claims checked against the
-source, in `docs/agent/archive/CR_reuse_review_2026-11-21.md` and its appendix (the reviewers' full
-tables). It runs in its own sessions and changes nothing SIM-2 used: the frozen binaries
-stay as they are, and the code work is on a side branch (decision 001; procedure in `CLAUDE.md`, Git).
-Steps:
-1. **Reuse review, done 2026-11-21:** three fresh read-only reviewers (model class and shared edits;
-   chart; user-facing), not given the brief. Its findings that shape the change list, by the review's
-   section:
-   - 1.2, reuse with outputs bitwise unchanged:
-     - `readSeed`'s hand-copied rooting replaced by `setReversible(false)`;
-     - the linked-partition list built by one NQC helper rather than in both `optimizeLinkedModel`
-       and `reportRun`, NQC's start building it (decision 005); IQ-TREE prints the partition order at
-       `-v` when it first computes it, so the helper computes it at the same moment as now;
-     - the chart's repeated exit-rate division and the uncalled `freeDestinations`;
-     - small items (`iEquals`, `init(FREQ_USER_DEFINED)`, `TOL_RATE`, one 17-digit formatter);
-   - 1.3, copies that exist only because decisions 009 and 015 keep `optimization.*` and
-     `modelmarkov.*` unedited (`optimizeParameters`, the derivative loop, the stationary solve, the
-     diagonal fill, the gradient test's scaling), and the section's items 6 and 7 (the 17-digit
-     checkpoint writers, the seed's LG read): left as they are and not offered (decision 047);
-   - 1.4, tier B: the reversible seed through `getQMatrix`;
-   - 1.6, code comments found wrong or imprecise, corrected in the consolidation: `scaledStep`'s
-     displacement and `FIRST_ORDER_GTOL` in `fixedeqchart.h`, the guard comment in `targetFunk`;
-   - 2.2, the `-S` folder question: by reading, a folder takes the same path as a partition file and
-     as for NONREV, but no NQC run has used one, nor the published joint step's partition file whose
-     charsets name separate files, so step 4 adds both;
-   - 3, side findings outside CR: `ModelMarkov::computeTrans` with derivatives is checked before it
-     becomes a maintainer question.
-2. **Peter's choices, done 2026-11-29.**
-   - Taken 2026-11-21: the message and help fixes of review section 2.6 come into CR as one labelled
-     commit, with the refusal comparisons' expected differences written down before the run
-     (decision 021).
-   - Taken 2026-11-29, decision 047: tier A only, tier B kept as options for the final stage before
-     the upstream merge; the section 1.3 copies kept and not offered; delivery on a code-only branch
-     off `master` with source diffs only, none of the fork's tests; the side branch `nqc-consolidate`.
-   - Taken 2026-11-29, decision 012: the chart joins the class's files; the C++ unit tests run on
-     `nq-constrained-pi` until CR merges back, then are retired.
-   - Taken 2026-11-29, decision 005: `linkedmodelhooks.h` deleted; `PartitionModel` reaches NQC's
-     three linked calls through a checked cast to `ModelNonrevFixedEq`, which drops the interface and
-     the calls' `virtual`; `partitionmodel.cpp` includes NQC's header; the build list loses the file;
-     NQC's start receives the `PartitionModel` and builds the linked list (step 1's item).
-   - Not yet in the code: sections 1.1, 2.2 and 5 and `model/CLAUDE.md` describe the code as it is,
-     and change with step 4.
-3. **The CR plan,** in plan mode: the change list and the full equivalence command list; the approved
-   plan is frozen in `docs/agent/archive/`, and its test procedure goes into section 3.
-4. **The consolidation,** on the side branch `nqc-consolidate` (its CI trigger and build directory:
-   `CLAUDE.md`, Git).
-   Only changes that keep outputs bitwise (tier A) are made, with step 2's message fixes as their own
-   commit. Checks, all existing tools:
-   - a control build of the unchanged head, compared bitwise with `~/iqtree3-binaries/25d78d6e/`, since
-     decision 021's previous-build row needs the same toolchain (`nqcchecks.py`'s `toolchain_changes`);
-     it also measures the run time, so far unmeasured;
-   - `regress.py compare` against the three baselines;
-   - `nqcchecks.py`'s `same_outputs`, extended from its 4 commands to every NQC entry point (Level 1,
-     and Level 2 with `+G4`, `+I+G4` and `+R4`; `-S`, `-S` with a folder, `-S` with a partition file
-     whose charsets name separate files, `-p`, `-q` and `--link-model`; restart and
-     `--undo`; export and re-import; every refusal, message and exit code; `--nqc-domain`;
-     `--init-model`), at `-T 1` against `25d78d6e`; thread counts by decision 038's lines;
-   - `unittests.py`, its fixtures unchanged, until the chart moves into the class's files. That
-     move is CR's last code change; the tests run on the commit before it, and from it on the
-     branch's CI skips them, since they cannot compile the merged chart (decision 012).
-   A difference in any bitwise check stops the work for diagnosis.
-5. **The merge,** by `CLAUDE.md`'s procedure (Git) with the equivalence rerun on the branch against the
-   latest gate binary; it may wait until S6 and S7 are mostly done, and retires the C++ unit tests
-   (decision 012). Until then, each change to NQC's C++ on `nq-constrained-pi` is merged into the
-   branch soon after it is made, with the branch's checks rerun, so that no change made to
-   `fixedeqchart.*` waits to be carried by hand into the merged file (Peter, 2026-11-29). Its earlier
-   wait for SIM-2 ended with SIM-2's close.
-6. **One sanitizer run** (`sanitize.py`, section 3.6) before code reaches the maintainers.
-7. **The code-only branch** off `master` (decision 047), from `nqc-consolidate`'s code, so steps 6 and 7
-   need not wait for step 5; `master` is synced first. The CR plan sets its procedure, which then goes
-   into `CLAUDE.md` (Git).
+table and no gate). It answers the maintainers' two comments (PLAN.md risk 29). Its reasons and evidence are
+frozen in `docs/agent/archive/`: the brief (`CR_brief_2026-11-20.md`), the reuse review with its appendix
+(`CR_reuse_review_2026-11-21.md`) and the approved plan with the facts it rests on (`CR_plan_2026-11-30.md`).
+The code work is on the side branch `nqc-consolidate` (decisions 001, 047; procedure in `CLAUDE.md`, Git), and
+changes nothing SIM-2 used. Steps:
+1. **Reuse review,** done 2026-11-21.
+2. **Peter's choices,** done 2026-11-29 (decisions 005, 012, 047; the message and help fixes, 2026-11-21) and
+   2026-11-30: NQC's C++ comments in IQ-TREE's style (PLAN.md constraint 10; 047); the retirement keeps the
+   fixtures (012); the whole suite compared (section 3.9); NONREV's overfitting warnings added; the code-only
+   branch made and built without a checkout (`CLAUDE.md`, Git).
+3. **The CR plan,** done 2026-11-30; its test procedure is section 3.9.
+4. **The consolidation,** in three sessions, each started in plan mode with PLAN.md's next step.
+   - Change list, tier A (outputs bitwise at `-T 1`; review items in brackets; why each stays bitwise:
+     the archived plan's section 1 table):
+     - A1 `readSeed` calls `setReversible(false)` for every seed, replacing the hand-copied rooting of a
+       non-reversible seed (1.2.1); A2 `isName` through `iEquals` (1.2.4); A3 the constructor's `freq_type`
+       assignment and decomposition become `ModelMarkov::init(FREQ_USER_DEFINED)`, qualified since
+       `ModelProtein::init` hides it (1.2.5); A4 the `models` member replaced by a `readSeed` parameter (1.2.9);
+     - A5 one per-row exit-rate helper (finite, positive) for `inverse` and `transferSeed`, rows checked in
+       today's order; `diagnostics`' unchecked division left alone, since it must never fail (1.2.3);
+       A6 `freeDestinations` deleted, and the header comment that names it keeps only the order's
+       description (1.2.3);
+     - A7 `linkedmodelhooks.h` deleted: NQC's `startLinkedFit(PartitionModel&)` builds the linked list with one
+       helper, shared with `reportRun`, returning `ModelSubst*` so that the "not NQC" refusal still fires
+       (same name filter, same `part_order`), at today's place (after `setBounds`, before
+       `minimizeMultiDimen`), and keeps it for `endLinkedFit(double)`; the three calls lose `virtual`; NQC's
+       header forward-declares `PartitionModel`; `PartitionModel` casts with `dynamic_cast<ModelNonrevFixedEq*>`
+       and includes NQC's header; the build list loses the hooks header (1.2.2; decision 005);
+     - A8 every comment in NQC's files rewritten to IQ-TREE's style (PLAN.md constraint 10), with no reference
+       to the fork's records, the review's section 1.6 corrections made in the rewrite; the fork's comment
+       lines in shared files changed only where they cite records or exceed IQ-TREE's density;
+     - A9 the move, CR's last code change: the chart's declarations into `modelnonrevfixedeq.h` ahead of the
+       class and its definitions into `modelnonrevfixedeq.cpp`, in `namespace fixedeq`; `fixedeqchart.{h,cpp}`
+       deleted from the tree and the build list; one 17-digit formatter, the classic-locale one (1.2.7);
+       `FIRST_ORDER_GTOL` replaced by `TOL_RATE`, also 1e-4, at the label call and its two prints (1.2.6).
+   - Left out: 1.2.8 (`symbols_protein` is 21 letters, so `state_order` would gain an `X`); 1.2's two items
+     not recommended; the section 1.3 copies and tier B (047); the review's section 3 side findings, of which
+     item 1 (`ModelMarkov::computeTrans` with derivatives reads the real eigen arrays whatever
+     `is_reversible` says) stays open, to be checked before it becomes a maintainer question.
+   - The labelled message commit, its expected differences fixed before any run (section 3.9). The error
+     lines are written in full, with the `ERROR: ` that IQ-TREE prefixes; each text is on one line:
+     - M1, old:
+       `ERROR: NQC is not supported with unlinked partitions (-p, -q or -S without --model-joint or --link-model)`
+     - M1, new:
+       `ERROR: NQC is not supported with unlinked partitions (-p, -q, -Q or -S without --model-joint or --link-model)`
+     - M2, old: `ERROR: NQC cannot be tested by ModelFinder; give it with -m`
+     - M2, new:
+       `ERROR: NQC cannot be tested by ModelFinder; give it with -m, or with --model-joint and a fixed -m such as LG+G4 rather than MFP, MF or TEST`
+     - M3, old: `ERROR: NQC cannot simulate alignments; simulate from its fitted matrix instead`
+     - M3, new: `ERROR: NQC cannot simulate alignments; simulate from its fitted matrix instead, with -m <prefix>.NQC.qmat`
+     - M4, `.NQC.info`'s first line, old: `# NQC export record of <qmat> (decisions 009 and 010)`; new:
+       `# NQC export record of <qmat>`
+     - H1, the help line `distribution fixed to the target; <name> from --mdef)` becomes two lines at the
+       help's indent, `distribution fixed to the target; <name> from --mdef` and `or built in, such as C10pi1)`,
+       only if `entry-points`' `NQC+FC10pi1` run exits 0 on `25d78d6e`; otherwise H1 is dropped and recorded,
+       and the `-h` diff must then be empty;
+     - W1, new, NONREV's two overfitting warnings worded for NQC, through `outWarning` under NONREV's condition
+       (`!link_model`), once the target has parsed:
+       `NQC model will estimate 360 substitution rates that might be overfitting!` and
+       `Please only use NQC with very large data and always test for model fit!`
+     Each refusal keeps the reason `REFUSAL_REASONS` matches, so no test changes.
+   - **Session A, on `nq-constrained-pi`** (test tooling, no C++), one commit: `nqc/equivalence.py` with its
+     tests, case `entry-points`, the binary in `Run.record()`; the case run on `25d78d6e`, development then
+     clean, its H1 verdict recorded; records: section 1.1, section 3.9 where the implementation differs,
+     CHANGELOG. It is on the main line so that `git diff nq-constrained-pi...nqc-consolidate` shows the
+     consolidation alone and S6 and S7 keep the case. An asserted failure there is a finding about the
+     validated binary: stop for Peter.
+   - **Session B, on `nqc-consolidate`,** branched from session A's commit: commit 1 adds the branch to
+     `fixedeq.yaml`'s push trigger, then the control build (section 3.9); commit 2 A1 to A4; commit 3 A5 and
+     A6; commit 4 A7; after each, section 3.9's development comparison, and after commit 4 `regress.py`.
+   - **Session C, on `nqc-consolidate`:** commit 5 A8, checked as comment-only; commit 6 the message commit;
+     the unit tests recorded in both variants at commit 6; commit 7 A9, the unit tests retired (the C++
+     project's `CMakeLists.txt` and test source, `unittests.py`, `tests/test_unittests.py`, `fixedeq.yaml`'s
+     `unittests` job; `unittest/fixtures/`, `unittest/.gitattributes`, which sets the fixtures' line endings,
+     and `make_fixtures.py` kept, since `tests/test_oracle_target.py` reads `targets.txt`), and the
+     code-describing records (sections 1.1, 1.2, 2.1, 2.2, 3.2, 3.6, 3.7; `model/CLAUDE.md`); the fresh
+     agent's code review, its findings fixed (in a further code commit) or recorded; then the recorded chain
+     from the clean final code commit (commit 7, or the review's fix commit after it), one script with the
+     keep-awake helper, after `pgrep -x iqtree3` shows any other project's jobs, which are reported to Peter
+     and never touched (freeze; R and C suites at once; `equivalence.py compare`; the `-h` diff; regression;
+     pytest; step 6's sanitizer build and run; about 4.5 to 5 h, estimated from measured times); then the
+     close commit (CHANGELOG's equivalence record, PLAN.md, this list, AI_DISCLOSURE), after a fresh agent
+     checks the records against the plan. Pushing the branch needs Peter's approval.
+   - A bitwise difference stops the work for diagnosis: rebuild the commits in order with the subset until the
+     first differing commit is found; fix forward (no rebase, 001), the cause recorded.
+   - Records on two branches: the code-describing records change on the branch with the code; each branch
+     session commits its CHANGELOG entry and PLAN.md edits with its code; the main line's PLAN.md points to
+     the branch's top CHANGELOG entry; each branch session starts by merging `nq-constrained-pi` into the
+     branch, keeping both sides' CHANGELOG entries (date order) and PLAN.md current-state lines.
+5. **The merge,** by `CLAUDE.md`'s procedure (Git), with section 3.9's suite pair rerun against the latest
+   gate binary; it may wait until S6 and S7 are mostly done, and retires the C++ unit tests on
+   `nq-constrained-pi` (decision 012). Until then, each change to NQC's C++ on `nq-constrained-pi` is merged
+   into the branch soon after it is made, with the suite pair rerun; a change to `fixedeqchart.*` arrives as a
+   modify/delete conflict and is carried by hand into the merged file (Peter, 2026-11-29).
+6. **One sanitizer run** (section 3.9) before code reaches the maintainers, in session C's chain.
+7. **The code-only branch** `nqc-review` off a synced `master` (decision 047), from `nqc-consolidate`'s code,
+   in its own session (D), by `CLAUDE.md`'s procedure (Git); it need not wait for step 5. Its build is
+   compared with R by section 3.9.
 
 Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
 solve replaced by `computeStateFreqFromQMatrix`, or an option renamed) are kept as options for the final

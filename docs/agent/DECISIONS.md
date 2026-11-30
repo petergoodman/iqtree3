@@ -27,9 +27,10 @@ and unit mean rate at π*, 360 free parameters, containing the 189-parameter rev
 
 **Rule.** All work happens on `nq-constrained-pi` of `petergoodman/iqtree3`, or on a side branch
 off it for work kept apart from the code a study uses, merged back by merge or fast-forward, never
-rebased or squashed; code for the maintainers goes on branches off `master` (047), and nothing is
-committed to `master` or pushed to `iqtree/iqtree3`. The work is to be offered upstream after
-testing, so every change to a shared IQ-TREE file is opt-in or behaviour-preserving.
+rebased or squashed; code for the maintainers goes on branches off `master` as new commits (047),
+which squash nothing, and nothing is committed to `master` or pushed to `iqtree/iqtree3`. The work
+is to be offered upstream after testing, so every change to a shared IQ-TREE file is opt-in or
+behaviour-preserving.
 **Why.** Peter's intent. A `master` that mirrors upstream keeps syncing a fast-forward, and opt-in
 changes keep the pull request reviewable. A side branch keeps `nq-constrained-pi` at the code a
 running study uses and the side work easy to drop; the records cite commit hashes.
@@ -39,18 +40,17 @@ contribution.
 
 ### 047. CR keeps outputs bitwise; the maintainers get a code-only branch
 
-**Rule.** CR (`CODE_PLAN.md` section 4) runs on the side branch `nqc-consolidate` and makes only
-changes that keep outputs bitwise equal at `-T 1` to the latest gate binary (now `25d78d6e`), plus one
-labelled commit of the reuse review's message and help fixes; the chart joins the class's files (012).
-Tier B (changes to numbers or the interface) stays an option for the final stage before the upstream
-merge, when little validation remains. The reuse review's section 1.3 copies stay, unoffered. Code
-for the maintainers goes on a code-only branch off `master` with source diffs only (no fork tests,
-records or tooling); its commit message says so, and that a formal PR branch, maybe with more, follows.
-**Why.** The validation covers submitted code only while its outputs match the validated binary.
-IQ-TREE's own code has no unit tests; the copies (about 85 lines) weigh less than upstream edits.
-**Not chosen.** A pull request from `nq-constrained-pi`; an emailed diff; tier B in CR; offering the
-copies' removal (the reuse review's advice; an option if the maintainers raise reuse again).
-**Since** 2026-11-29 (Peter, CR step 2).
+**Rule.** CR (`CODE_PLAN.md` section 4; test in 3.9) runs on the side branch `nqc-consolidate`, making only
+changes that keep outputs bitwise at `-T 1` to the latest gate binary (now `25d78d6e`), and one labelled
+commit of the review's message and help fixes and `.NQC.info`'s decision citation; the chart joins the
+class's files (012); NQC's comments take IQ-TREE's style, citing none of the fork's records. Tier B waits for
+the final stage before the upstream merge; the review's section 1.3 copies stay, unoffered. The maintainers
+get a code-only branch off `master`, source diffs only, its message saying so and that a PR branch follows.
+**Why.** Validation covers submitted code only while its outputs match the validated binary. IQ-TREE has
+no unit tests and no comments citing design records; the copies (about 85 lines) weigh less than its edits.
+**Not chosen.** A pull request from `nq-constrained-pi`; an emailed diff; tier B in CR; offering the copies'
+removal (the review's advice); comments citing the records, with or without a pointer to them.
+**Since** 2026-11-29 (Peter, CR step 2); comments and `.info` line 2026-11-30 (Peter, CR plan).
 
 ### D06. Change only the map from coordinates to generator, and no other IQ-TREE behaviour
 
@@ -523,6 +523,9 @@ compared; the seed Q (`-v`) and first gradient (`-vv`) are printed only because 
 | SIM-2 seeded GTR20 in `analyze`: datasets against round 1's (gene SHA-256; masked, `data.json`'s file hashes and `curve_sha256`); gtr20f frequencies against round 1's; gtr20pi frequencies against π* | identical; equal at the checkpoint's 10 digits; equal at 10 digits | 046 (Peter, 2026-11-24) |
 | SIM-2 seeded GTR20 in `analyze`: R0 unmasked gtr20pi training lnL against the truth's | reported; a shortfall read against the same data's relaxed refit; the check of range limitation since the ceiling row became reported | 046 (Peter, 2026-11-24) |
 | SIM-2 `analyze`: GTR20 rate metrics rebuilt from the metrics record's exchangeabilities and frequencies (truth from `pipeline.truth`) against the recorded ones, which the floor-held split rests on | every scalar within 1e-9 absolute | SIM-2 commit 4 (Peter, 2026-11-25, with its plan) |
+| CR control build (`CODE_PLAN.md` 3.9): a fresh build of the gate binary's C++ against `25d78d6e`, byte by byte | different only inside the three `__DATE__` strings and the build-id note | CR plan (Peter, 2026-11-30) |
+| CR equivalence (`CODE_PLAN.md` 3.9): the candidate suite against the reference suite, every `-T 1` run: exit code; layer 4's items with REFERENCES; NQC checkpoint keys, final and numbered; `.qmat` bytes; `.info` apart from `command`, and its first line; 3.9's stdout lines; runs by a binary common to both sides likewise | identical, apart from the message commit's differences listed in section 4 before any run | CR plan (Peter, 2026-11-30) |
+| CR `entry-points` (`CODE_PLAN.md` 3.9): seed −lnL and first gradient of `-S` and `-p` with a folder, and of `-p --link-model`, against the concatenated or `--model-joint` run's; the folder and joint-step fits: exit code, both export files, `linked_partitions`; named `--init-model` seeds by the compiled-Q and initial-lnL rows above | ≤ 1e-8 × \|lnL\|; the same-rule line (the gradient row above); 0, present, 2 | CR plan (Peter, 2026-11-30) |
 
 h_k is the step's displacement (`CODE_PLAN.md` section 2.1); for the export's central differences,
 h⁺_k + h⁻_k. S4 applies the compiled-Q row to the exported Q and the residual row to its file. The
@@ -540,12 +543,13 @@ Peter's loosening clause 2026-11-18, used twice (certificate row 2026-11-17, see
 tested through the binary. Fixtures are plain text at 17 significant digits, written by the
 oracle with a provenance header, and never regenerated to make a test pass. CR moves the chart
 into the class's files (047); the tests run on `nq-constrained-pi` until CR merges back, which may
-wait until S6 and S7 are mostly done, and are then retired, kept in git history.
+wait until S6 and S7 are mostly done, and are then retired, kept in git history: the C++ project, its
+driver, the driver's test and the CI job go; the fixtures stay, since an oracle test reads them.
 **Why.** The pure module needs only Eigen, and a standalone project changes no shared build file;
 cmaple's test targets do not exist on Windows. IQ-TREE's own code has no unit tests.
 **Not chosen.** cmaple's googletest targets; an opt-in test directory in the main build; the chart
 kept as a second file pair, or merged only on the delivery branch.
-**Since** 2026-09-23; retirement at CR's merge back 2026-11-29 (Peter).
+**Since** 2026-09-23; retirement at CR's merge back 2026-11-29, its scope 2026-11-30 (Peter).
 
 ### 017. Port IQ-TREE's optimizer into the oracle from the C++ source
 

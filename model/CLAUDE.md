@@ -34,7 +34,10 @@ a link error rather than a missing-file error.
 
 Gate diagnostics on `verbose_mode >= VB_MED`. Read global options through `Params::getInstance()`
 rather than threading new constructor arguments. Match the indentation of the file you are
-editing, since older files use tabs and newer ones use four spaces.
+editing, since older files use tabs and newer ones use four spaces. Comments follow IQ-TREE's style
+(PLAN.md constraint 10): a short doc comment per function in the header, few in the `.cpp` and only
+where the logic is not obvious, never a reference to this project's records, in code or output.
+NQC's current comments break this until CR's session C rewrites them.
 
 ## Reversible and non-reversible
 
