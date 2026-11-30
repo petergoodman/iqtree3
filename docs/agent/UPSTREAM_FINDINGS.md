@@ -179,9 +179,13 @@ restarts. From POISSON every rate starts at 10, so Tyr–Val is fixed at 10 and 
 lies in [1e-5, 10] × Tyr–Val. `ModelMarkov::isUnstableParameters` flags a rate above 0.99 × `MAX_RATE`;
 after the model fit `IQTree::optimizeModelParameters` prints "Estimated model parameters are at boundary
 that can cause numerical instability!" when it is true for any partition (`PartitionModel::
-isUnstableParameters`) and leaves the fit as it is. Whether SIM-2's fits printed it was not checked:
-their logs were not collected. NONREV's branch, by reading only, converts its rescaled LG seed with LG's
-frequencies (`setReversible(false)`, q_ij = R_ij π_j) and keeps `rates[379]` (Val→Tyr), about 0.0080,
+isUnstableParameters`) and leaves the fit as it is. In SIM-2's seeded arm (decision 046; 176 fits on the
+gate binary `25d78d6e`) it printed in exactly the 173 fits with a free rate above 99, I–V in each, and in
+none of the other 3; flag and warning disagreed in no fit (exploratory read of each fit's collected stdout
+and checkpoint, `~/iqtree3-runs/sim2-gtr20/20261128-seeded-read/status.py` and `extra.py`, outputs
+`status.txt` and `extra.txt` beside them, from tarball SHA-256 `be861349`). Round 1's default-seed fits
+are unchecked: their stdout was not collected. NONREV's branch, by reading only, converts its rescaled LG
+seed with LG's frequencies (`setReversible(false)`, q_ij = R_ij π_j) and keeps `rates[379]` (Val→Tyr), about 0.0080,
 so its window is 0.0125 to 12,500 times that rate: NQ.bird's rates span 0.33 to 2,840 times its own
 Val→Tyr, inside it, and LG's 0.0053 to 86.5, the lowest below the floor (computed from the built-in
 matrices, not from a NONREV run). Under `--model-joint` each partition builds its
@@ -260,7 +264,14 @@ oracle evaluates the same objective and re-scored the accepted endpoint exactly 
 endpoint, its L-BFGS-B with analytic gradients rose 90.2 in 90 iterations (20 minutes) and was still
 rising. The capped fit's training lnL exceeded the true matrix's by 42.6 against 132.8 after the climb,
 and Ĉ moved from 0.0610 to 0.0592 (truth 0.0577). At 30 genes the climb rose 15.6 in 124 iterations.
-This is NONREV's process at scale, which bears on maintainer question 7. SIM-2 measures it for every fit
-(decision 039, stages P and B) before any question is put.
+This is NONREV's process at scale, which bears on maintainer question 7.
+
+SIM-2 measured it for every NQC fit (decision 039; confirmatory `analysis.md` of
+`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`, "What stopping costs"). In cell A (52 taxa, Level
+1 `-q`, 20-round cap) the oracle's climb from IQ-TREE's endpoint gained 48.5 to 394.6 in training lnL (cell
+means, 30 to 1000 genes), and moved Ĉ by −0.0017 to −0.0036 at 100 and 300 genes. In cell H (300 genes,
+one replicate a truth) IQ-TREE at its default rounds (no `-nparam`) gained 51 to 85 over the capped fit and
+still ended 118 to 525 below the climb's endpoint, so the 20-round cap is not what stops it short. Whether this
+becomes a maintainer question is Peter's choice (PLAN.md, next step).
 
 Anchors: `dfpmin`'s scaled-gradient stop; the round loops, `modelEps` and the round counts.

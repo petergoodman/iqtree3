@@ -11,6 +11,26 @@ lines: tool and model, operator, up to five "what it did" bullets, files touched
 No AI-generated scientific claim, numerical result, or citation in this project has been accepted
 without human verification against source.
 
+## 2026-11-29: SIM-2 milestone, simulation study (gate G6 in part)
+
+**Tool:** Claude Code (VS Code extension). **Model:** Claude Opus 5.5, model id `claude-opus-5-5`
+(commit trailers). **Operator:** Peter Goodman.
+
+**What it did.**
+- **Plan.** It planned SIM-2 and, after round 1's GTR20 arm failed, a seeded GTR20 arm, each with a fresh
+  review; the operator chose every input, the stall rule and caps, p and the ceiling row's status.
+- **Code.** It wrote the oracle's stage B climb and simulation additions, the two studies' drivers and sbatch
+  scripts, CLOAK's curve driver, and the analysis with its figures, with their tests.
+- **Cluster.** Under UA's agentic AI policy it never connected to Puma: it wrote the scripts and runbooks, and
+  the operator submitted, watched and downloaded every job.
+- **Validation.** It ran the laptop calibrations, smoke runs and checks (the stage B calibration, first smoke run and checks
+  from development trees, as recorded), the confirmatory analysis from a clean commit, and an audit by four fresh subagents.
+- **Records.** It wrote the plan records and decisions, the gate record and this entry.
+
+**Files touched.** `test_scripts/fixedeq/`: `oracle/{simulate,nqc,optimize}.py`, `sim/` (drivers, `slurm/`,
+`masking/`, `fixtures/`), `explore/`, `tests/`, `environment.{yml,lock.txt}`; `.github/workflows/fixedeq.yaml`;
+`CLAUDE.md`; `docs/agent/` records.
+
 ## 2026-11-18: SIM-1 milestone, simulation support (gate G5's simulation part, G6 in part)
 
 **Tool:** Claude Code (VS Code extension). **Model:** Claude Opus 5.5, model id `claude-opus-5-5`

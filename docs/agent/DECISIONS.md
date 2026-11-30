@@ -515,9 +515,8 @@ step-size line cannot show that a small step fails, so D02's point is measured b
 max(1, |g_ref|), reported at a near-zero start; the oracle reports its central differences' spread.
 **Why.** A line chosen after seeing results is not a test; each rests on a measurement or derivation
 in the archive (1e-10: the synthesis's goal, section 4.3; the κ-scaled Q line: two correct routes).
-**Since** 2026-10-04, merging 026, 030, 034 item 7 and 036's measure; later rows identified in the
-Set by column; Peter's loosening clause 2026-11-18, used twice (the certificate row, 2026-11-17; the seeded
-GTR20 ceiling row, 2026-11-24).
+**Since** 2026-10-04, merging 026, 030, 034 item 7 and 036's measure; later rows in the Set by column;
+Peter's loosening clause 2026-11-18, used twice (certificate row 2026-11-17, seeded GTR20 ceiling 2026-11-24).
 
 ### 012. Test the pure module with googletest in a standalone CMake project
 

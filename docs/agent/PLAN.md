@@ -1,11 +1,11 @@
 # Plan: π-constrained non-reversible amino-acid models
 
-> **Status, 2026-11-25: S0 to S5 complete, so gates G0 to G3 and G4 as reduced by D01 are met (one
+> **Status, 2026-11-29: S0 to S5 complete, so gates G0 to G3 and G4 as reduced by D01 are met (one
 > S5 comparison failed, counted and accepted by Peter; its cause, retired risk 27, settled by
 > decision 039's revision) and the branch is the first release
-> candidate; SIM-1, the first simulation slice (decision 040), closed 2026-11-18; SIM-2's five shards
-> ran 2026-11-21 to 24, its seeded GTR20 arm (decision 046) running on Puma since 2026-11-25, `analyze`
-> written (commit 4); approach accepted by the IQ-TREE maintainers (reported by Peter, 2026-10-01).**
+> candidate; SIM-1, the first simulation slice (decision 040), closed 2026-11-18; SIM-2, the simulation
+> study on Puma, closed 2026-11-29 (gate record in `CHANGELOG.md`); S6 and S7 wait for collaborative
+> planning; approach accepted by the IQ-TREE maintainers (reported by Peter, 2026-10-01).**
 > Peter owns this document.
 
 This is the project's living core document: what we are building and why, the constraints the
@@ -203,9 +203,9 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | S4 | G3 | Export, re-import and report | export then `-m FILE` reproduces the log-likelihood of a Level 1 fit; metadata complete; first release candidate | done 2026-10-27 (`a0ebf5cf`); first release candidate |
 | S5 | G4, as reduced by D01 | Independent reference | D10's direct balanced-flux fit in Python (decision 042) passes its known-answer validation; on four small Level 1 problems it reaches, from NQC's start and from NQC's relaxed endpoint, the peak NQC's own chart reaches, within the calibrated line, with every compared fit converged and NQC's endpoints not above that peak; failures counted; comparison report (`CODE_PLAN.md` sections 3.1, 3.3, 4) | done 2026-11-09 (gate at `13799127`); aa_example's A6 failed, labelled "W stopped short", counted and accepted by Peter (risk 27) |
 | SIM-1 | G5 (simulation support), G6 (part) | Simulator check, exact recovery and screen, pipeline and pilot | AliSim's two-taxon exact check (three joint-law configurations, the root composition, frozen and gate binaries byte-identical) passes, or its fallback does; the oracle's NQC objective fitted to exact pattern frequencies returns the true Q in R1 to R6 within decision 021's SIM-1 rows; the screen's 14 fits tabled with flags and follow-ups; bird scaffold committed; pipeline with its reproducibility and wiring checks; pilot run (SIM-2's plan, first listed here, moved to its own session by Peter on 2026-11-18) | done 2026-11-18 (gate record in `CHANGELOG.md`, SIM-1 close; exact recovery passed after R4's counted failure and a solver fix) |
-| SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | planned and approved 2026-11-19 (`docs/agent/archive/SIM2_plan_2026-11-19.md`); five shards run 2026-11-21 to 24, every phase done; the seeded GTR20 arm (decision 046, `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`) coded and calibrated on the laptop 2026-11-24 (p = 0.05), its Puma jobs done, every phase done; `analyze` written 2026-11-25, its confirmatory run 2026-11-28 with no asserted row failed; the close next |
-| S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started |
-| S7 | G6 | Science | the confirmatory plan's checks, with decision 039's convergence protocol; the parametric bootstraps of decisions 040 and 041 and the gene resampling of π*; G6's remaining conditions | not started |
+| SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | done 2026-11-29 (gate record in `CHANGELOG.md`, SIM-2 close): every phase of the five shards and of the seeded GTR20 arm (decision 046) done, none failed; the confirmatory `analyze` failed no asserted row; departures and the independent audit's qualifications named; S6's and S7's lists wait for collaborative planning (Peter). Plans: `docs/agent/archive/SIM2_plan_2026-11-19.md`, `SIM2_gtr20_seeded_plan_2026-11-24.md`; audit: `SIM2_audit_2026-11-28.md` |
+| S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started; its list with S7's collaborative planning (next step) |
+| S7 | G6 | Science | the confirmatory plan's checks, with decision 039's convergence protocol; the parametric bootstraps of decisions 040 and 041 and the gene resampling of π*; G6's remaining conditions | not started; paused for collaborative planning (next step) |
 
 ## Risks and open questions
 
@@ -214,13 +214,14 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | # | Item | Resolved by |
 |---|---|---|
 | 9 | Real training data: the full set, with a written confirmatory plan, for S7 (S5 uses no real set beyond aa_example, decision 042). Expected: OrthoMaM v12 as Wheeler et al. used it (190 species, 6,769 loci, about 1,000 for training, most of 100 to 2,000 columns; decision 043) | Peter |
-| 11 | Scientific success criterion and manuscript details (placeholder above) | Peter, with SIM-2's reference distributions (decision 041) |
+| 11 | Scientific success criterion and manuscript details (placeholder above) | Peter, in S7's collaborative planning (next step), with SIM-2's results (decision 041) |
 | 23 | Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may restore stale top-level model keys, for every model (`UPSTREAM_FINDINGS.md`, Risk 23). Outside S3's validation paths, which use `-te` | Checked before it becomes a question for the maintainers |
-| 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: SIM-1's 100-gene fit, capped at 20 rounds, sat at least 90 below the oracle's climb from its endpoint. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039 (SIM-2's stages P and B) |
-| 26 | Compute: SIM-2 and S7 run on UA HPC's Puma under UA's agentic AI policy and Peter's norms (`CLAUDE.md`, Puma). SIM-2's cost model (`CODE_PLAN.md` 3.8; estimates from SIM-1's pilot and S3c, with Puma's per-core speed, thread efficiency, evaluation and climb iteration counts assumed): 308 NQC fits with stage B and 176 GTR20 fits, about 19,700 charged core-hours in one 48 h round, rising to at least 26,300 to 39,900 over two or three rounds if the climbs run long or the estimates are 1.5 times low. S7, unverified extrapolation from S3c (`docs/agent/archive/SIM_plan_2026-11-07.md`, Appendix C): one NQC `-S` fit at 190 taxa and 1000 genes about 80 core-hours; NQC's first linked fit from LG took 5,000 to 13,000 evaluations and each later round 700 to 4,400, so a training run's cost is set by its first fit and its round count. SIM-1's pilot on the laptop (`-T 6`, round cap 20): 26 to 48 min and 0.6 GB a fit at 30 genes, 2.4 h and 1.5 GB at 100; at 1000 genes IQ-TREE asked for 10.1 GB | Peter's ceiling, 40,000 charged core-hours (2026-11-19): the agent projects the total from measured times after each round and stops for Peter only above it. SIM-2's five shards charged about 19,600 (cores × wall times: round 1 about 18,500 at 94 cores, round 2 1,101 at 48; Puma's accounting not read). The seeded GTR20 arm (046), projected from its laptop calibration by `sim2_gtr20.py design`: 3,267 charged at the median estimates, 4,900 at 1.5 ×, 8,097 if every job ran to its 40 h cap, so SIM-2's cumulative 22,881 to 27,711; measured 4,398 (cores × sacct's elapsed), so SIM-2 charged about 24,012 |
-| 28 | SIM-1's 100-gene NQ.bird fit (pilot, 20-round cap) pushed a few low-flux rates toward the domain floor (5 of the chart's z coordinates within 1 of the lower bound, none at it), always underestimated, the same pairs across replicates (K→G, K→P, E→P, V→P, N→A, N→G; across the pilot's fits the largest errors sit at flux ranks 119 to 309 of 380); its unweighted log-rate RMS rose to 1.11 from 0.72 to 0.97 at 30 genes while the two highest-flux quintiles improved (RMS 0.04, 0.09) (`explore/pilot_rate_errors.py`, commit `f181cf38`). Two parts, by a planning measurement on 2026-11-19 (exploratory, SIM-2 plan archive): at 100 genes mostly IQ-TREE's process stopping short, since the oracle's climb from the capped endpoint cut the third flux quintile's pair-sum log error from 0.55 to 0.22; at 30 genes the higher point pushed the lowest-flux rates further down (0.80 to 1.35) | SIM-2 (decision 045; aim 7, stage P against stage B) |
-| 29 | CR, the code consolidation and reuse review (a side excursion, not a slice): the maintainers' comments, reported by Peter on 2026-11-20 and made in discussion rather than from the code, that NQC's new files be condensed into one and that its reuse of IQ-TREE's code and commands (NONREV and `ModelMarkov` as the base) be checked. A consolidation that is not bitwise equal at `-T 1` to SIM-2's binary (`~/iqtree3-binaries/25d78d6e/`) would separate the submitted code from the validated code. Open choices: the chart's layout; the hooks' form (three forms since the reuse review); whether other changes that alter numbers or the interface wait for SIM-2 and the maintainers' reply; whether the copies that exist because `ModelMarkov` and `Optimization` stay unedited (decisions 009, 015) are offered to the maintainers as a proposal, Peter leaning towards keeping both unchanged; the route to the maintainers; the branch's name. Taken: the reuse review's message and help fixes come into CR as one labelled commit (Peter, 2026-11-21). Findings and the agent's recommendations: `docs/agent/archive/CR_brief_2026-11-20.md` and `CR_reuse_review_2026-11-21.md` | Peter's choices, then CR's equivalence check (`CODE_PLAN.md` section 4, CR) |
-| 30 | IQ-TREE's GTR20 keeps its last exchangeability, Tyr–Val, fixed at the seed's value after `rescaleRates` scales the seed's largest entry to 10 (so at 10 from the default POISSON seed), and bounds every other to [1e-4, 100]: no exchangeability can exceed 10 times Tyr–Val, while SIM-2's reversible truth R0 needs 498, LG 43, WAG 25 and Q.bird 225. SIM-2's round 1 GTR20 arms (cells D and Dr) were held by it: every one of cell D's 160 fits had Tyr–Val at 10 and exactly one rate above 99; on unmasked R0, Tyr–Val 44 to 47 times too high (up to 78 with masking) and training lnL 339 below the truth's, which GTR20+F{π*} contains; the relaxed refits alike. Also affected: D05's GTR20 start and incumbent and 025's carry (S3a's nesting checks hold, NQC never below the incumbent, but the incumbent was probably bound-limited, not checked); S7's reversible arm. NONREV, by reading, fixes Val→Tyr from LG's seed at a value whose window, 0.0125 to 12,500 times it, holds NQ.bird's range but not LG's lowest rates. Reproduced on the unmodified binary by decision 046's laptop calibration, whose seeded fits beat the truth's training lnL while one rate drifted to the ceiling. Evidence: `UPSTREAM_FINDINGS.md`, Q19 and Risk 30 | SIM-2 and every later GTR20 fit: decision 046's seeded start, with ceiling hits flagged and counted. Upstream: question 19 |
+| 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: in SIM-2's cell A the oracle's climb gained 48 to 395 over IQ-TREE's 20-round endpoints (cell means), and in cell H IQ-TREE at its default rounds still ended 118 to 525 below its climb. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039's setting, measured by SIM-2; its clause reopening IQ-TREE's L-BFGS-B for NQC, on which SIM-2's results bear, goes to S7's collaborative planning (next step) |
+| 26 | Compute: SIM-2 and S7 run on UA HPC's Puma under UA's agentic AI policy and Peter's norms (`CLAUDE.md`, Puma). SIM-2's cost model (`CODE_PLAN.md` 3.8; estimates from SIM-1's pilot and S3c, with Puma's per-core speed, thread efficiency, evaluation and climb iteration counts assumed): 308 NQC fits with stage B and 176 GTR20 fits, about 19,700 charged core-hours in one 48 h round, rising to at least 26,300 to 39,900 over two or three rounds if the climbs run long or the estimates are 1.5 times low. S7, unverified extrapolation from S3c (`docs/agent/archive/SIM_plan_2026-11-07.md`, Appendix C): one NQC `-S` fit at 190 taxa and 1000 genes about 80 core-hours; NQC's first linked fit from LG took 5,000 to 13,000 evaluations and each later round 700 to 4,400, so a training run's cost is set by its first fit and its round count. SIM-1's pilot on the laptop (`-T 6`, round cap 20): 26 to 48 min and 0.6 GB a fit at 30 genes, 2.4 h and 1.5 GB at 100; at 1000 genes IQ-TREE asked for 10.1 GB | Peter's ceiling, 40,000 charged core-hours (2026-11-19): the agent projects the total from measured times after each round and stops for Peter only above it. SIM-2's five shards charged about 19,600 (cores × wall times: round 1 about 18,500 at 94 cores, round 2 1,101 at 48; Puma's accounting not read). The seeded GTR20 arm (046), projected from its laptop calibration by `sim2_gtr20.py design`: 3,267 charged at the median estimates, 4,900 at 1.5 ×, 8,097 if every job ran to its 40 h cap, so SIM-2's cumulative 22,881 to 27,711; measured 4,398 (cores × sacct's elapsed), so SIM-2, now closed, charged about 24,012 in all. S7's ceiling: Peter, in S7's collaborative planning; SIM-2's measured core-hours per fit are in its confirmatory `analysis.md` (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`), "Measured cost (exploratory, for S7)" |
+| 28 | Low-flux rates, narrowed by SIM-2 (aim 7, stage P against stage B; gate record in `CHANGELOG.md`). SIM-1's pilot found low-flux rates pushed toward the domain floor, always underestimated, the same pairs across replicates (`explore/pilot_rate_errors.py`, commit `f181cf38`). Answered by SIM-2 (an exploratory reading): at 100 genes and above, IQ-TREE's process stopping short, since stage B cut R0's third flux quintile's RMS log error from 1.40 at P to 0.23 at 100 genes. Still open: the lowest flux quintile reached the log 1.25 line at no size up to 1000 genes; coordinates held at the domain floor carry most of that quintile's error at 30 and 100 genes; every 30-gene B stopped at its time cap still moving low-flux rates, so those values are not converged; P's lower 30-gene error is early stopping (`CODE_PLAN.md` section 4, SIM-2's known limits, "Low-flux rates" and "Time-capped climbs") | S7's collaborative planning (next step): what S7 claims about low-flux rates |
+| 29 | CR, the code consolidation and reuse review (a side excursion, not a slice): the maintainers' comments, reported by Peter on 2026-11-20 and made in discussion rather than from the code, that NQC's new files be condensed into one and that its reuse of IQ-TREE's code and commands (NONREV and `ModelMarkov` as the base) be checked. A consolidation that is not bitwise equal at `-T 1` to SIM-2's binary (`~/iqtree3-binaries/25d78d6e/`) would separate the submitted code from the validated code. Open choices: the chart's layout; the hooks' form (three forms since the reuse review); whether other changes that alter numbers or the interface wait for SIM-2 (closed 2026-11-29) and the maintainers' reply; whether the copies that exist because `ModelMarkov` and `Optimization` stay unedited (decisions 009, 015) are offered to the maintainers as a proposal, Peter leaning towards keeping both unchanged; the route to the maintainers; the branch's name. Taken: the reuse review's message and help fixes come into CR as one labelled commit (Peter, 2026-11-21). Findings and the agent's recommendations: `docs/agent/archive/CR_brief_2026-11-20.md` and `CR_reuse_review_2026-11-21.md` | Peter's choices, then CR's equivalence check (`CODE_PLAN.md` section 4, CR) |
+| 30 | IQ-TREE's GTR20 keeps its last exchangeability, Tyr–Val, fixed at the seed's value after `rescaleRates` scales the seed's largest entry to 10 (so at 10 from the default POISSON seed), and bounds every other to [1e-4, 100]: no exchangeability can exceed 10 times Tyr–Val, while SIM-2's reversible truth R0 needs 498, LG 43, WAG 25 and Q.bird 225. SIM-2's round 1 GTR20 arms (cells D and Dr) were held by it: every one of cell D's 160 fits had Tyr–Val at 10 and exactly one rate above 99; on unmasked R0, Tyr–Val 44 to 47 times too high (up to 78 with masking) and training lnL 339 below the truth's, which GTR20+F{π*} contains; the relaxed refits alike. Also affected: D05's GTR20 start and incumbent and 025's carry (S3a's nesting checks hold, NQC never below the incumbent, but the incumbent was probably bound-limited, not checked); S7's reversible arm. NONREV, by reading, fixes Val→Tyr from LG's seed at a value whose window, 0.0125 to 12,500 times it, holds NQ.bird's range but not LG's lowest rates. Reproduced on the unmodified binary by decision 046's laptop calibration, whose seeded fits beat the truth's training lnL while one rate drifted to the ceiling. In SIM-2's seeded arm nearly every fit held I–V at the ceiling, and on unmasked R0 the seeded fits' training excess fell short of k/2, cause not established (`docs/agent/archive/SIM2_audit_2026-11-28.md`). Evidence: `UPSTREAM_FINDINGS.md`, Q19 and Risk 30 | Every later GTR20 fit: decision 046's seeded start, with ceiling hits flagged and counted; in SIM-2 it relieved the limit without removing it. Upstream: question 19 |
+| 31 | Simulation gaps proposed by SIM-2's independent audit (2026-11-28): gene-tree accuracy is not simulated, and NQC is not compared, against a known truth, with nQMaker's unconstrained model (as fitted and with the target composition swapped in) on training data whose composition has drifted from the target, the case that motivates the method. The audit proposed a follow-up simulation study for both; it is a consideration only, not part of the plan (`docs/agent/archive/SIM2_audit_2026-11-28.md`, "Proposed, not planned") | Peter: whether to plan such a study |
 
 Retired risk numbers:
 
@@ -301,10 +302,10 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     GTR20 code is upstream's, and on the unmodified binary by decision 046's laptop calibration: GTR20
     keeps Tyr–Val fixed at the seed's value after `rescaleRates` (10 from the default POISSON seed)
     while bounding every other exchangeability to [1e-4, 100], so none can exceed 10 times Tyr–Val,
-    against LG's 43; IQ-TREE's existing boundary warning, if it prints, leaves the fit held (whether it
-    printed in SIM-2's fits was not checked). NONREV, by reading, has the same mechanism with a wider
-    window from its LG seed. Would the maintainers prefer bounds relative to the fixed rate, or another
-    default seed?
+    against LG's 43; IQ-TREE's existing boundary warning leaves the fit held, and in SIM-2's seeded arm it
+    printed in every fit with a rate above 99 (the default-seed arm's stdout was not collected). NONREV,
+    by reading, has the same mechanism with a wider window from its LG seed. Would the maintainers prefer
+    bounds relative to the fixed rate, or another default seed?
 
 ## Current state
 
@@ -356,24 +357,18 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   not 0.047 + 0.058), so power is measured directly (041). Gate record and counted failures:
   `CHANGELOG.md`, SIM-1 close; the audit's corrections: its fifth-session entry and commit `f181cf38`.
   SIM-2's arms: decision 045; specification `CODE_PLAN.md` section 3.8; transport 044; pass lines 021.
-- **SIM-2 (planned and approved 2026-11-19; commits 2 and 3 pushed; its five shards run on Puma from
-  `22ef0db7`, 2026-11-21 to 24; the seeded GTR20 arm decided 2026-11-24, coded and calibrated on the laptop
-  the same day, p = 0.05 by Peter; its three Puma jobs, from 2026-11-25, all done; `analyze`, commit 4,
-  written 2026-11-25, its confirmatory run 2026-11-28):** the design, cells, methods,
-  Puma execution and Peter's runbooks are `CODE_PLAN.md` section 3.8's "SIM-2's plan" and "SIM-2's seeded
-  GTR20 arm"; the task list is section 4. Every NQC fit runs IQ-TREE capped at 20 rounds (stage P), then
-  the oracle's climb (stage B, `optimize.stage_b_climb`, "highest found" unless certified; decision 039).
-  All 1,640 phases of the five shards finished, none failed, every check row passed; on Puma most climbs
-  at 100 genes or more stalled before their caps, and none was certified. Cell D's GTR20 arms failed by
-  IQ-TREE's range limit (risk 30): they are kept as the "default seed" arm, and decision 046 adds a
-  "GTR20 seeded" arm, the primary reversible arm of D's comparison, as its own study and Puma jobs. The
-  read's scripts and outputs: `~/iqtree3-runs/sim2/20261124-round2-read/`. `sim2.py analyze` (section 3.8)
-  computes the planned summaries, figures and pass lines from the collected records; its development run on
-  round 2's tarball reproduced the round 2 read's cell means (`CHANGELOG.md`, 2026-11-25, fifteenth session).
-  The seeded arm's 176 fits finished, none failed, the fixed-rate row passing in every one; 173 held I–V at the
-  ceiling, flagged and counted. The confirmatory run (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`,
-  clean at `5ac0dbd1`) failed no asserted row and did not withhold cell D (`CHANGELOG.md`, 2026-11-28).
-  BAliBASE 3.0 is in place (CLAUDE.md, CLOAK). S6's list is written at SIM-2's close.
+- **SIM-2 (closed 2026-11-29; no IQ-TREE source change):** the simulation study, run on Puma from
+  `22ef0db7` (five shards, 2026-11-21 to 24) and `e5cc945c` (the seeded GTR20 arm, decision 046, from
+  2026-11-25), every phase done, none failed. Every NQC fit ran IQ-TREE capped at 20 rounds (stage P;
+  cell H's three at the default rounds), then the oracle's climb (stage B, "highest found", none
+  certified; decision 039). Cell D's round 1 GTR20 arms failed by IQ-TREE's range limit (risk 30) and are
+  kept as the "default seed" arm; the seeded arm is D's reversible arm. The confirmatory `sim2.py analyze`
+  (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`, clean at `5ac0dbd1`) failed no asserted row,
+  and an independent audit recomputed its headline numbers and found no code defect that changes a
+  reported one (`docs/agent/archive/SIM2_audit_2026-11-28.md`, with the follow-up study it proposed, risk
+  31). The gate record, with the departures and the audit's qualifications, is `CHANGELOG.md`'s SIM-2
+  close; the limits the results are stated with are `CODE_PLAN.md` section 4's; the design and runbooks
+  are section 3.8's. BAliBASE 3.0 is in place (CLAUDE.md, CLOAK).
 - **CR (a side excursion, not a slice; its reuse review done, the consolidation not started):** the
   code consolidation and reuse review behind risk 29, on a side branch (decision 001; `CLAUDE.md`,
   Git). Task list and checks: `CODE_PLAN.md` section 4, CR; investigation:
@@ -386,23 +381,24 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
 
 ## Next step
 
-SIM-2's five shards are done (rounds 1 and 2, 2026-11-21 to 24; `CHANGELOG.md`, 2026-11-23 to 24 and
-2026-11-24). Cell D's GTR20 arms failed by IQ-TREE's range limit (risk 30), and Peter decided a seeded
-GTR20 arm as its own study and Puma jobs (decision 046; specification `CODE_PLAN.md` 3.8, "SIM-2's seeded
-GTR20 arm"; the approved plan with its review: `docs/agent/archive/SIM2_gtr20_seeded_plan_2026-11-24.md`).
+SIM-2 is closed (gate record: `CHANGELOG.md`, SIM-2 close). Its independent audit raised questions about the
+current S7 plan, so before any S6 or S7 work Peter and the agent reconsider, thoroughly and together, S7's
+pipeline, its plan, and the goal of the paper and of the empirical analysis. That planning also writes S6's
+list (Peter, at SIM-2's close): SIM-2 ran no Level 3 fit, so it does not settle whether S6's Level 3 driver is
+worth building, and S6 builds the workflow S7 runs. It takes up:
+- risk 11's scientific criterion, with SIM-2's results and the qualifications in `CODE_PLAN.md` section 4's
+  SIM-2 known limits;
+- decision 039's clause reopening IQ-TREE's L-BFGS-B for NQC, with the two readings of SIM-2's evidence in
+  the gate record;
+- whether decision 021's "B not below P" row, which cannot fail, stands for S7;
+- risk 28's open half; risk 31, the proposed follow-up study; S7's compute ceiling (risk 26);
+- whether SIM-2's measurement of IQ-TREE's stopping (`UPSTREAM_FINDINGS.md`, Risk 24) becomes a maintainer
+  question, with question 7.
 
-The seeded arm's three Puma jobs, run from `e5cc945c`, all completed, and their tarball is read
-(`~/iqtree3-runs/sim2-gtr20/collect-gtr20-20261128T210047Z.tar.gz`). Commit 4 is pushed (`5ac0dbd1`), and the
-confirmatory `sim2.py analyze` ran from its clean tree with no asserted row failed and cell D not withheld
-(`CHANGELOG.md`, 2026-11-28). SIM-2 charged about 24,012 of the 40,000 ceiling (risk 26). Puma's clone may now
-be pulled.
+S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 
-Remaining step: commit 5, SIM-2's close (`CODE_PLAN.md` section 4), in its own session in plan mode. It also
-records, under question 19 and `UPSTREAM_FINDINGS.md`, that IQ-TREE's boundary warning printed in exactly the 173
-seeded fits with a rate above 99 (the default-seed arm's stdout was not collected).
-
-Side work, in its own sessions and in either order with commit 5: CR (`CODE_PLAN.md` section 4,
-CR). Its reuse review is done; next come Peter's open choices on risk 29, then the CR plan session in
-plan mode. CR's merge waits until the seeded arm's jobs are submitted (CR step 5).
+Side work, in its own sessions and in either order with that planning: CR (`CODE_PLAN.md` section 4, CR). Its
+reuse review is done; next come Peter's open choices on risk 29, then the CR plan session in plan mode. Its
+merge no longer waits on SIM-2.
 
 The working rules are in `CODE_PLAN.md` section 4, "Implementation".

@@ -8,6 +8,47 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-11-29 (eighteenth session): SIM-2 closed (gate G6 in part)
+
+Gate record (PLAN.md's SIM-2 row; confirmatory `analyze`, `~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`, clean at
+`5ac0dbd1`, tarballs `c10cd93b` and `be861349`). Met, with the departures below named (Peter):
+- **Cells run:** 1,640 phases of the five shards (`22ef0db7`) and 444 of the seeded arm (`e5cc945c`) done, none failed; 1 interrupted, rerun.
+- **P and B:** 308 NQC fits; the accepted-score row asserted on 298, passed; "B not below P" passed 298 but cannot fail (audit); G's 10
+  reported. 68 of 308 B endpoints at the time cap, each still moving a low-flux rate; none certified.
+- **MCSEs** on every summary except cell H (n = 1), the data-needs answers and the measured cost; the held-out MCSEs omit the held-out set's SD.
+- **For S7:** q95 of Ĉ at P and B (R0 at 30 to 1000 genes, QB at 30 to 300); power ≥ 0.8 at B first at 1000 genes; the gene count each flux
+  quintile needs (the lowest at none). The audit's qualifications of all three: `CODE_PLAN.md` section 4, SIM-2's known limits.
+- **Stopping (039; cell H, 300 genes, n = 1):** P at IQ-TREE's default rounds gained 51 to 85 over the cap yet ended 118 to 525 below
+  its own B; the two B endpoints agree within 0.0052 lnL and 4.1e-7 in Ĉ, R0's RMS log error differing by 0.10.
+- **039's revisit clause** (exploratory; Peter: to S7's planning): met for software stopping at P (cell A held-out B−P −0.8 to 28.5, Ĉ
+  B−P −0.0017 to −0.0036 at 100 and 300 genes, the size of the arm effects); not where B stalled (cell F's starts reach A's B within
+  0.0031); open where B was capped (D, s = 2, NQ: NQC B minus seeded GTR20+F{π*} held-out 6.0, 6 of 10 capped).
+- **Risk 28** (exploratory): answered at 100 genes and up (R0 third quintile RMS 1.40 at P, 0.23 at B); kept open, narrowed (Peter).
+- **Departures, counted:** round 1's default-seed GTR20 arm (risk 30); the ceiling row failed in 5 smoke and 2 calibration fits, then
+  made reported (Peter, 021); p = 0.05, not the rule's 0.02; the calibration's stop fired (no climb stalled) and its probe gave no
+  projection, so no certified subset; masking at s = 1 removed 2.71% (R0), not CLOAK's 12.7%; P's last-round gain not recorded.
+- **Not met as listed:** S6's and S7's lists, both to the collaborative planning (Peter). **Smaller failures:** the 2026-11-19 to 28 entries.
+- **Records:** PLAN.md (status, rows, risks 11, 24, 26, 28 to 30, question 19, current state, next step); CODE_PLAN.md (section 4's
+  SIM-2 list cut to a paragraph, 3d's shortfalls and the known limits kept, the audit's labelled exploratory; its closed-slice rule and
+  export line; 3.8's status; inventory; CR; S6); UPSTREAM_FINDINGS.md Q19 and Risk 24; AI_DISCLOSURE; 021 and 3 entries to budget.
+- **Check** (fresh read-only agent; a plan review before): 10 findings fixed, among them "every confirmatory number" (the audit
+  recomputed the headline ones), "from clean commits", cell H's "uncapped", missing labels; its re-check passed. pytest 456.
+- **Failed:** one read-only listing of a JSON file's keys ran in Debian's system `python3` (CLAUDE.md: conda only). **Next.** The push,
+  with Peter's approval; S7's collaborative planning (PLAN.md next step).
+
+## 2026-11-28 to 29 (seventeenth session): SIM-2's independent audit
+
+- **Done.** Read-only audit for Peter: four fresh reviewers (analysis code, pipeline, recomputation from raw records, referee) and
+  the lead's checks. Headline numbers recomputed (Ĉ, q95s, power, MCSEs, B's ΔĈ, D's held-out); no code defect changes a reported
+  one; B's training excess 171.5 to 191.5 against 180.
+- **Found** (`docs/agent/archive/SIM2_audit_2026-11-28.md`; `CODE_PLAN.md` 4, SIM-2's known limits): masking removed 1.35 to 5.41%,
+  not CLOAK's 12.7%; held-out-set SD about 9 on NQ; plug-in q95 false alarm 7.6% at n = 10; "B not below P" cannot fail; 68 of 308
+  climbs time-capped; masking at s = 1 raised R0's Ĉ by twice D1's signal; no gene trees, composition drift or NONREV arm.
+- **Kept:** `explore/sim2_audit.py` (`3f48bcab`), clean run `~/iqtree3-runs/sim2/20261130T013540Z-3f48bcab-sim2-audit`; raw work in
+  `~/iqtree3-runs/sim2/20261128-sim2-audit-reviews/`. PLAN.md: S7 paused for collaborative planning (Peter); risk 31, a proposed study.
+- **Failed:** the first clean run wrote under `~/iqtree3-runs/sim1/` (the default root; kept), rerun under sim2; the development run's
+  expected held-out used replicate 1's columns for all, fixed before the commit. **Next.** Commit 5, SIM-2's close; S7's planning.
+
 ## 2026-11-28 (sixteenth session): the seeded GTR20 arm read; SIM-2's confirmatory analysis
 
 - **Done.** Pushed `e5cc945c..5ac0dbd1` (commit 4; Peter's approval). Jobs 24819256 to 58 COMPLETED, exit 0, 24.74, 19.01,
@@ -122,10 +163,9 @@ development.
 - **Done.** Commit 2, the oracle additions (`05413d2b`). 3a (`36fc6bc8`): the pipeline additions,
   `sim2.py`, `cloak.py`, the sbatch script and the calibration script, with 23 new tests (pytest 422).
   3b (`be3451c9`): the fixture (laptop checks pass), the runbook. 3c: CLOAK's curve, 218 cases in 6.7 h.
-- **Peter decided:** the stall rule's net-change reading and pgtol 1e-6; commit 3 split into 3a and 3b;
-  rules for the certified subset and B's caps; CLOAK's r and bins.
-- **Calibration:** no climb stalled (the low-flux condition); no certified subset. The stop fired: Peter's
-  decisions in PLAN. **Smoke run** passed after one fix; **review:** 13 items, 12 fixed.
+- **Peter decided:** the stall rule's net-change reading and pgtol 1e-6; commit 3 split into 3a and 3b; rules for the
+  certified subset and B's caps; CLOAK's r and bins. **Calibration:** no climb stalled (the low-flux condition); no
+  certified subset. The stop fired: Peter's decisions in PLAN. **Smoke run** passed after one fix; **review:** 13 items, 12 fixed.
 - **Failed:** the scheduler starved wide phases (EASY backfilling added); seed key 0 would repeat gene
   seeds (key 1000); the first calibration crashed writing its record (rerun); two smoke runs stopped
   (5 genes too slow); the fixture's first write (no directory) and second (no commit in it).
@@ -473,11 +513,10 @@ Gate record (binary `25d78d6e`, AliSim baseline; outputs `~/iqtree3-runs/s5-gate
 - **Verified** at `807b2306` (`~/iqtree3-runs/reportrun-fix/20261028-verify-807b2306/`, binary
   `22f736c0`): all eight runs equal v3.1.4's; regression 12 of 12; `linked-short,linked-export` 50
   asserted passed, none failed, outputs and exports equal to S4's binary's.
-- **Found, not fixed:** NQC with `--runs` crashes in its export diagnostic (one alignment, `-p`,
-  `-q`, `-Q`; S4's binary too): upstream leaves the restored tree without a likelihood kernel.
-  `.qmat` is written, `.info` and reports are not. `-S --runs` crashes earlier in upstream code
-  for every model (maintainer question 11). Commands and backtraces: this commit's message.
-- **Next.** Peter chooses the `--runs` remedy (PLAN.md next step 1); then S5.
+- **Found, not fixed:** NQC with `--runs` crashes in its export diagnostic (one alignment, `-p`, `-q`, `-Q`; S4's
+  binary too): upstream leaves the restored tree without a likelihood kernel. `.qmat` is written, `.info` and reports
+  are not. `-S --runs` crashes earlier in upstream code for every model (maintainer question 11). Commands and
+  backtraces: this commit's message. **Next.** Peter chooses the `--runs` remedy (PLAN.md next step 1); then S5.
 
 ## 2026-10-27 (second session): S4 close audited; one record and the driver's default fixed
 
@@ -553,12 +592,11 @@ Gate record (binary `25d78d6e`, AliSim baseline; outputs `~/iqtree3-runs/s5-gate
 - **Domain** (`0e9fb159`; decisions 007, D03, 025): `nqc_domain_hi` defaults to 1e5 and the oracle
   mirrors it; the toy comparison and the stopping study name the old box [1e-5, 10], so they
   reproduce. No sanitizer build (Peter): only a default value and a help string changed.
-- **Verified** from the clean commit (`~/iqtree3-runs/domain-change/20261025T213903Z-0e9fb159/`,
-  keep-awake on, 80 min): build (binary `81729f4b...`); pytest 196; unit tests in both variants;
-  case A's box run reproduces the pilot bitwise, its script exiting 1 on S-1 and S-2 under the
-  development limits as in `57e4855f`'s run; `nqcchecks.py` 21 cases, 236 asserted passed, none
-  failed, no switch, fall or ASSERT; regression 12 of 12. At default settings the new default ends
-  +2.73, +0.55 (aa_example L1, turtle `-p` L2), −1.98, −1.38 (turtle `-S` L1, L2) against the old.
+- **Verified** from the clean commit (`~/iqtree3-runs/domain-change/20261025T213903Z-0e9fb159/`, keep-awake on,
+  80 min): build (binary `81729f4b...`); pytest 196; unit tests in both variants; case A's box run reproduces the
+  pilot bitwise, its script exiting 1 on S-1 and S-2 under the development limits as in `57e4855f`'s run;
+  `nqcchecks.py` 21 cases, 236 asserted passed, none failed, no switch, fall or ASSERT; regression 12 of 12. At default
+  settings the new default ends +2.73, +0.55 (aa_example L1, turtle `-p` L2), −1.98, −1.38 (turtle `-S` L1, L2) against the old.
 - **Decided** (Peter): decision 039, NONREV's optimization process kept and S7 declares one stopping
   protocol (risk 24); risk 22 retired. **Next.** Push; S3c's profiling (PLAN.md next step).
 
