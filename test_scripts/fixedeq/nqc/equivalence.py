@@ -15,7 +15,7 @@ also have passed.
 Every -T 1 run is compared on its exit code, layer 4's report items (REFERENCES included) and tree
 file, the class's checkpoint keys in its final and numbered checkpoints, the .qmat bytes, the .info
 first line and its fields apart from command, and the stdout lines matching STDOUT_PATTERNS, in
-order. A run made by the same binary on both sides is a determinism control: a difference there
+order, with the wall-clock time after the start log-likelihood masked (TOOK). A run made by the same binary on both sides is a determinism control: a difference there
 marks the command non-deterministic, which stops for Peter. Threaded runs are not compared; their
 count and largest relative export_lnl difference are reported.
 
@@ -52,6 +52,8 @@ STDOUT_PATTERNS = (r"(WARNING: |ERROR: )?NQC", r"ERROR", r"1\. Initial log-likel
                    r"Optimal log-likelihood:", r"BEST SCORE FOUND", r"Init pinv, alpha:", r"Optimal pinv,alpha:",
                    r"Partitions ordered by computation costs:", r"  charset ")
 COMPARED = re.compile("^(?:" + "|".join(STDOUT_PATTERNS) + ")")
+# the wall-clock time IQ-TREE prints after the start log-likelihood, masked before comparing
+TOOK = re.compile(r" \(took [-+0-9.eE]+ wall-clock sec\)$")
 DATA_KEYS = ("twopart", "toy", "short")
 
 # the message commit's expected differences (CODE_PLAN.md section 4, CR), fixed before any run
@@ -148,8 +150,8 @@ def compare_run(r_dir, r_rec, r_root, c_dir, c_rec, c_root, message):
     if message:
         r_got, r_lines = expected_reference(r_got, r_lines)
         c_lines, pairs = without_w1(c_lines)
-    r_got["stdout lines"] = "\n".join(line for line in r_lines if COMPARED.match(line))
-    c_got["stdout lines"] = "\n".join(line for line in c_lines if COMPARED.match(line))
+    r_got["stdout lines"] = "\n".join(TOOK.sub("", line) for line in r_lines if COMPARED.match(line))
+    c_got["stdout lines"] = "\n".join(TOOK.sub("", line) for line in c_lines if COMPARED.match(line))
     differing = [describe(k, r_got.get(k), c_got.get(k)) for k in sorted(set(r_got) | set(c_got))
                  if r_got.get(k) != c_got.get(k)]
     counts = [len(x["stdout lines"].splitlines()) for x in (r_got, c_got)]

@@ -1677,7 +1677,9 @@ is the whole suite. Pass lines are decision 021's CR rows; the approved plan, wi
     `.NQC.info` fields apart from `command`, and its first line; and the stdout lines matching
     `^(WARNING: |ERROR: )?NQC`, `^ERROR`, `^1\. Initial log-likelihood:`, `^Initial log-likelihood:`,
     `^Optimal log-likelihood:`, `^BEST SCORE FOUND`, `^Init pinv, alpha:`, `^Optimal pinv,alpha:`,
-    `^Partitions ordered by computation costs:` or `^  charset `, in order (each side's line count reported);
+    `^Partitions ordered by computation costs:` or `^  charset `, in order (each side's line count reported),
+    with the ` (took T wall-clock sec)` that ends the start log-likelihood line masked, since its time differs
+    on every run (Peter, 2026-12-01);
   - determinism control: runs made by a binary that is the same on both sides (the frozen v3.1.4 binary, and
     `25d78d6e` as previous binary) are compared by the same rules; a difference marks the command
     non-deterministic and stops for Peter;

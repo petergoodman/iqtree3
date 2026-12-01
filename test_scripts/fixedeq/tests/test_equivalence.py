@@ -26,8 +26,8 @@ M1_OLD, M1_NEW = next(iter(eq.MESSAGES.items()))
 
 def files(root):
     return {
-        "stdout.txt": f"IQ-TREE banner\nReading {root}/data/x.phy\nNQC seed\n1. Initial log-likelihood: -100.25\n"
-                      "other line\nOptimal log-likelihood: -99.5\n",
+        "stdout.txt": f"IQ-TREE banner\nReading {root}/data/x.phy\nNQC seed\n1. Initial log-likelihood: -100.25 "
+                      "(took 0.0053710938 wall-clock sec)\nother line\nOptimal log-likelihood: -99.5\n",
         "probe.iqtree": REPORT.format(root=root),
         "probe.treefile": "((A:1,B:1):0.5,C:1);\n",
         "probe.ckp.gz": CHECKPOINT,
@@ -132,7 +132,8 @@ def test_a_differing_exit_code_fails(tmp_path):
     sub("probe.iqtree", "Oct 25", "Dec  1"),         # the header
     sub("probe.NQC.info", "command: iqtree3", "command: /other/iqtree3"),
     sub("stdout.txt", "other line", "another line"),
-], ids=["time-stamp", "header", "command", "uncompared-stdout"])
+    sub("stdout.txt", "0.0053710938", "0.0110158920"),
+], ids=["time-stamp", "header", "command", "uncompared-stdout", "start-line-time"])
 def test_skipped_items_are_not_compared(tmp_path, change):
     failed, _, _ = run_compare(suite(tmp_path / "R"), suite(tmp_path / "C", CAND, only_in("a", change)))
     assert failed == []
