@@ -8,6 +8,18 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-01 (twenty-first session): CR session A, the equivalence tool and case `entry-points`
+
+- **Done.** `nqc/equivalence.py compare` with its tests, case `entry-points`, the binary in run records (`147531aa`,
+  3.9). The clean run on `25d78d6e` (`~/iqtree3-runs/cr/20261201T172350Z-147531aa-entry-points`) passed every
+  asserted row: `-S` and `-p` folders bitwise equal to the concatenated runs at the seed, the joint step after
+  ModelFinder, `-p --link-model`, WAG and NQ.PFAM seeds, rooting, 8 refusals, 3 domain errors. H1 is made.
+- **Smoke:** a repeat run compared with it, from `1aaeff83`: exit 0, 25 control runs identical, `-h` identical.
+- **Failed:** `--init-model NQ.pfam` (3.9's spelling) stops with "File not found", as it does for unmodified NONREV, since
+  the lookup is case-sensitive; Peter chose `NQ.PFAM` plus one reported run, no maintainer question. The first smoke
+  comparison failed on the start line's wall-clock time, which 3.9's patterns compared; Peter chose to mask it
+  (`1aaeff83`, decision 021's row). Departures: three commits, not one, and the added smoke check. **Next.** CR session B.
+
 ## 2026-11-29 to 30 (twentieth session): CR step 3, the CR plan
 
 - **Done.** Peter approved the CR plan (`docs/agent/archive/CR_plan_2026-11-30.md`): tier A changes A1 to A9 and the

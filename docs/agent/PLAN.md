@@ -372,18 +372,19 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   31). The gate record, with the departures and the audit's qualifications, is `CHANGELOG.md`'s SIM-2
   close; the limits the results are stated with are `CODE_PLAN.md` section 4's; the design and runbooks
   are section 3.8's. BAliBASE 3.0 is in place (CLAUDE.md, CLOAK).
-- **CR (a side excursion, not a slice; its reuse review, Peter's choices and its plan done, the
-  consolidation not started):** the code consolidation and reuse review behind risk 29, on the side
-  branch `nqc-consolidate` (decisions 001, 047; `CLAUDE.md`, Git). Sessions, change list and the message
+- **CR (a side excursion, not a slice; its reuse review, Peter's choices, its plan and session A's test
+  tooling done, the consolidation not started):** the code consolidation and reuse review behind risk
+  29, on the side branch `nqc-consolidate` (decisions 001, 047; `CLAUDE.md`, Git). Sessions, change list and the message
   commit's exact texts: `CODE_PLAN.md` section 4, CR; equivalence test: section 3.9; approved plan:
   `docs/agent/archive/CR_plan_2026-11-30.md`. Once its branch exists, CR's progress is the top
   CHANGELOG entry on `nqc-consolidate` (`git show nqc-consolidate:CHANGELOG.md`). The review found about
   50 lines of NQC that could reuse IQ-TREE with outputs bitwise unchanged, about 65 copied only because
   decisions 009 and 015 keep `ModelMarkov` and `Optimization` unedited, and a user-facing command set
-  that departs from nQMaker's only where π* or a recorded reason requires. `-S` with a folder takes
-  NONREV's path by reading; no NQC run has used one yet (session A's `entry-points` case runs it). NQC's
-  C++ still has comments that cite this project's records, against constraint 10; CR's session C
-  rewrites them.
+  that departs from nQMaker's only where π* or a recorded reason requires. Session A's case
+  `entry-points` passes on `25d78d6e`: `-S` and `-p` with a folder equal the concatenated runs bitwise at
+  the seed, and nQMaker's published joint step runs with NQC; `NQC+FC10pi1` resolves, so the help fix H1 is
+  made. NQC's C++ still has comments that cite this project's records, against constraint 10; CR's
+  session C rewrites them.
 
 ## Next step
 
@@ -404,10 +405,11 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
 S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 
 Side work, in its own sessions and in either order with that planning: CR (`CODE_PLAN.md` section 4, CR). Its
-plan is approved (2026-11-30). Next is CR's session A on `nq-constrained-pi`, started in plan mode with the
-prompt: "CR session A (`CODE_PLAN.md` section 4, CR; test procedure section 3.9): write
-`nqc/equivalence.py` with its tests, the `entry-points` case and the binary field in `Run.record()`, and run
-the case on `25d78d6e`." Sessions B and C follow on `nqc-consolidate`, whose top CHANGELOG entry then holds
-CR's progress. The merge back is Peter's call and may wait until S6 and S7 are mostly done.
+plan is approved (2026-11-30) and session A is done. Next is CR's session B, started in plan mode with the
+prompt: "CR session B (`CODE_PLAN.md` section 4, CR; test procedure section 3.9): create `nqc-consolidate`
+from `nq-constrained-pi`, make commit 1 (the push trigger) and the control build, then commits 2 to 4 (A1 to
+A7), each followed by the development comparison." Session C follows on `nqc-consolidate`, whose top
+CHANGELOG entry then holds CR's progress. The merge back is Peter's call and may wait until S6 and S7 are
+mostly done.
 
 The working rules are in `CODE_PLAN.md` section 4, "Implementation".

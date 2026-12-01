@@ -2059,21 +2059,17 @@ changes nothing SIM-2 used. Steps:
      - M3, new: `ERROR: NQC cannot simulate alignments; simulate from its fitted matrix instead, with -m <prefix>.NQC.qmat`
      - M4, `.NQC.info`'s first line, old: `# NQC export record of <qmat> (decisions 009 and 010)`; new:
        `# NQC export record of <qmat>`
-     - H1, the help line `distribution fixed to the target; <name> from --mdef)` becomes two lines at the
-       help's indent, `distribution fixed to the target; <name> from --mdef` and `or built in, such as C10pi1)`,
-       only if `entry-points`' `NQC+FC10pi1` run exits 0 on `25d78d6e`; otherwise H1 is dropped and recorded,
-       and the `-h` diff must then be empty;
+     - H1, made: the help line `distribution fixed to the target; <name> from --mdef)` becomes two lines at
+       the help's indent, `distribution fixed to the target; <name> from --mdef` and
+       `or built in, such as C10pi1)`, since `entry-points`' `NQC+FC10pi1` run exits 0 on `25d78d6e` and
+       resolves the built-in vector (session A); the comparison takes `--h1 made`;
      - W1, new, NONREV's two overfitting warnings worded for NQC, through `outWarning` under NONREV's condition
        (`!link_model`), once the target has parsed:
        `NQC model will estimate 360 substitution rates that might be overfitting!` and
        `Please only use NQC with very large data and always test for model fit!`
      Each refusal keeps the reason `REFUSAL_REASONS` matches, so no test changes.
-   - **Session A, on `nq-constrained-pi`** (test tooling, no C++), one commit: `nqc/equivalence.py` with its
-     tests, case `entry-points`, the binary in `Run.record()`; the case run on `25d78d6e`, development then
-     clean, its H1 verdict recorded; records: section 1.1, section 3.9 where the implementation differs,
-     CHANGELOG. It is on the main line so that `git diff nq-constrained-pi...nqc-consolidate` shows the
-     consolidation alone and S6 and S7 keep the case. An asserted failure there is a finding about the
-     validated binary: stop for Peter.
+   - **Session A,** done 2026-12-01 on `nq-constrained-pi` (`147531aa`, `1aaeff83`; CHANGELOG): the tools of
+     section 3.9, and `entry-points` passing on `25d78d6e`.
    - **Session B, on `nqc-consolidate`,** branched from session A's commit: commit 1 adds the branch to
      `fixedeq.yaml`'s push trigger, then the control build (section 3.9); commit 2 A1 to A4; commit 3 A5 and
      A6; commit 4 A7; after each, section 3.9's development comparison, and after commit 4 `regress.py`.
