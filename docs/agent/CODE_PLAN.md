@@ -21,7 +21,7 @@ Labels are those of PLAN.md. Source anchors refer to `63c330d9` and were verifie
 | `model/modelnonrevfixedeq.{h,cpp}` | S2 to S4 | Class `ModelNonrevFixedEq : public ModelProtein`, public name "NQC" held in one constant (decision 002; section 2.2); from S3b also `public LinkedModelHooks`, listed second |
 | `model/linkedmodelhooks.h` | S3b | Header only: the abstract `LinkedModelHooks` through which `PartitionModel::optimizeLinkedModel` lets a linked model check, differentiate and record its fits (decision 005; section 2.2, "Linked hooks"). A separate header because NQC's header is included by `model/modelmixture.cpp` and `partitionmodel.h` pulls in the super tree, so putting the interface in either would create an include cycle |
 | `unittest/` | S1 | Standalone CMake project that compiles `model/fixedeqchart.cpp` directly, with IQ-TREE's clang Release flags and the `model` target's SSE flags (verified, `CMakeLists.txt:420`, `711-718`, `984`), and fetches googletest 1.12.1 at cmaple's pinned commit, checked by the archive's SHA-256 (verified, `cmaple/CMakeLists.txt:283-293`; decision 012); `fixtures/`, 27 chart cases and `targets.txt` in plain text at 17 significant digits with a provenance header (section 3.2); its own `.gitattributes` (decision 014) |
-| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `unittests/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commits 3b and 3c, derived data from those drivers: `sim/fixtures/sim2_crossmachine.json` and CLOAK's curve, `sim/masking/cloak_curve.tsv`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py`. Commit 4: `sim/sim2_analysis.py` and `sim/sim2_figures.py` (`sim2.py analyze`), `tests/test_sim2_analysis.py`, and matplotlib-base in the environment (laptop only). The audit: `explore/sim2_audit.py` (exploratory) |
+| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `unittests/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commits 3b and 3c, derived data from those drivers: `sim/fixtures/sim2_crossmachine.json` and CLOAK's curve, `sim/masking/cloak_curve.tsv`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py`. Commit 4: `sim/sim2_analysis.py` and `sim/sim2_figures.py` (`sim2.py analyze`), `tests/test_sim2_analysis.py`, and matplotlib-base in the environment (laptop only). The audit: `explore/sim2_audit.py` (exploratory). Added in CR's session A (section 3.9): `nqc/equivalence.py` (`compare`) with `tests/test_equivalence.py`; `nqcchecks.py`'s case `entry-points`; the binary of each run in `probes.Run.record()` |
 | `.github/workflows/fixedeq.yaml` | S1 | Fork-only workflow that builds and runs the unit tests and the oracle's tests on Linux, and from S2 a short NQC run |
 
 Run outputs never go into the working copy; they go under `~/iqtree3-runs/` in WSL. Fixtures and
@@ -1662,12 +1662,15 @@ is the whole suite. Pass lines are decision 021's CR rows; the approved plan, wi
   v3.1.4 binary), `--calibration`, `--older-run` and `--previous-binary 25d78d6e`, so both make the same runs
   under the same names. Each suite's own asserted checks must pass; both times are recorded (342 runs took
   5687 s at the `36a43711` gate).
-- **Comparison,** `test_scripts/fixedeq/nqc/equivalence.py compare --reference R --candidate C --out OUT`,
-  writing `results.json` and `report.md` with provenance (script, commit, both binaries' SHA-256, date) and
-  exiting 1 on any asserted difference, which stops the work for diagnosis:
-  - premises, a failure stopping for Peter: the same run names, arguments and thread counts; the same toy and
-    twopart data (SHA-256 in each provenance); R and C from one commit, or from commits whose diff touches
-    nothing under `test_scripts/fixedeq/`;
+- **Comparison,** `test_scripts/fixedeq/nqc/equivalence.py compare --reference R --candidate C --out OUT
+  --git git.exe`, with `--message --h1 made|dropped` once C holds section 4's message commit, writing
+  `results.json` and `report.md` with provenance (script, commit, both binaries' SHA-256, both suites' commits
+  and run times, date) and exiting 1 on any asserted difference, which stops the work for diagnosis:
+  - premises, a failure stopping for Peter: the same run names, arguments and thread counts; every run's
+    binary named in its suite's provenance (`binary`, `previous_binary`, `alisim`); the same toy and twopart
+    data (the provenance's `twopart`, `toy` and `short` SHA-256); both suites from a clean tree, from one
+    commit or from commits whose diff touches nothing under `test_scripts/fixedeq/`; and each suite's
+    asserted checks all passed;
   - every `-T 1` run, after each side's output root is replaced by a placeholder: exit code; layer 4's items
     (every `.iqtree` section except the header, "ALISIM COMMAND" and "TIME STAMP", REFERENCES included; the
     tree file); the class's checkpoint keys in the final and every numbered checkpoint; `.NQC.qmat` bytes;
@@ -1681,32 +1684,38 @@ is the whole suite. Pass lines are decision 021's CR rows; the approved plan, wi
   - threaded runs (`threads`, `export-threads`, the `options` run at `-T AUTO`) are not compared bitwise:
     each suite's decision 038 rows hold them against its own `-T 1`; their count and largest relative
     `export_lnl` difference are reported;
-  - expected differences, those of section 4's message commit and no others: an R error line equal to the
-    old text of M1, M2 or M3 (each written in full there, `ERROR: ` included) must be C's new text exactly;
-    M4 on every `.info`; W1's two lines, as a pair, removed from C before comparing, their count per run
-    reported; H1 by a diff of `-h` from both binaries, which must differ in H1's lines and nowhere else, or
-    not at all if H1 was dropped. None is added after a run without Peter.
-  - `probes.Run.record()` records the binary that made each run. pytest covers each rule: a differing item,
-    a missing or extra run, each expected difference, the placeholder, the determinism control, threaded runs
-    excluded.
-- **Case `entry-points`** (`nqcchecks.py`), on `nqc/twopart.py`'s data unless named, run first on `25d78d6e`:
+  - expected differences, with `--message` only, those of section 4's message commit and no others: an R
+    stdout line equal to the old text of M1, M2 or M3 (each written in full there, `ERROR: ` included) must be
+    C's new text exactly; M4 on every `.info`; W1's two lines, as an adjacent pair, removed from C before
+    comparing, their count per run reported; H1 by a diff of `-h` from both binaries, the build date on its
+    banner line masked (`printCopyright` prints `__DATE__`, as the control build allows), which must differ
+    in H1's lines and nowhere else with `--h1 made`, and not at all with `--h1 dropped`. Without `--message`
+    (session B's development comparisons) every difference counts, `-h` included. None is added after a run
+    without Peter.
+  - `probes.Run.record()` records the path of the binary that made each run, mapped to its SHA-256 through
+    the provenance. pytest (`tests/test_equivalence.py`) covers each rule: a differing item, a missing or
+    extra run, each expected difference, the placeholder, the determinism control, threaded runs excluded.
+- **Case `entry-points`** (`nqcchecks.py`, runs named `entry-*`), on `nqc/twopart.py`'s data unless named, run
+  first on `25d78d6e`:
   - `-S` with a folder (the two partitions as PHYLIP files in `parts/`; `linked-fit-s-level1`'s command
     with `-s tp.phy -S tp.nex` replaced by `-S parts`): seed −lnL and first gradient (`-vv`) against
     `linked-fit-s-level1`'s within decision 021's lnL and same-rule lines; exit 0 with both export files and
     `linked_partitions: 2`; reported: bitwise equality, final coordinates and `accepted_score` beside the
     concatenated run's. `-p` with the folder, at the seed (one round), against the `linked-seed` case's `-p`
-    run, the same way;
+    `+G4` run, the same way, exports included;
   - the published joint step: the frozen v3.1.4 binary runs `-S parts -m MFP -mset LG`; premise asserted:
     `<p>.best_model.nex`'s charsets name the two files; then `-S <p>.best_model.nex -te <p>.treefile
     --model-joint NQC+F{π*} --init-model LG`: exit 0 with both export files and `linked_partitions: 2`;
     reported: the rate models applied, the scores;
   - `-p` with `--link-model` (charsets each `NQC+F{π*}+G4{0.5}`) at the seed, against `-p --model-joint`'s
     seed within the same lines;
-  - `--init-model WAG` (reversible, rebuilt at π*) and `--init-model NQ.pfam` (non-reversible, its jump
+  - `--init-model WAG` (reversible, rebuilt at π*) and `--init-model NQ.PFAM` (non-reversible, its jump
     chain transferred) on aa_example at the seed (`-nparam 2 --show-lh -v`,
     baseline run 2's rooted tree, `+G4{0.5}`): seed Q against the oracle's (the κ-scaled Q line) and first
-    lnL against the oracle (1e-8 × |lnL|);
-  - `--init-model NQ.pfam` on the `root` case's unrooted and rooted trees, and the `gradient` case's
+    lnL against the oracle (1e-8 × |lnL|). `--init-model` finds a built-in model by its exact name in the
+    models block, where `-m` ignores case, for NONREV as for NQC, so `NQ.pfam` stops with "File not found";
+    one run with that spelling is reported (Peter, 2026-12-01);
+  - `--init-model NQ.PFAM` on the `root` case's unrooted and rooted trees, and the `gradient` case's
     non-reversible `.qmat` start on the unrooted one, at `-v`: an unrooted tree rooted at the midpoint, a
     rooted one keeping its root, as the `root` case asserts;
   - refusals no case ran, each by its reason: unlinked `-Q` ("unlinked partitions"); `-m MFP --model-joint

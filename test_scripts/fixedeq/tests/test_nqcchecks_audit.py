@@ -103,7 +103,7 @@ def test_a_numpy_verdict_is_stored_as_a_bool_so_that_main_counts_it():
 
 
 DRIVERS = [Path(__file__).resolve().parents[1] / p
-           for p in ("nqc/nqcchecks.py", "profile/profiling.py", "explore/convergence.py")]
+           for p in ("nqc/nqcchecks.py", "nqc/equivalence.py", "profile/profiling.py", "explore/convergence.py")]
 
 
 def unwrapped_chains(path):

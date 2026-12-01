@@ -99,11 +99,11 @@ cmake --build ~/iqtree3-build -j 4
   baseline/run12/baseline.json --baseline baseline/run13/baseline.json`.
 - **Gate binaries** are frozen under `~/iqtree3-binaries/<SHA-256 prefix>/`; PLAN.md's current
   state names the latest.
-- **CR equivalence** (`CODE_PLAN.md` 3.9; the tool arrives with CR's session A): `nqcchecks.py` with
-  every case, run twice from one clean commit into two new directories, once with `--binary
-  ~/iqtree3-binaries/25d78d6e/iqtree3` (R) and once with the candidate (C), the other arguments equal
-  (`--previous-binary` the gate binary); then `nqc/equivalence.py compare --reference R --candidate C
-  --out OUT`.
+- **CR equivalence** (`CODE_PLAN.md` 3.9): `nqcchecks.py` with every case, run twice from one clean
+  commit into two new directories, once with `--binary ~/iqtree3-binaries/25d78d6e/iqtree3` (R) and once
+  with the candidate (C), the other arguments equal (`--previous-binary` the gate binary); then
+  `nqc/equivalence.py compare --reference R --candidate C --out OUT --git git.exe`, adding `--message --h1
+  made|dropped` once C holds the message commit.
 - **Sanitizer build** (decision 022; flags, coverage, expected upstream reports and build times in
   `CODE_PLAN.md` section 3.6): `sanitize.py build --build-dir DIR --git git.exe` into a new
   directory; `sanitize.py run --binary DIR/iqtree3 --build-dir DIR --out OUT --git git.exe`, with

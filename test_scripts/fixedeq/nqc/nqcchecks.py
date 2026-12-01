@@ -68,6 +68,12 @@ S3b's linked cases (CODE_PLAN.md section 3.5, "Linked fits" and after), on nqc/t
   options          common options no other case runs, each of which must finish with its report and
                    both export files: tree search with -B 1000; -te with -alrt and -abayes, with -asr,
                    and at -T AUTO; turtle -p --model-joint with --link-alpha; turtle -Q --model-joint
+  entry-points     CR's entry points no other case runs (CODE_PLAN.md section 3.9; needs --alisim):
+                   -S and -p with a folder of the twopart partitions; the published joint step
+                   (ModelFinder by the frozen binary, then --model-joint on its best_model.nex);
+                   -p --link-model; --init-model WAG and NQ.PFAM against the oracle; rooting from
+                   non-reversible starts; refusals of -Q, -m MFP --model-joint, invalid targets and
+                   --nqc-domain values; and NQC+FC10pi1, reported, which decides the help fix H1
 
 Every run has its own directory under DIR and uses -seed 1 and -T 1 unless a case says otherwise.
 Final states are read from the class's checkpoint keys; the seed Q and the first gradient from its
@@ -90,7 +96,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "probes"))
 sys.path.insert(0, str(HERE.parent / "differential"))
-from oracle import chart, likelihood as lk, nqc, optimize, readers, target  # noqa: E402
+from oracle import builtin, chart, likelihood as lk, nqc, optimize, readers, target  # noqa: E402
 from probes import (AA, NEX, PREFIX, TURTLE, Runner, baseline_runs, first_taxa, fitted_gtr20, mdef,  # noqa: E402
                     paml_rows, read_checkpoint, tree_comparison, tree_text, turtle_target, unrooted_text,
                     with_charpartition)
@@ -305,19 +311,24 @@ def gradient_checks(label, run, objective):
 
 # ---------------------------------------------------------------- cases
 
+def root_checks(label, run, text, start):
+    """A rooted input tree keeps its root and an unrooted one is rooted at the midpoint, as NONREV
+    roots them, with the root-adjacent lengths as predicted."""
+    if run.code != 0 or not run.trees():
+        return failed_run(run)
+    comp = tree_comparison(text.strip(), run.trees()[0], start)
+    return [check(f"{label} input: root split as NONREV places it", comp["root_split_kept"],
+                  root_expected=comp["root_expected"], root_out=comp["root_out"]),
+            check(f"{label} input: root-adjacent lengths", comp["root_lengths_kept"])]
+
+
 def case_root(r, c):
     out = []
     start = first_taxa(AA)[0]
     for label, text in (("rooted", c.t02), ("unrooted", c.u02)):
         run = r.run(f"root-{label}", ["-s", AA, "-m", c.model + f"+G4{{{ALPHA}}}", "-te", "input.tree", "-blfix",
                                       "-nparam", "2"], {"input.tree": text})
-        if run.code != 0 or not run.trees():
-            out += failed_run(run)
-            continue
-        comp = tree_comparison(text.strip(), run.trees()[0], start)
-        out.append(check(f"{label} input: root split as NONREV places it", comp["root_split_kept"],
-                         root_expected=comp["root_expected"], root_out=comp["root_out"]))
-        out.append(check(f"{label} input: root-adjacent lengths", comp["root_lengths_kept"]))
+        out += root_checks(label, run, text, start)
     return out
 
 
@@ -852,11 +863,12 @@ def case_risk22(r, c, ctx):
     return out
 
 
-def case_toy(r, c, calibration_path, alisim):
+def case_toy(r, c, ctx, calibration_path, alisim):
     cal = json.loads(read(calibration_path))
     data = r.out / "toy-data"
     data.mkdir()
     made = toy.make(data, alisim, c.pi)
+    ctx["toy"] = made["sha256"]
     out = [check("toy data identical to the calibration's", made["sha256"] == cal["provenance"]["toy"]["sha256"]),
            check("toy target identical to the calibration's", cal["target_text"] == c.target_text)]
     # in the benchmark box, where the calibration and the oracle's port were made (nqc.fit)
@@ -898,12 +910,13 @@ def case_toy(r, c, calibration_path, alisim):
     return out
 
 
-def case_short(r, c, alisim):
+def case_short(r, c, ctx, alisim):
     data = r.out / "short-data"
     data.mkdir()
-    toy.make(data, alisim, c.pi)
+    made = toy.make(data, alisim, c.pi)
     aln = readers.read_phylip(data / "toy.phy")
     write(data / "short.phy", f"{len(aln)} 300\n" + "".join(f"{n} {s[:300]}\n" for n, s in aln.items()))
+    ctx["short"] = {**made["sha256"], "short.phy": sha256(data / "short.phy")}
     out = []
     for label, suffix, extra in (("Level 1", "", ["-blfix"]), ("Level 2 +I+G4", "+I+G4", [])):
         run = r.run("short-" + label.lower().replace(" ", "-").replace("+", ""),
@@ -1181,7 +1194,7 @@ TWOPART_COUNTS = {("-S", "seed"): 360, ("-p", "seed"): 384, ("-S", "Level 1"): 3
                   ("-S", "+G4"): 406, ("-S", "+I+G4"): 408, ("-S", "+R4"): 416,
                   ("-p", "+G4"): 386, ("-p", "+I+G4"): 388, ("-p", "+R4"): 396}
 LINKED_CASES = ("linked-seed", "linked-fits", "linked-refusals", "permuted", "linked-restart", "linked-short",
-                "linked-export", "export-threads")
+                "linked-export", "export-threads", "entry-points")
 
 
 def numbered_checkpoints(run):
@@ -1391,6 +1404,14 @@ def seed_args(tp, c, mode, rate):
     return joint_args(tp.phy, mode, tp.nex, c.model, rate, tree_name(mode), "-blfix", "-vv", *one_round(mode))
 
 
+def linked_seed_run(r, c, ctx, tp, mode, name, rate):
+    """A linked-seed run, which the entry-points case also reads."""
+    key = ("linked-seed", mode, name)
+    if key not in ctx:
+        ctx[key] = r.run("linked-seed" + slug(f"{mode} {name}"), seed_args(tp, c, mode, rate), tp.files(mode))
+    return ctx[key]
+
+
 def case_linked_seed(r, c, ctx, alisim):
     """CODE_PLAN.md section 3.5, "Linked fits", seed and gradient: nothing moves before the
     first linked gradient, so its -lnL is the oracle's linked objective at the LG seed."""
@@ -1399,7 +1420,7 @@ def case_linked_seed(r, c, ctx, alisim):
     for mode in ("-S", "-p"):
         for name, rate, shape, free in (("+G4", f"+G4{{{ALPHA}}}", ALPHA, None), ("+R4", R4, None, R4_GIVEN)):
             label = f"{mode} {name} seed"
-            run = r.run("linked-seed" + slug(f"{mode} {name}"), seed_args(tp, c, mode, rate), tp.files(mode))
+            run = linked_seed_run(r, c, ctx, tp, mode, name, rate)
             if run.code != 0:
                 out += failed_run(run)
                 continue
@@ -1566,9 +1587,10 @@ def turtle_seed(r, c, ctx, mode):
     return ctx[key]
 
 
-def seed_against(label, reference, runs):
-    """Decision 038's lines: -lnL within 1e-8 |lnL| and each gradient entry within 2e-12 |lnL| / |h_k|
-    of the reference run's, at the same printed point."""
+def seed_against(label, reference, runs, why="decision 038"):
+    """Decision 038's lines, which decision 021's CR rows reuse (why names the decision in the row
+    labels): -lnL within 1e-8 |lnL| and each gradient entry within 2e-12 |lnL| / |h_k| of the
+    reference run's, at the same printed point."""
     ref = first_gradient(reference.stdout()) if reference.code == 0 else None
     if ref is None:
         return [check(f"{label}: reference run printed its first gradient", False, exit_code=reference.code)]
@@ -1583,10 +1605,10 @@ def seed_against(label, reference, runs):
     largest = float(np.max(lnl_rel)) if usable else None
     worst = float(np.max(ratio)) if usable else None
     return [
-        check(f"{label}: -lnL within 1e-8 |lnL| of the reference (decision 038)",
+        check(f"{label}: -lnL within 1e-8 |lnL| of the reference ({why})",
               bool(complete and not beyond(largest, TOL_LNL)), runs=len(runs), at_the_same_point=len(usable),
               largest_relative=largest),
-        check(f"{label}: first gradient within 2e-12 |lnL| / |h| of the reference (decision 038)",
+        check(f"{label}: first gradient within 2e-12 |lnL| / |h| of the reference ({why})",
               bool(complete and not beyond(worst, 1)), worst=worst),
         check(f"{label}: runs bitwise equal to the reference (report)", None,
               lnl=sum(g[0] == f1 for g in usable), gradient=sum(bool(np.array_equal(g[3], g1)) for g in usable)),
@@ -2057,6 +2079,175 @@ def case_options(r, c, ctx):
     return out
 
 
+# ---------------------------------------------------------------- entry points (CR, CODE_PLAN.md section 3.9)
+
+DOMAIN_REFUSALS = (("one-number", "1e-5"), ("lo-not-below-hi", "1,1"), ("lo-not-positive", "0,10"))
+BUILT_IN_TARGET = "C10pi1"   # decides the help fix H1 (CODE_PLAN.md section 4, CR)
+
+
+def folder_args(args, mode):
+    """A twopart command with its concatenated alignment and charsets (its first four arguments,
+    -s FILE MODE FILE) replaced by MODE parts, the folder of the two partition files."""
+    if len(args) < 4 or args[0] != "-s" or args[2] not in ("-S", "-p", "-q"):
+        raise ValueError(f"not a -s ALIGNMENT MODE CHARSETS command: {list(args[:4])}")
+    return [mode, "parts", *args[4:]]
+
+
+def charset_files(nex_text):
+    """The alignment file each charset of a NEXUS sets block names (charset NAME = FILE: ...;), in
+    file order; None for a charset that names no file."""
+    return [spec.split(":", 1)[0].strip() if ":" in spec else None
+            for spec in re.findall(r"^\s*charset\s+\S+\s*=\s*([^;]*);", nex_text, re.M | re.I)]
+
+
+def charpartition(nex_text):
+    m = re.search(r"charpartition[^=]*=(.*?);", nex_text, re.S | re.I)
+    return [line.strip() for line in m.group(1).splitlines() if line.strip()] if m else None
+
+
+def folder_files(tp):
+    """The two twopart partitions as PHYLIP files in parts/, named for their charsets."""
+    return {f"parts/{name}.phy": f"{len(tp.aln)} {len(sites)}\n" +
+            "".join(f"{n} {s}\n" for n, s in part_alignment(tp.aln, sites).items())
+            for name, sites in tp.charsets.items()}
+
+
+def exported(label, run, partitions):
+    files = export_files(run)
+    linked = files[1].get("linked_partitions") if files else None
+    return check(f"{label}: exit 0 with both export files and linked_partitions {partitions} (decision 021)",
+                 bool(files is not None and linked == str(partitions)), exit_code=run.code, linked_partitions=linked)
+
+
+def error_line(run):
+    return next((line for line in run.stdout().splitlines() if "ERROR" in line), None)
+
+
+def named_seed_checks(label, run, c, seed):
+    """case_seed's rows for an --init-model start: the seed Q against the oracle's build at the
+    seed's coordinates and the first log-likelihood against the oracle (decisions 021, 026)."""
+    text = run.stdout()
+    m = INITIAL.search(text)
+    if run.code != 0 or not m or SEED_Q not in text:
+        return failed_run(run)
+    ref = chart.references(seed)
+    Q_or = chart.build(chart.inverse(seed, ref), c.pi, ref)[0]
+    kappa = chart.nu_condition(chart.jump_of(seed))
+    oracle = lk.alignment_log_likelihood(c.aa, c.tree02, Q_or, c.pi, shape=ALPHA)
+    iq = float(m.group(1))
+    rel = float(np.max(np.abs(seed_q(text) - Q_or) / np.abs(Q_or)))
+    return [check(f"{label}: first log-likelihood against the oracle (decision 021)",
+                  bool(significant_digits(m.group(1)) >= 10 and abs(iq - oracle) <= TOL_LNL * abs(iq)),
+                  iqtree=m.group(1), oracle=oracle, relative=abs(iq - oracle) / abs(iq)),
+            check(f"{label}: seed Q against the oracle (decision 026)", rel <= q_line(kappa),
+                  max_relative=rel, line=q_line(kappa), kappa=kappa)]
+
+
+def case_entry_points(r, c, ctx, alisim, frozen):
+    """CODE_PLAN.md section 3.9, case entry-points: entry points no other case runs, on twopart's
+    data unless named, run first on the gate binary 25d78d6e."""
+    tp = twopart_data(r, c, ctx, alisim)
+    parts = folder_files(tp)
+    g4 = f"+G4{{{ALPHA}}}"
+    out = []
+
+    # partitions given as a folder of alignment files, against the concatenated runs
+    args, files = linked_level1_command(c, tp)
+    concatenated = linked_level1(r, c, ctx, tp)
+    run = r.run("entry-folder-s-level1", folder_args(args, "-S"), {**files, **parts})
+    out += seed_against("-S parts against linked-fit-s-level1", concatenated, [run], why="decision 021")
+    out.append(exported("-S parts", run, 2))
+    a, b = final_struct(concatenated) or {}, final_struct(run) or {}
+    out.append(check("-S parts: final state beside the concatenated run's (report)", None,
+                     coordinates_equal="coordinates" in a and a.get("coordinates") == b.get("coordinates"),
+                     accepted=[a.get("accepted_score"), b.get("accepted_score")]))
+    p_seed = linked_seed_run(r, c, ctx, tp, "-p", "+G4", g4)
+    run = r.run("entry-folder-p-seed", folder_args(seed_args(tp, c, "-p", g4), "-p"), {**tp.files("-p"), **parts})
+    out += seed_against("-p parts at the seed against linked-seed's -p +G4", p_seed, [run], why="decision 021")
+    out.append(exported("-p parts", run, 2))
+
+    # the published joint step: ModelFinder by the frozen binary, then the joint model on its outputs
+    mfp = frozen.run("entry-joint-mfp-frozen", ["-S", "parts", "-m", "MFP", "-mset", "LG"], parts)
+    nex = mfp.file(".best_model.nex")
+    nex_text = read(nex) if mfp.code == 0 and nex.exists() else ""
+    named = charset_files(nex_text)
+    premise = sorted(named) == sorted(parts) if None not in named else False
+    out.append(check("joint step premise: the frozen binary's best_model.nex charsets name the two files (stop "
+                     "for Peter)", bool(premise and mfp.trees()), exit_code=mfp.code, charsets=named))
+    if premise and mfp.trees():
+        run = r.run("entry-joint-step", ["-S", "best_model.nex", "-te", "mfp.treefile", "--model-joint", c.model,
+                                         "--init-model", "LG", "-v"],
+                    {**parts, "best_model.nex": nex_text, "mfp.treefile": read(mfp.file(".treefile"))})
+        out.append(exported("joint step", run, 2))
+        joint = run.file(".best_model.nex")
+        lnl = [(re.search(SCALARS["log_likelihood"], x.report(), re.M) or [None, None])[1] for x in (mfp, run)]
+        out.append(check("joint step: rate models and scores (report)", None, mfp_models=charpartition(nex_text),
+                         joint_models=charpartition(read(joint)) if joint.exists() else None, mfp_lnl=lnl[0],
+                         joint_lnl=lnl[1], accepted_score=(final_struct(run) or {}).get("accepted_score")))
+
+    # --link-model under -p, against --model-joint
+    nex_text = with_charpartition(read(tp.nex), [(c.model + g4, n, None) for n in tp.charsets])
+    run = r.run("entry-link-model-p-seed", ["-s", tp.phy, "-p", "parts.nex", "--link-model", "-te", tree_name("-p"),
+                                            "-blfix", "-vv", *one_round("-p")], {"parts.nex": nex_text, **tp.files("-p")})
+    out += seed_against("-p --link-model at the seed against -p --model-joint", p_seed, [run], why="decision 021")
+
+    # named --init-model starts, reversible (rebuilt at pi*) and non-reversible (jump chain transferred);
+    # --init-model finds a built-in model by its exact name, NQ.PFAM, where -m ignores case (NONREV alike)
+    tree = {"input.tree": c.t02}
+    for name, seed in (("WAG", chart.reversible_seed(builtin.exchangeabilities("WAG")[0], c.pi)),
+                       ("NQ.PFAM", toy.truth(c.pi))):
+        run = r.run(f"entry-init-{slug(name)}", ["-s", AA, "-m", c.model + g4, "-te", "input.tree", "-nparam", "2",
+                                                 "--show-lh", "-v", "--init-model", name], tree)
+        out += named_seed_checks(f"--init-model {name}", run, c, seed)
+    run = r.run("entry-init-lowercase", ["-s", AA, "-m", c.model + g4, "-te", "input.tree", "-nparam", "2", "-v",
+                                         "--init-model", "NQ.pfam"], tree)
+    out.append(check("--init-model NQ.pfam, the spelling -m accepts (report)", None, exit_code=run.code,
+                     error=error_line(run)))
+
+    # rooting by a non-reversible start, the path CR's change A1 rewrites
+    start = first_taxa(AA)[0]
+    z = c.z.copy()
+    z[::18] = NEAR_ZERO   # the gradient case's start
+    qmat = qmat_text(r, c, "entry-root-qmat", z)
+    for label, text, init, extra in (("NQ.PFAM, rooted", c.t02, "NQ.PFAM", {}),
+                                     ("NQ.PFAM, unrooted", c.u02, "NQ.PFAM", {}),
+                                     (".qmat, unrooted", c.u02, "nearzero.qmat", {"nearzero.qmat": qmat})):
+        run = r.run("entry-root-" + slug(label.replace(",", "").replace(".", "")),
+                    ["-s", AA, "-m", c.model + g4, "-te", "input.tree", "-blfix", "-nparam", "2", "-v",
+                     "--init-model", init], {"input.tree": text, **extra})
+        out += root_checks(f"--init-model {label}", run, text, start)
+
+    # refusals and errors no other case runs, each by its reason
+    single = {"input.tree": tp.tree}
+    entries = [f"{v:.17g}" for v in c.pi]
+    zero = c.pi.copy()
+    zero[1] += zero[0]
+    zero[0] = 0.0
+    targets = {"19-entries": entries[:19], "token": ["x"] + entries[1:], "nan": ["nan"] + entries[1:],
+               "inf": ["inf"] + entries[1:], "hexadecimal": [float(c.pi[0]).hex()] + entries[1:],
+               "zero": [f"{v:.17g}" for v in zero]}
+    refusals = [("unlinked-Q", ["-s", tp.phy, "-Q", tp.nex, "-m", c.model, "-nparam", "2"], {}, "unlinked partitions"),
+                ("modelfinder-joint", joint_args(tp.phy, "-S", tp.nex, c.model, "", tree_name("-S")) + ["-m", "MFP"],
+                 tp.files("-S"), "ModelFinder")]
+    refusals += [(f"target-{name}", ["-s", tp.phy, "-m", f"NQC+F{{{','.join(values)}}}", "-te", "input.tree",
+                                     "-nparam", "2"], single, "invalid target") for name, values in targets.items()]
+    for name, args, files, reason in refusals:
+        out.append(refused(f"refused: {name}", r.run(f"entry-refuse-{name}", args, files), reason))
+    for name, value in DOMAIN_REFUSALS:
+        run = r.run(f"entry-domain-{name}", ["-s", tp.phy, "-m", c.model, "--nqc-domain", value, "-te", "input.tree",
+                                             "-nparam", "2"], single)
+        out.append(check(f"--nqc-domain {value}: non-zero exit", run.code not in (0, "timeout"), exit_code=run.code,
+                         error=error_line(run)))
+
+    # whether +F<name> resolves a built-in frequency vector, which decides the help fix H1
+    run = r.run("entry-builtin-target", ["-s", tp.phy, "-m", f"NQC+F{BUILT_IN_TARGET}", "-te", "input.tree", "-blfix",
+                                         "-nparam", "2"], single)
+    out.append(check(f"NQC+F{BUILT_IN_TARGET} (report; H1 is made if it exits 0)", None, exit_code=run.code,
+                     error=error_line(run), h1="made" if run.code == 0 else "dropped",
+                     target=(final_struct(run) or {}).get("target")))
+    return out
+
+
 # ---------------------------------------------------------------- driver
 
 def provenance(a, binary, out):
@@ -2093,7 +2284,8 @@ def markdown(prov, results):
 
 CASES = ("root", "seed", "gradient", "target", "refusals", "fits", "nesting", "skewed", "restart", "risk22", "toy",
          "short", "linked-seed", "linked-fits", "linked-refusals", "permuted", "threads", "linked-restart",
-         "risk22-turtle", "warm-starts", "linked-short", "export", "linked-export", "export-threads", "options")
+         "risk22-turtle", "warm-starts", "linked-short", "export", "linked-export", "export-threads", "options",
+         "entry-points")
 
 
 def main():
@@ -2132,6 +2324,8 @@ def main():
         sys.exit("the export cases need --previous-binary and --alisim (the frozen v3.1.4 binary)")
     out.mkdir(parents=True)
     alisim = Path(a.alisim).expanduser().resolve() if a.alisim else None
+    if alisim:
+        prov["alisim"] = {"path": str(alisim), "sha256": sha256(alisim)}
     calibration = Path(a.calibration).expanduser().resolve() if a.calibration else None
     if calibration:
         prov["calibration"] = {"path": str(calibration), "sha256": sha256(calibration)}
@@ -2173,9 +2367,9 @@ def main():
             elif key == "risk22":
                 results[key] = case_risk22(r, c, ctx)
             elif key == "toy":
-                results[key] = case_toy(r, c, calibration, alisim)
+                results[key] = case_toy(r, c, ctx, calibration, alisim)
             elif key == "short":
-                results[key] = case_short(r, c, alisim)
+                results[key] = case_short(r, c, ctx, alisim)
             elif key == "linked-seed":
                 results[key] = case_linked_seed(r, c, ctx, alisim)
             elif key == "linked-fits":
@@ -2202,12 +2396,17 @@ def main():
                 results[key] = case_export_threads(r, c, ctx, alisim)
             elif key == "options":
                 results[key] = case_options(r, c, ctx)
+            elif key == "entry-points":
+                results[key] = case_entry_points(r, c, ctx, alisim, frozen)
         except Exception:  # a crash in one case is recorded, and the other cases still run
             results[key] = [check("case ran", False, exception=traceback.format_exc())]
         for row in results[key]:
             print(f"  {row['check']}: {({True: 'pass', False: 'FAIL', None: 'report'})[row['passed']]}", flush=True)
     if "twopart" in ctx:
         prov["twopart"] = {k: ctx["twopart"].made[k] for k in ("sha256", "seeds")}
+    for name in ("toy", "short"):
+        if name in ctx:
+            prov[name] = ctx[name]
     prov["finished_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     write(out / "results.json", json.dumps({"provenance": prov, "runs": r.runs, "results": results}, indent=1,
                                            default=str))

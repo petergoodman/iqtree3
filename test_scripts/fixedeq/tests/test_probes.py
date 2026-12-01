@@ -22,6 +22,13 @@ def test_checkpoint_reader_joins_struct_and_key(tmp_path):
     assert probes.ckp_values(ck["PartitionModelPlen!part_rates"]) == [0.5, 1.5]
 
 
+def test_runner_records_its_binary_and_writes_files_in_subfolders(tmp_path):
+    run = probes.Runner(Path("/bin/true"), tmp_path, 60).run("x", [], {"parts/a.phy": "1 1\nA M\n"})
+    assert run.record()["binary"] == "/bin/true" and run.code == 0
+    assert (tmp_path / "x" / "parts" / "a.phy").read_text(encoding="utf-8") == "1 1\nA M\n"
+    assert probes.Run(tmp_path, "y", [], 0, 0.0).record()["binary"] is None
+
+
 def test_root_info_and_unroot_keep_the_unrooted_tree():
     t = readers.parse_newick(ROOTED)
     split, lengths = probes.root_info(t)

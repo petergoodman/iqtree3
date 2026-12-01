@@ -242,9 +242,9 @@ def turtle_target():
 # ---------------------------------------------------------------- running
 
 class Run:
-    def __init__(self, rundir, name, args, code, wall, threads=1):
+    def __init__(self, rundir, name, args, code, wall, threads=1, binary=None):
         self.dir, self.name, self.args, self.code, self.wall = rundir, name, args, code, wall
-        self.threads = threads
+        self.threads, self.binary = threads, binary
 
     def file(self, suffix):
         return self.dir / f"{PREFIX}{suffix}"
@@ -269,7 +269,7 @@ class Run:
 
     def record(self):
         return {"name": self.name, "args": self.args, "threads": self.threads, "exit_code": self.code,
-                "wall_s": self.wall}
+                "wall_s": self.wall, "binary": None if self.binary is None else str(self.binary)}
 
 
 class Runner:
@@ -281,6 +281,7 @@ class Runner:
         rundir = self.out / name
         rundir.mkdir()
         for fname, content in (files or {}).items():
+            (rundir / fname).parent.mkdir(parents=True, exist_ok=True)
             if isinstance(content, bytes):  # a copied checkpoint
                 (rundir / fname).write_bytes(content)
             else:
@@ -293,7 +294,7 @@ class Runner:
                                       timeout=self.timeout).returncode
             except subprocess.TimeoutExpired:
                 code = "timeout"
-        r = Run(rundir, name, [str(a) for a in args], code, round(time.perf_counter() - t0, 1), threads)
+        r = Run(rundir, name, [str(a) for a in args], code, round(time.perf_counter() - t0, 1), threads, self.binary)
         self.runs.append(r.record())
         print(f"  {name}: exit {code}, {r.wall} s", flush=True)
         return r
