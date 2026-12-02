@@ -8,6 +8,18 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-02 (twenty-second session, second part): CR, session B's two findings settled
+
+- **Done.** Peter took both of session B's recommendations (`nqc-consolidate`'s top entry), with the details found in
+  planning (`97fb08a1`): `equivalence.py compare` masks the weights and flags of ModelFinder's per-partition table, which
+  v3.1.4 never sets (maintainer question 20, cause read in source); `equivalence.py control` asserts `.text` with
+  addresses masked and reports `.rodata` (decision 021's control row and 3.9 rewritten).
+- **Checks from `97fb08a1`** (`~/iqtree3-runs/cr/20261202T220557Z-97fb08a1-*`): session B's dev and full suite pairs
+  recompared, exit 0, 89 and 158 compared runs and 6 control runs each identical, 2 rows masked a side; control
+  `25d78d6e` against `514f9901` passes (2,315,889 instructions, 0 differing; `.rodata` 32 bytes shorter), against
+  commit 4's `9c01939a` fails, as it must. **Departures:** two commits, not one, so the lines precede their checks;
+  pytest 517 of 518 before a one-line fix the audit test caught, the 78 affected tests after. **Next.** CR session C.
+
 ## 2026-12-01 (twenty-first session): CR session A, the equivalence tool and case `entry-points`
 
 - **Done.** `nqc/equivalence.py compare` with its tests, case `entry-points`, the binary in run records (`147531aa`,
