@@ -14,7 +14,7 @@
  *   q_ij = (nu_i / pi*_i) K_ij,  q_ii = -sum_{j != i} q_ij
  *
  * Coordinates are row-major; within row i they run over the destinations other than i and r(i)
- * in increasing index (freeDestinations). Pure functions of their arguments, with no IQ-TREE
+ * in increasing index. Pure functions of their arguments, with no IQ-TREE
  * headers, no static mutable state and no process exit, so that they can be tested alone
  * (unittest/) and called inside PartitionModel's OpenMP loop. A function that can fail returns a
  * Status and writes its outputs only when it returns Status::ok.
@@ -46,9 +46,6 @@ const char *statusText(Status status);
 /** derivative step of D02 and decision 005: eta max(scale, |x|) */
 const double STEP_ETA = 1e-4;
 const double STEP_SCALE = 1.0;
-
-/** the destinations of row i other than i and ref[i], increasing: the order of row i's coordinates */
-std::vector<int> freeDestinations(int i, const std::vector<int> &ref);
 
 /** the jump matrix K of coordinates z (size n(n-2)), with zero diagonal */
 Status jumpMatrix(const Eigen::VectorXd &z, const std::vector<int> &ref, Eigen::MatrixXd &K);

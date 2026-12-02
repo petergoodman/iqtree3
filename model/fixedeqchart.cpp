@@ -53,6 +53,16 @@ Status checkRates(const MatrixXd &Q) {
     return Status::ok;
 }
 
+// the exit rate -q_ii of row i, which must be finite and positive
+Status exitRate(const MatrixXd &Q, int i, double &exit) {
+    exit = -Q(i, i);
+    if (!std::isfinite(exit))
+        return Status::nonFiniteRate;
+    if (!(exit > 0.0))
+        return Status::nonPositiveRate;
+    return Status::ok;
+}
+
 // checks the off-diagonal rates, then sets each diagonal entry to minus its row's off-diagonal sum
 Status completeDiagonal(MatrixXd &Q) {
     const Status s = checkRates(Q);
@@ -137,14 +147,6 @@ const char *statusText(Status status) {
         return "the target is not a finite, strictly positive vector of the right length";
     }
     return "unknown status";
-}
-
-std::vector<int> freeDestinations(int i, const std::vector<int> &ref) {
-    std::vector<int> free;
-    for (int j = 0; j < static_cast<int>(ref.size()); j++)
-        if (j != i && j != ref[i])
-            free.push_back(j);
-    return free;
 }
 
 Status jumpMatrix(const VectorXd &z, const std::vector<int> &ref, MatrixXd &K) {
@@ -248,11 +250,10 @@ Status inverse(const MatrixXd &Q, const std::vector<int> &ref, VectorXd &z) {
     VectorXd out(n * (n - 2));
     int k = 0;
     for (int i = 0; i < n; i++) {
-        const double exit = -Q(i, i);
-        if (!std::isfinite(exit))
-            return Status::nonFiniteRate;
-        if (!(exit > 0.0))
-            return Status::nonPositiveRate;
+        double exit;
+        s = exitRate(Q, i, exit);
+        if (s != Status::ok)
+            return s;
         const double reference = Q(i, ref[i]) / exit;
         for (int j = 0; j < n; j++) {
             if (j == i || j == ref[i])
@@ -310,11 +311,10 @@ Status transferSeed(const MatrixXd &Q0, const VectorXd &pi, MatrixXd &Q) {
         return s;
     MatrixXd K(n, n);
     for (int i = 0; i < n; i++) {
-        const double exit = -Q0(i, i);
-        if (!std::isfinite(exit))
-            return Status::nonFiniteRate;
-        if (!(exit > 0.0))
-            return Status::nonPositiveRate;
+        double exit;
+        s = exitRate(Q0, i, exit);
+        if (s != Status::ok)
+            return s;
         for (int j = 0; j < n; j++)
             K(i, j) = j == i ? 0.0 : Q0(i, j) / exit;
     }
