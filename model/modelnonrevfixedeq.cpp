@@ -775,7 +775,7 @@ double ModelNonrevFixedEq::scaledDerivative(Optimization &objective, double x[],
 }
 
 double ModelNonrevFixedEq::optimizeParameters(double gradient_epsilon) {
-    // ModelMarkov::optimizeParameters, statement for statement, without its unused second vector
+    // ModelMarkov::optimizeParameters without its unused second vector, plus the start flag and checkFit
     if (fixed_parameters)
         return 0.0;
     int ndim = getNDim();
@@ -1108,13 +1108,13 @@ void ModelNonrevFixedEq::reportRun(IQTree &tree, ostream &out) {
     if (!partition_model)
         return;
     PhyloSuperTree &super_tree = (PhyloSuperTree&)tree;
-    for (auto &linked : partition_model->linked_models) {
-        ModelNonrevFixedEq *model = dynamic_cast<ModelNonrevFixedEq*>(linked.second);
+    for (auto &entry : partition_model->linked_models) {
+        ModelNonrevFixedEq *model = dynamic_cast<ModelNonrevFixedEq*>(entry.second);
         if (!model)
             continue;
         // collected only once an NQC model is found, so that a run without NQC prints no partition order
         std::vector<ModelNonrevFixedEq*> objects;
-        for (ModelSubst *part_model : linkedModels(super_tree, linked.first))
+        for (ModelSubst *part_model : linkedModels(super_tree, entry.first))
             objects.push_back(dynamic_cast<ModelNonrevFixedEq*>(part_model));
         // PartitionModel::targetFunk evaluates the partitions whose model has the name of its model
         // member, a placeholder outside optimizeLinkedModels, which sets it as here. A linked model

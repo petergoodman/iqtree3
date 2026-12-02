@@ -205,7 +205,7 @@ public:
 
     /** called by PartitionModel after each linked fit: the post-fit checks, recorded in every linked
         model */
-    void endLinkedFit(double optimizer_lnl);
+    void endLinkedFit(double optimizer_score);
 
 protected:
     virtual void setVariables(double *variables);
