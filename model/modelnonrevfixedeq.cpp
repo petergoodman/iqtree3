@@ -31,7 +31,7 @@ static const char *const CHART = "jump-chain log-ratio";
 static const int CHART_VERSION = 1;
 static const char *const DERIVATIVE = "forward difference, step 1e-4 max(1 |x|), backward at the upper bound";
 static const char *const STATES = "ARNDCQEGHILKMFPSTWYV";
-/** decision 038's line for one -lnL evaluated twice at the same point */
+/** relative tolerance for one -lnL evaluated twice at the same point */
 static const double RECHECK_LNL = 1e-8;
 
 static string number17(double v) {
@@ -204,7 +204,7 @@ void ModelNonrevFixedEq::refuseUnsupported(const string &model_params, StateFreq
     else if (params.store_trans_matrix)
         why = "is not supported with -mstore";
     // root testing re-optimizes every branch length after the last fit, -blfix included, so the
-    // export would describe another state (PLAN.md maintainer question 16)
+    // export would describe another state
     else if (params.root_test)
         why = "is not supported with --root-test";
     // --runs restores the best run into a tree that cannot compute a likelihood, which the
@@ -217,7 +217,7 @@ void ModelNonrevFixedEq::refuseUnsupported(const string &model_params, StateFreq
 
 void ModelNonrevFixedEq::readSeed(ModelsBlock *models_block, MatrixXd &seed) {
     // Read with tree adaptation off, as ModelProtein::init's NONREV branch does, so that a rooted
-    // input tree keeps its root (decision 031). No rescaling: both seed routes are scale-invariant.
+    // input tree keeps its root. No rescaling: both seed routes are scale-invariant.
     NxsModel *lg = models_block->findModel("LG");
     ASSERT(lg);
     readParametersString(lg->description, false);
@@ -299,7 +299,8 @@ double ModelNonrevFixedEq::targetFunk(double x[]) {
         if (!build_failed)
             phylo_tree->clearAllPartialLH();
     }
-    // The base routine's min_state_freq guard is not repeated: pi* was checked against it.
+    // ModelMarkov::targetFunk's min_state_freq guard is left out: pi*'s entries were checked against
+    // it before normalization, and an entry normalized to just below it would reject every evaluation
     if (build_failed)
         return 1.0e+30;
     return -phylo_tree->computeLikelihood();
@@ -391,8 +392,8 @@ static bool sameBits(const double *a, const double *b, size_t n) {
 }
 
 void ModelNonrevFixedEq::checkFit(double optimizer_score) {
-    // decision 009: re-score the returned point and report; nothing is restored. This runs only
-    // outside parallel regions, because unlinked partitions are refused (decision 008).
+    // re-score the returned point and report it; nothing is restored. This runs only outside
+    // parallel regions, because unlinked partitions are refused.
     double lnl = rescore();
     if (build_failed)
         outWarning(BUILD_FAILED_AFTER_FIT);
@@ -417,8 +418,8 @@ static std::vector<ModelSubst*> linkedModels(PhyloSuperTree &tree, const string 
 void ModelNonrevFixedEq::startLinkedFit(PartitionModel &partition_model) {
     // Checked before every linked fit, so the first check follows round 1's per-partition updates
     // and precedes any move of the shared matrix; those updates compute nothing wrong, since each
-    // partition uses its own target (CODE_PLAN.md section 2.2). Chart, version and derivative
-    // policy are constants of this class, so every NQC object shares them.
+    // partition uses its own target. Chart, version and derivative step are constants of this
+    // class, so every NQC object shares them.
     linked = linkedModels(*(PhyloSuperTree*)partition_model.site_rate->getTree(), getName());
     double domain[2] = {lower, upper};
     for (ModelSubst *m : linked) {
@@ -446,7 +447,7 @@ void ModelNonrevFixedEq::startLinkedFit(PartitionModel &partition_model) {
 }
 
 void ModelNonrevFixedEq::endLinkedFit(double optimizer_score) {
-    // decision 009 for a linked fit, outside targetFunk's parallel region. The re-score sums each
+    // checkFit for a linked fit, outside targetFunk's parallel region. The re-score sums each
     // partition's lnL in the list's order, bitwise the sum PartitionModel::targetFunk forms, and
     // counts no evaluation; through targetFunk a failed build would score K x 1e30. Every object
     // records the fit, so all partition checkpoint structs agree, and this one, the representative,
@@ -580,7 +581,7 @@ void ModelNonrevFixedEq::startCheckpoint() {
 }
 
 void ModelNonrevFixedEq::saveCheckpoint() {
-    // 17-digit strings rather than CKP_SAVE's 10 digits (decision 003)
+    // 17-digit strings rather than CKP_SAVE's 10 digits, so that a restore is lossless
     double domain[2] = {lower, upper};
     // the seven diagnostics in fixedeq::Diagnostics order
     double diagnostics[7] = {residuals.stationarity, residuals.row_sums, residuals.mean_rate_error,
@@ -665,7 +666,7 @@ void ModelNonrevFixedEq::printMatrix(ostream &out, const double *m) {
 }
 
 void ModelNonrevFixedEq::reportRun(IQTree &tree, ostream &out) {
-    // Partitioned NQC is always linked, since unlinked partitions are refused (decision 008), so a
+    // Partitioned NQC is always linked, since unlinked partitions are refused, so a
     // partitioned run gets one export and one block per linked model, from its representative.
     if (!tree.isSuperTree()) {
         ModelNonrevFixedEq *model = dynamic_cast<ModelNonrevFixedEq*>(tree.getModel());
@@ -730,7 +731,7 @@ void ModelNonrevFixedEq::writeQmat(const string &file) {
 
 ModelNonrevFixedEq::ExportDiagnostic ModelNonrevFixedEq::exportDiagnostic(
         PhyloTree &tree, Optimization &objective, const std::vector<ModelNonrevFixedEq*> &objects) {
-    // Decision 009: central differences of -lnL through the objective the fits used, then the
+    // Central differences of -lnL through the objective the fits used, then the
     // accepted state rebuilt. Sized by the coordinates, since getNDim is 0 for a fixed model.
     const int n = (int)accepted.size();
     const VectorXd x0 = accepted;

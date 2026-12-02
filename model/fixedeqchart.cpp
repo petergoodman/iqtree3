@@ -39,7 +39,7 @@ bool validTarget(const VectorXd &pi) {
 
 bool square(const MatrixXd &M, int n) { return M.rows() == n && M.cols() == n; }
 
-// PLAN.md constraint 2: every off-diagonal rate finite and strictly positive
+// every off-diagonal rate must be finite and strictly positive
 Status checkRates(const MatrixXd &Q) {
     for (int i = 0; i < Q.rows(); i++)
         for (int j = 0; j < Q.cols(); j++) {
@@ -415,7 +415,6 @@ Status firstOrderTest(const VectorXd &x, const VectorXd &g, double lower, double
     if (x.size() == 0 || x.size() != g.size() || !x.allFinite() || !g.allFinite() || !std::isfinite(f) ||
         !(lower <= upper) || !std::isfinite(gtol) || !(gtol > 0.0))
         return Status::invalidInput;
-    // the operations of oracle/chart.py's first_order_test, in the same order
     const double den = std::max(std::fabs(f), 1.0);
     FirstOrder r = {-1.0, 0, 0, 0, 0, false};
     for (int k = 0; k < x.size(); k++) {

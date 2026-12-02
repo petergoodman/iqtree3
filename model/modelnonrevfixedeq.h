@@ -5,7 +5,7 @@
  *      Author: Peter Goodman
  *
  * NQC: the non-reversible amino-acid model whose stationary distribution is fixed to a target
- * pi* given by the user (docs/agent/PLAN.md). Its 360 free parameters are the jump-chain
+ * pi* given by the user. Its 360 free parameters are the jump-chain
  * log-ratio coordinates of fixedeqchart.h, and every Q it decomposes is built from them, so
  * pi* Q = 0 at every likelihood evaluation and pi* is the root distribution. pi* is never
  * re-solved from Q or changed after construction.
@@ -28,22 +28,21 @@ class PartitionModel;
 class ModelNonrevFixedEq : public ModelProtein
 {
 public:
-    /** the public model name, provisional (decision 002) */
+    /** the model name */
     static const char *const NAME;
 
     /** @return true if model_name is NQC's name, in any case */
     static bool isName(const string &model_name);
 
-    /** stop with an error if model is an NQC model; called where mixture components are created
-        (decision 032) */
+    /** stop with an error if model is an NQC model; called where mixture components are created */
     static void refuseAsMixtureComponent(ModelSubst *model);
 
     /** for tree's NQC model, or each linked NQC model of a partitioned tree: write the export
-        files, run the first-order diagnostic and print the end-of-run summary (decisions 009, 010) */
+        files, run the first-order diagnostic and print the end-of-run summary */
     static void reportRun(IQTree &tree, ostream &out);
 
     /**
-        constructor (decisions 002, 006, 011, 031)
+        constructor
         @param model_params text in braces after the name; must be empty
         @param freq frequency type from the model string; must be user-defined
         @param freq_params the target pi*, as written in +F{...} or defined for +F<name>
@@ -53,28 +52,28 @@ public:
     ModelNonrevFixedEq(string model_params, StateFreqType freq, string freq_params, PhyloTree *tree,
                        ModelsBlock *models_block);
 
-    /** -lnL at x, or 1e30 when the coordinates do not build a valid Q (PLAN.md constraint 2) */
+    /** -lnL at x, or 1e30 when the coordinates do not build a valid Q */
     virtual double targetFunk(double x[]);
 
-    /** forward differences with the scaled step of decision 005, for single-model fits */
+    /** forward differences with a step scaled to each coordinate, for single-model fits */
     virtual double derivativeFunk(double x[], double dfx[]);
 
     virtual void setBounds(double *lower_bound, double *upper_bound, bool *bound_check);
 
-    /** ModelMarkov::optimizeParameters followed by the post-fit checks of decisions 009 and 029 */
+    /** ModelMarkov::optimizeParameters, then the returned point re-scored and reported */
     virtual double optimizeParameters(double gradient_epsilon);
 
-    /** build Q from the coordinates, then the unchanged base decomposition (decision 015) */
+    /** build Q from the coordinates, then decompose it as the base class does */
     virtual void decomposeRateMatrixNonrev();
 
-    /** pi*, without the base class's renormalization (decision 034) */
+    /** pi*, without the base class's renormalization */
     virtual void getStateFrequency(double *state_freq, int mixture = 0);
 
     /** these accept only pi* itself */
     virtual void setStateFrequency(double *state_freq);
     virtual void adaptStateFrequency(double *state_freq);
 
-    /** these stop with an error, since every caller is refused (decision 034) */
+    /** these stop with an error, since every caller is refused */
     virtual void setRateMatrix(double *rate_mat);
     virtual void setFullRateMatrix(double *rate_mat, double *freq);
 
@@ -115,7 +114,7 @@ private:
     double lower, upper;
 
     /** coordinates last received from the optimizer, and the last ones that built a valid Q,
-        which are the published state (CODE_PLAN.md section 2.2) */
+        which are the published state */
     Eigen::VectorXd trial, accepted;
     bool build_failed;
     Eigen::MatrixXd Q;
@@ -142,7 +141,7 @@ private:
     void writeState(ostream &out);
     void printMatrix(ostream &out, const double *m);
 
-    /** decision 009's central differences at export and the label they give */
+    /** the central differences of -lnL at export and the label they give */
     struct ExportDiagnostic {
         double f0;              // -lnL at the accepted coordinates
         Eigen::VectorXd g;      // central differences of -lnL

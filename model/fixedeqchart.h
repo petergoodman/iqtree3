@@ -4,8 +4,8 @@
  *  Created on: 19/10/2026
  *      Author: Peter Goodman
  *
- * The jump-chain log-ratio chart of the fixed-equilibrium non-reversible model (D01 in
- * docs/agent/DECISIONS.md). For a strictly positive target pi*, it maps n(n-2) unconstrained
+ * The jump-chain log-ratio chart of the fixed-equilibrium non-reversible model. For a strictly
+ * positive target pi*, it maps n(n-2) unconstrained
  * coordinates one-to-one onto the generators Q with positive off-diagonal rates, zero row sums,
  * pi* Q = 0 and unit mean rate at pi*:
  *
@@ -14,10 +14,9 @@
  *   q_ij = (nu_i / pi*_i) K_ij,  q_ii = -sum_{j != i} q_ij
  *
  * Coordinates are row-major; within row i they run over the destinations other than i and r(i)
- * in increasing index. Pure functions of their arguments, with no IQ-TREE
- * headers, no static mutable state and no process exit, so that they can be tested alone
- * (unittest/) and called inside PartitionModel's OpenMP loop. A function that can fail returns a
- * Status and writes its outputs only when it returns Status::ok.
+ * in increasing index. Pure functions of their arguments, with no static mutable state and no
+ * process exit, so that they can be called inside PartitionModel's OpenMP loop. A function that
+ * can fail returns a Status and writes its outputs only when it returns Status::ok.
  */
 
 #ifndef FIXEDEQCHART_H_
@@ -43,7 +42,7 @@ enum class Status {
 
 const char *statusText(Status status);
 
-/** derivative step of D02 and decision 005: eta max(scale, |x|) */
+/** forward-difference step: eta max(scale, |x|) */
 const double STEP_ETA = 1e-4;
 const double STEP_SCALE = 1.0;
 
@@ -65,17 +64,17 @@ Status build(const Eigen::VectorXd &z, const Eigen::VectorXd &pi, const std::vec
 /** the coordinates of Q: K_ij = q_ij / (-q_ii), z_ij = log(K_ij / K_{i,r(i)}); no box is applied */
 Status inverse(const Eigen::MatrixXd &Q, const std::vector<int> &ref, Eigen::VectorXd &z);
 
-/** the row maxima of Q's off-diagonal entries, ties to the lower index (decision 011) */
+/** the row maxima of Q's off-diagonal entries, ties to the lower index */
 std::vector<int> references(const Eigen::MatrixXd &Q);
 
-/** q_ij = R_ij pi_j for symmetric exchangeabilities R, normalized to unit mean rate (D05) */
+/** q_ij = R_ij pi_j for symmetric exchangeabilities R, normalized to unit mean rate */
 Status reversibleSeed(const Eigen::MatrixXd &R, const Eigen::VectorXd &pi, Eigen::MatrixXd &Q);
 
 /** Q0's jump chain rebuilt at pi: the flux-preserving transfer of a non-reversible seed */
 Status transferSeed(const Eigen::MatrixXd &Q0, const Eigen::VectorXd &pi, Eigen::MatrixXd &Q);
 
 /** residuals of a generator against target pi and the nu it was built with; reported, never used
-    to reject (decision 026) */
+    to reject */
 struct Diagnostics {
     double stationarity;        // max_j |(pi Q)_j|
     double row_sums;            // max_i |sum_j q_ij| / (-q_ii)
@@ -90,7 +89,7 @@ Diagnostics diagnostics(const Eigen::MatrixXd &Q, const Eigen::VectorXd &pi, con
 
 /**
     Read a target written as `count` decimal numbers separated by commas, ASCII whitespace or
-    slashes (decision 006). Every entry must be greater than 0 and at least min_freq, and the sum,
+    slashes. Every entry must be greater than 0 and at least min_freq, and the sum,
     taken left to right, within 1e-6 of 1; the entries are then divided by that sum once. On
     success writes pi and the raw sum; otherwise writes only error.
 */
@@ -98,14 +97,15 @@ Status parseTarget(const std::string &text, int count, double min_freq, Eigen::V
                    double &raw_sum, std::string &error);
 
 /**
-    Signed forward-difference step for coordinate x (D02, decision 005): h0 = eta max(scale, |x|),
-    negated when x + h0 > upper, returned as the displacement (x + h0) - x that the probe actually
-    makes, as Optimization::derivativeFunk does. That displacement is exactly h0 when |x| >= h0.
+    Signed forward-difference step for coordinate x: h0 = eta max(scale, |x|), negated when
+    x + h0 > upper, returned as the displacement (x + h0) - x that the probe actually makes, as
+    Optimization::derivativeFunk does. When |x| >= h0 the subtraction is exact, though the
+    displacement can still differ from h0, which rounds when x + h0 is formed.
 */
 double scaledStep(double x, double upper, double eta = STEP_ETA, double scale = STEP_SCALE);
 
-/** the export's first-order test (decision 009): central step FIRST_ORDER_ETA max(1, |x|), and the
-    gtol NQC's fits receive */
+/** the export's first-order test: central step FIRST_ORDER_ETA max(1, |x|), and the smallest gtol
+    NQC's fits receive */
 const double FIRST_ORDER_ETA = 1e-3;
 const double FIRST_ORDER_GTOL = 1e-4;
 
@@ -117,7 +117,7 @@ struct FirstOrder {
 };
 
 /**
-    Decision 009's export label from coordinates x and the gradient g of -lnL at them. The usable part
+    The export's label from coordinates x and the gradient g of -lnL at them. The usable part
     of g_k is |g_k| inside the box, max(0, -g_k) at the lower bound and max(0, g_k) at the upper, where
     only a move into the box is possible; s_k = usable_k max(|x_k|, 1) / max(|f|, 1), the scaling of
     dfpmin's gradient test. Unequal or empty sizes, a non-finite value, lower > upper or gtol <= 0 is
