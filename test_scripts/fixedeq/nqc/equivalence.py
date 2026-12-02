@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """CR's equivalence comparison (docs/agent/CODE_PLAN.md section 3.9; decision 021's CR rows): two
 nqcchecks.py outputs, one made by the gate binary (the reference R) and one by a candidate build (C),
-compared run by run.
+compared run by run; and the control build's check of two binaries.
 
   python equivalence.py compare --reference R --candidate C --out OUT [--message --h1 made|dropped] \
       [--git git.exe] [--allow-dirty]
+  python equivalence.py control --reference BIN --candidate BIN --out OUT [--git git.exe] [--allow-dirty]
 
 Premises, whose failure stops the work for Peter: the same runs with the same arguments (each side's
 output root replaced by a placeholder) and thread counts; each run's binary named in its suite's
@@ -15,15 +16,25 @@ also have passed.
 Every -T 1 run is compared on its exit code, layer 4's report items (REFERENCES included) and tree
 file, the class's checkpoint keys in its final and numbered checkpoints, the .qmat bytes, the .info
 first line and its fields apart from command, and the stdout lines matching STDOUT_PATTERNS, in
-order, with the wall-clock time after the start log-likelihood masked (TOOK). A run made by the same binary on both sides is a determinism control: a difference there
-marks the command non-deterministic, which stops for Peter. Threaded runs are not compared; their
-count and largest relative export_lnl difference are reported.
+order, with the wall-clock time after the start log-likelihood masked (TOOK). In every report,
+the weights and confidence flags of ModelFinder's per-partition table are masked (masked_weights),
+since IQ-TREE never sets them; the rest of the table is compared. A run made by the same binary on
+both sides is a determinism control: a difference there marks the command non-deterministic, which
+stops for Peter. Threaded runs are not compared; their count and largest relative export_lnl
+difference are reported.
 
 --message: C holds section 4's message commit, and its expected differences, and no others, are
 allowed. An R line holding M1, M2 or M3's old text must be C's new text; M4 applies to every .info's
 first line; W1's two lines, as a pair, are removed from C's stdout (counted per run). Then -h from the
 two binaries, the build date masked, must differ by H1's lines with --h1 made and nowhere else, and
 be identical with --h1 dropped. Without --message every difference counts, -h included.
+
+control: a fresh build of C++ already tested (BIN, candidate) against the tested binary. Asserted:
+.text disassembled by objdump, with addresses, rip-relative displacements, branch targets and
+comments masked, the same instruction for instruction, which holds when only data moved. Reported,
+not asserted: sizes, SHA-256, __DATE__ strings, source paths under the repository (ASSERT's
+__FILE__) and the sections whose sizes differ, since a fresh build merges equal __DATE__ strings
+and a build from another directory embeds other paths, and either moves every later data address.
 
 Exit status 1 if any asserted row fails.
 """
@@ -74,6 +85,18 @@ H1_OLD = INDENT + "distribution fixed to the target; <name> from --mdef)"
 H1_NEW = [INDENT + "distribution fixed to the target; <name> from --mdef", INDENT + "or built in, such as C10pi1)"]
 # printCopyright's build date (main/main.cpp), which a fresh build of unchanged code changes
 BUILT = re.compile(r" built [A-Z][a-z]{2} [ \d]\d \d{4}")
+# ModelFinder's per-partition table: getOrderedModels' partitioned branch never sets the weights or
+# confidence flags that reportModelSelection prints there, so they are uninitialized memory
+PER_PARTITION = "List of best-fit models per partition:"
+SCORE_FLAG_WEIGHT = r"(\s+\S+) [+-] +\S+"
+ROW = re.compile(r"^(\s*\d+\s+\S+\s+\S+)" + SCORE_FLAG_WEIGHT * 3 + "$")
+# the control build: objdump's instruction text, and what in it moves when only data moves
+INSTRUCTION = re.compile(r"^\s*[0-9a-f]+:\t(.*)$")
+COMMENT = re.compile(r"\s*#.*$")
+RIP = re.compile(r"-?0x[0-9a-f]+\(%rip\)")
+ADDRESS = re.compile(r"\b[0-9a-f]{5,}\b( <[^>]*>)?")
+DATE = re.compile(rb"[A-Z][a-z]{2} [ 0-9][0-9] [0-9]{4}\x00")
+SECTION = re.compile(r"^\s*\[\s*\d+\]\s+(\S+)\s+\S+\s+[0-9a-f]+\s+[0-9a-f]+\s+([0-9a-f]+)\s")
 
 
 # ---------------------------------------------------------------- reading a suite
@@ -83,12 +106,34 @@ def binaries(prov):
     return {v["path"]: v["sha256"] for k in ("binary", "previous_binary", "alisim") if (v := prov.get(k))}
 
 
+def masked_weights(text):
+    """text with the weights and confidence flags of ModelFinder's per-partition table masked, and the
+    number of rows masked. A row of another form ends the table unmasked, so it still counts."""
+    lines, count, state = text.split("\n"), 0, None
+    for k, line in enumerate(lines):
+        if line == PER_PARTITION:
+            state = "title"
+        elif state == "title" and line.startswith("  ID  Model"):
+            state = "rows"
+        elif state == "rows":
+            m = ROW.match(line)
+            if not m:
+                state = None
+                continue
+            lines[k] = m.group(1) + "".join(m.group(i) + " <conf> <weight>" for i in (2, 3, 4))
+            count += 1
+    return "\n".join(lines), count
+
+
 def collect(rundir, rec, root):
-    """A run's compared items as {name: str or bytes}, with the output root replaced, and its stdout
-    lines (all of them, also with the root replaced)."""
+    """A run's compared items as {name: str or bytes}, with the output root replaced, its stdout lines
+    (all of them, also with the root replaced), and the number of report rows masked_weights masked."""
     run = Run(Path(rundir), rec["name"], rec["args"], rec["exit_code"], rec["wall_s"])
     sub = lambda text: text.replace(root, PLACEHOLDER)  # noqa: E731
-    got = {f"report {k}": sub(v) for k, v in run.extract()["items"].items()}
+    got, masked_rows = {}, 0
+    for k, v in run.extract()["items"].items():
+        got[f"report {k}"], n = masked_weights(sub(v))
+        masked_rows += n
     checkpoints = {"final": run.file(".ckp.gz"), **{p.name: p for p in numbered_checkpoints(run)}}
     for name, path in checkpoints.items():
         if path.exists():
@@ -109,7 +154,7 @@ def collect(rundir, rec, root):
         except ValueError as e:
             got["info fields"] = f"unreadable: {e}"
     out = run.dir / "stdout.txt"
-    return got, sub(read(out)).splitlines() if out.exists() else []
+    return got, sub(read(out)).splitlines() if out.exists() else [], masked_rows
 
 
 def expected_reference(got, lines):
@@ -142,10 +187,10 @@ def describe(name, a, b):
 
 
 def compare_run(r_dir, r_rec, r_root, c_dir, c_rec, c_root, message):
-    """The differences between one run's two sides, each side's count of compared stdout lines, and
-    the W1 pairs removed from C."""
-    r_got, r_lines = collect(r_dir, r_rec, r_root)
-    c_got, c_lines = collect(c_dir, c_rec, c_root)
+    """The differences between one run's two sides, each side's count of compared stdout lines and of
+    masked report rows, and the W1 pairs removed from C."""
+    r_got, r_lines, r_masked = collect(r_dir, r_rec, r_root)
+    c_got, c_lines, c_masked = collect(c_dir, c_rec, c_root)
     pairs = 0
     if message:
         r_got, r_lines = expected_reference(r_got, r_lines)
@@ -155,7 +200,7 @@ def compare_run(r_dir, r_rec, r_root, c_dir, c_rec, c_root, message):
     differing = [describe(k, r_got.get(k), c_got.get(k)) for k in sorted(set(r_got) | set(c_got))
                  if r_got.get(k) != c_got.get(k)]
     counts = [len(x["stdout lines"].splitlines()) for x in (r_got, c_got)]
-    return differing, counts, pairs
+    return differing, counts, [r_masked, c_masked], pairs
 
 
 def export_lnl(rundir):
@@ -234,6 +279,52 @@ def help_text(binary, cwd):
     return p.returncode, p.stdout + p.stderr
 
 
+# ---------------------------------------------------------------- the control build
+
+def normalized(disassembly):
+    """objdump -d text as one instruction per entry, with what moves when only data moves masked."""
+    return [ADDRESS.sub("ADDR", RIP.sub("RIP", COMMENT.sub("", m.group(1)))).rstrip()
+            for line in disassembly.splitlines() if (m := INSTRUCTION.match(line))]
+
+
+def instructions(binary):
+    p = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "-j", ".text", str(binary)], capture_output=True,
+                       text=True, check=True)
+    return normalized(p.stdout)
+
+
+def instruction_row(r_ins, c_ins):
+    differ = [k for k, (x, y) in enumerate(zip(r_ins, c_ins)) if x != y]
+    return check(".text: the same instructions, addresses masked (decision 021)",
+                 bool(not differ and len(r_ins) == len(c_ins)), instructions=[len(r_ins), len(c_ins)],
+                 differing=len(differ), first=[[k, r_ins[k], c_ins[k]] for k in differ[:10]])
+
+
+def binary_facts(path):
+    """What the control reports of one binary."""
+    data = Path(path).read_bytes()
+    sections = {m.group(1): int(m.group(2), 16) for line in capture("readelf", "-S", "-W", str(path)).splitlines()
+                if (m := SECTION.match(line))}
+    return {"sha256": sha256(path), "bytes": len(data),
+            "dates": sorted({m.group()[:-1].decode() for m in DATE.finditer(data)}),
+            "repository_paths": data.count(str(REPO).encode() + b"/"), "sections": sections}
+
+
+def control(ref, cand, r_ins, c_ins):
+    """The control build's rows for binaries ref and cand, whose normalized .text is r_ins and c_ins."""
+    r, c = binary_facts(ref), binary_facts(cand)
+    names = sorted(set(r["sections"]) | set(c["sections"]))
+    return [instruction_row(r_ins, c_ins),
+            check("binaries: SHA-256 and bytes, R and C (report)", None, reference=[r["sha256"], r["bytes"]],
+                  candidate=[c["sha256"], c["bytes"]]),
+            check("__DATE__ strings, R and C (report)", None, reference=r["dates"], candidate=c["dates"]),
+            check(f"source paths under {REPO}, R and C (report)", None, counts=[r["repository_paths"],
+                                                                                 c["repository_paths"]]),
+            check("sections whose sizes differ, R and C (report)", None,
+                  sections={k: [r["sections"].get(k), c["sections"].get(k)] for k in names
+                            if r["sections"].get(k) != c["sections"].get(k)})]
+
+
 # ---------------------------------------------------------------- comparison
 
 def compare(ref_dir, cand_dir, message, h1, changed, help_texts):
@@ -258,9 +349,10 @@ def compare(ref_dir, cand_dir, message, h1, changed, help_texts):
             continue
         sha = rmap.get(rec.get("binary"))
         kind = "control" if sha is not None and sha == cmap.get(other.get("binary")) else "compared"
-        differing, counts, pairs = compare_run(Path(ref_dir) / name, rec, rp["out"], Path(cand_dir) / name, other,
-                                               cp["out"], message)
-        record[name] = {"class": kind, "differences": differing, "stdout_lines": counts, "w1_pairs": pairs}
+        differing, counts, masked_rows, pairs = compare_run(Path(ref_dir) / name, rec, rp["out"],
+                                                            Path(cand_dir) / name, other, cp["out"], message)
+        record[name] = {"class": kind, "differences": differing, "stdout_lines": counts, "masked_rows": masked_rows,
+                        "w1_pairs": pairs}
     for kind, label in (("compared", "compared runs identical (decision 021)"),
                         ("control", "determinism control: runs by a binary common to both sides identical (stop "
                                     "for Peter)")):
@@ -269,6 +361,8 @@ def compare(ref_dir, cand_dir, message, h1, changed, help_texts):
         rows.append(check(label, not bad, runs=len(runs), differing=bad[:40], count=len(bad)))
     rows.append(check("threaded runs, not compared bitwise (report)", None, count=len(threaded),
                       largest_relative_export_lnl=max(lnl) if lnl else None, with_exports=len(lnl)))
+    rows.append(check("per-partition ModelFinder weights and flags masked, rows R and C (report)", None,
+                      runs={n: x["masked_rows"] for n, x in record.items() if any(x["masked_rows"])}))
     rows.append(check("W1 pairs removed from C (report)", None,
                       runs={n: x["w1_pairs"] for n, x in record.items() if x["w1_pairs"]}))
     (r_code, r_text), (c_code, c_text) = help_texts
@@ -294,6 +388,15 @@ def provenance(a, ref_dir, cand_dir):
             "message": a.message, "h1": a.h1, "python": sys.version, "platform": platform.platform(), **side}
 
 
+def table(rows):
+    lines = ["| Check | Result | Values |", "|---|---|---|"]
+    for row in rows:
+        verdict = {True: "pass", False: "FAIL", None: "report"}[row["passed"]]
+        values = {k: v for k, v in row.items() if k not in ("check", "passed")}
+        lines.append(f"| {row['check']} | {verdict} | `{json.dumps(values, default=str)[:600]}` |")
+    return lines
+
+
 def markdown(prov, rows, record):
     r, c = prov["reference"], prov["candidate"]
     lines = ["# CR equivalence", "",
@@ -303,11 +406,7 @@ def markdown(prov, rows, record):
     for label, s in (("R", r), ("C", c)):
         lines.append(f"| {label} | `{s['git_commit']}` | `{(s['binary'] or {}).get('sha256')}` | {s['runs']} | "
                      f"{s['run_wall_s']} | {s['started_utc']} | {s['finished_utc']} |")
-    lines += ["", "| Check | Result | Values |", "|---|---|---|"]
-    for row in rows:
-        verdict = {True: "pass", False: "FAIL", None: "report"}[row["passed"]]
-        values = {k: v for k, v in row.items() if k not in ("check", "passed")}
-        lines.append(f"| {row['check']} | {verdict} | `{json.dumps(values, default=str)[:600]}` |")
+    lines += ["", *table(rows)]
     totals = [sum(x["stdout_lines"][i] for x in record.values()) for i in (0, 1)]
     lines += ["", f"Compared stdout lines: R {totals[0]}, C {totals[1]}, over {len(record)} runs.", ""]
     bad = {n: x for n, x in record.items() if x["differences"]}
@@ -319,10 +418,23 @@ def markdown(prov, rows, record):
     return "\n".join(lines) + "\n"
 
 
-def cmd_compare(a):
-    out = Path(a.out).expanduser().resolve()
+def new_directory(path):
+    out = Path(path).expanduser().resolve()
     if out.exists() or out.is_relative_to(REPO):
         sys.exit(f"{out}: needs a new directory outside the repository")
+    return out
+
+
+def finish(rows, out):
+    failed = [row["check"] for row in rows if row["passed"] is False]
+    for row in rows:
+        print(f"  {row['check']}: {({True: 'pass', False: 'FAIL', None: 'report'})[row['passed']]}")
+    print(f"{len(failed)} asserted rows failed; wrote {out / 'report.md'}")
+    sys.exit(1 if failed else 0)
+
+
+def cmd_compare(a):
+    out = new_directory(a.out)
     if bool(a.message) != bool(a.h1):
         sys.exit("--message and --h1 go together")
     ref_dir, cand_dir = (Path(d).expanduser().resolve() for d in (a.reference, a.candidate))
@@ -338,11 +450,29 @@ def cmd_compare(a):
     prov["finished_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     write(out / "results.json", json.dumps({"provenance": prov, "rows": rows, "runs": record}, indent=1, default=str))
     write(out / "report.md", markdown(prov, rows, record))
-    failed = [row["check"] for row in rows if row["passed"] is False]
-    for row in rows:
-        print(f"  {row['check']}: {({True: 'pass', False: 'FAIL', None: 'report'})[row['passed']]}")
-    print(f"{len(failed)} asserted rows failed; wrote {out / 'report.md'}")
-    sys.exit(1 if failed else 0)
+    finish(rows, out)
+
+
+def cmd_control(a):
+    out = new_directory(a.out)
+    ref, cand = (Path(b).expanduser().resolve() for b in (a.reference, a.candidate))
+    utc = lambda: datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")  # noqa: E731
+    prov = {"script": SCRIPT, "command": sys.argv, "started_utc": utc(),
+            "git_commit": capture(a.git, "rev-parse", "HEAD", cwd=REPO),
+            "git_clean": capture(a.git, "status", "--porcelain", cwd=REPO) == "",
+            "objdump": capture("objdump", "--version").split("\n")[0], "python": sys.version,
+            "platform": platform.platform()}
+    if not prov["git_clean"] and not a.allow_dirty:
+        sys.exit(f"the repository is not clean ({prov['git_commit']}); commit first or pass --allow-dirty")
+    out.mkdir(parents=True)
+    rows = control(ref, cand, instructions(ref), instructions(cand))
+    prov["finished_utc"] = utc()
+    write(out / "results.json", json.dumps({"provenance": prov, "rows": rows}, indent=1, default=str))
+    write(out / "report.md", "\n".join(["# CR control build", "",
+                                         f"Generated by `{SCRIPT}` on {prov['started_utc']} at commit "
+                                         f"`{prov['git_commit']}` (clean: {prov['git_clean']}); reference `{ref}`, "
+                                         f"candidate `{cand}`.", "", *table(rows)]) + "\n")
+    finish(rows, out)
 
 
 def main():
@@ -356,8 +486,14 @@ def main():
     p.add_argument("--h1", choices=("made", "dropped"), help="whether the message commit made the help fix H1")
     p.add_argument("--git", default="git", help="git executable (git.exe under WSL)")
     p.add_argument("--allow-dirty", action="store_true")
+    p = sub.add_parser("control", help="check a fresh build of tested C++ against the tested binary")
+    p.add_argument("--reference", required=True, help="the tested binary")
+    p.add_argument("--candidate", required=True, help="the fresh build")
+    p.add_argument("--out", required=True, help="new directory outside the repository")
+    p.add_argument("--git", default="git", help="git executable (git.exe under WSL)")
+    p.add_argument("--allow-dirty", action="store_true")
     a = ap.parse_args()
-    cmd_compare(a)
+    {"compare": cmd_compare, "control": cmd_control}[a.command](a)
 
 
 if __name__ == "__main__":

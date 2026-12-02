@@ -232,6 +232,25 @@ Anchors: `rescaleRates`; `ModelProtein::init`'s GTR20 and NONREV branches; `Mode
 boundary warning; `PartitionModel::isUnstableParameters`; `--init-exchange` and `--init-model` parsing;
 `dfpmin`, `lnsrch`; `PartitionModel`'s per-partition `ModelFactory`.
 
+## Q20
+
+Upstream finding, 2026-12-02, unmodified v3.1.4 binary (`~/iqtree3-baseline/iqtree3`), case `entry-points`'
+run `entry-joint-mfp-frozen`: `-S parts -m MFP -mset LG` on `nqc/twopart.py`'s two partitions. Its
+`.iqtree` table "List of best-fit models per partition" printed, over ten runs of the same command
+(`~/iqtree3-runs/cr/2026120[12]T*/**/entry-joint-mfp-frozen`, sessions A and B of CR): w-AIC between
+4.64e-310 and 4.69e-310 (five values), the AIC confidence flag `-` once and `+` nine times, w-AICc `-nan` and
+w-BIC `0` every time. Log-likelihoods, AIC, AICc and BIC scores and `probe.best_model.nex` (SHA-256 prefix
+`9c0f374381e4b82d`) were identical in all ten, so model selection was unaffected in these runs. Read in
+source: `CandidateModel`'s constructor sets the scores but not the weights or the confidence flags;
+`ModelCheckpoint::getOrderedModels` computes them only for an unpartitioned tree, and its partitioned branch
+returns each partition's best model without them; `reportModelSelection` prints them. By reading, `-p` and
+`-q` reports print the same table the same way; not run. The unpartitioned table "List of models sorted
+by" computes its weights. Recorded by the determinism control of CR's equivalence test (`CODE_PLAN.md`
+3.9), which now masks that table's weights and flags.
+
+Anchors: `CandidateModel`'s constructor and weight members; `ModelCheckpoint::getOrderedModels`;
+`reportModelSelection`.
+
 ## Risk 23
 
 Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may

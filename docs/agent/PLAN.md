@@ -244,7 +244,7 @@ Retired risk numbers:
 ### Questions for the maintainers
 
 Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`).
-Questions 4 to 7, 9 to 17 and 19 are stated here in brief; what was run or read, with commands,
+Questions 4 to 7, 9 to 17, 19 and 20 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
 1. Final public names for the model and its options.
@@ -309,6 +309,11 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     printed in every fit with a rate above 99 (the default-seed arm's stdout was not collected). NONREV,
     by reading, has the same mechanism with a wider window from its LG seed. Would the maintainers prefer
     bounds relative to the fixed rate, or another default seed?
+20. Upstream finding, 2026-12-02, unmodified binary: a partitioned ModelFinder report's "List of
+    best-fit models per partition" prints weights and confidence flags that nothing sets, so they are
+    uninitialized memory (seen with `-S`; `-p` and `-q` by reading). In ten `-S -m MFP -mset LG` runs the
+    AIC weight varied and once its flag, while the scores and `best_model.nex` were identical. Should
+    the table compute each partition's weights, or omit them?
 
 ## Current state
 
