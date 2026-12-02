@@ -104,9 +104,7 @@ static bool jointRateModel(const string &joint) {
 }
 
 bool ModelNonrevFixedEq::isName(const string &model_name) {
-    string upper_name = model_name;
-    transform(upper_name.begin(), upper_name.end(), upper_name.begin(), ::toupper);
-    return upper_name == NAME;
+    return iEquals(model_name, NAME);
 }
 
 void ModelNonrevFixedEq::refuseAsMixtureComponent(ModelSubst *model) {
@@ -120,7 +118,6 @@ ModelNonrevFixedEq::ModelNonrevFixedEq(string model_params, StateFreqType freq, 
 {
     ASSERT(num_states == 20);
     constructed = false;
-    models = models_block;
     build_failed = false;
     fits = accepted_fit = 0;
     evaluations = 0;
@@ -141,19 +138,18 @@ ModelNonrevFixedEq::ModelNonrevFixedEq(string model_params, StateFreqType freq, 
     upper = log(params.nqc_domain_hi);
 
     MatrixXd seed;
-    readSeed(seed);
+    readSeed(models_block, seed);
     VectorXd z;
     if (fixedeq::inverse(seed, ref, z) != fixedeq::Status::ok)
         outError("NQC: the starting matrix has a rate that is zero, negative or not finite");
     trial = accepted = z;
     Q.resize(num_states, num_states);
     nu.resize(num_states);
-    freq_type = FREQ_USER_DEFINED;
     num_params = (int)z.size();
     name = NAME;
     full_name = "Non-reversible model with a fixed stationary distribution (NQC)";
     constructed = true;
-    decomposeRateMatrix();
+    ModelMarkov::init(FREQ_USER_DEFINED);
     if (build_failed)
         outError("NQC: the starting coordinates do not give a valid rate matrix");
     measureState();
@@ -219,10 +215,10 @@ void ModelNonrevFixedEq::refuseUnsupported(const string &model_params, StateFreq
         outError(string("NQC ") + why);
 }
 
-void ModelNonrevFixedEq::readSeed(MatrixXd &seed) {
+void ModelNonrevFixedEq::readSeed(ModelsBlock *models_block, MatrixXd &seed) {
     // Read with tree adaptation off, as ModelProtein::init's NONREV branch does, so that a rooted
     // input tree keeps its root (decision 031). No rescaling: both seed routes are scale-invariant.
-    NxsModel *lg = models->findModel("LG");
+    NxsModel *lg = models_block->findModel("LG");
     ASSERT(lg);
     readParametersString(lg->description, false);
     MatrixXd R = MatrixXd::Zero(num_states, num_states);
@@ -236,7 +232,7 @@ void ModelNonrevFixedEq::readSeed(MatrixXd &seed) {
 
     const char *init = Params::getInstance().model_name_init;
     if (init) {
-        NxsModel *nxs = models->findModel(init);
+        NxsModel *nxs = models_block->findModel(init);
         if (nxs)
             readParametersString(nxs->description, false);
         else
@@ -265,15 +261,8 @@ void ModelNonrevFixedEq::readSeed(MatrixXd &seed) {
     }
 
     memcpy(state_freq, target.data(), sizeof(double) * num_states);
-    if (is_reversible) {
-        // also roots an unrooted tree and keeps a rooted one
-        setReversible(false);
-    } else if (phylo_tree && !phylo_tree->rooted && phylo_tree->root) {
-        // the rooting setReversible(false) would do, which a model read as non-reversible skips
-        if (verbose_mode >= VB_MED)
-            cout << "Converting unrooted to rooted tree..." << endl;
-        phylo_tree->convertToRooted();
-    }
+    // also roots an unrooted tree and keeps a rooted one
+    setReversible(false);
 }
 
 void ModelNonrevFixedEq::setVariables(double *variables) {

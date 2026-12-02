@@ -101,7 +101,6 @@ private:
         because IQ-TREE's model readers decompose and print while NQC reads its seed */
     bool constructed;
 
-    ModelsBlock *models;
     string start_text;
     string target_text;
     Eigen::VectorXd target;
@@ -127,7 +126,7 @@ private:
     fixedeq::Diagnostics residuals;
 
     void refuseUnsupported(const string &model_params, StateFreqType freq, const string &freq_params);
-    void readSeed(Eigen::MatrixXd &seed);
+    void readSeed(ModelsBlock *models_block, Eigen::MatrixXd &seed);
     double scaledDerivative(Optimization &objective, double x[], double dfx[]);
     void checkFit(double optimizer_score);
     double rescore();
