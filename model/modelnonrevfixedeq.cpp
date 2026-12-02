@@ -133,6 +133,10 @@ ModelNonrevFixedEq::ModelNonrevFixedEq(string model_params, StateFreqType freq, 
     if (fixedeq::parseTarget(freq_params, num_states, max(params.min_state_freq, ZERO_FREQ), target,
                              target_raw_sum, error) != fixedeq::Status::ok)
         outError("NQC: invalid target +F{" + freq_params + "}: " + error);
+    if (!params.link_model) {
+        outWarning("NQC model will estimate 360 substitution rates that might be overfitting!");
+        outWarning("Please only use NQC with very large data and always test for model fit!");
+    }
     target_text = freq_params;
     lower = log(params.nqc_domain_lo);
     upper = log(params.nqc_domain_hi);
@@ -168,7 +172,8 @@ void ModelNonrevFixedEq::refuseUnsupported(const string &model_params, StateFreq
     // site-specific frequency check come first, because a candidate's string, and the string
     // the site-specific path builds each model from, lack the target.
     if (params.dating_mf)
-        why = "cannot be tested by ModelFinder; give it with -m";
+        why = "cannot be tested by ModelFinder; give it with -m, or with --model-joint and a fixed -m such as "
+              "LG+G4 rather than MFP, MF or TEST";
     else if (params.site_freq_file || params.tree_freq_file)
         why = "is not supported with site-specific frequency models";
     else if (!model_params.empty())
@@ -194,10 +199,10 @@ void ModelNonrevFixedEq::refuseUnsupported(const string &model_params, StateFreq
     else if (params.matrix_exp_technique == MET_LIE_MARKOV_DECOMPOSITION)
         why = "is not supported with --lie-markov";
     else if (params.alisim_active)
-        why = "cannot simulate alignments; simulate from its fitted matrix instead";
+        why = "cannot simulate alignments; simulate from its fitted matrix instead, with -m <prefix>.NQC.qmat";
     // after the AliSim check, because AliSim also sets partition_file
     else if (params.partition_file && params.model_joint.empty() && !params.link_model)
-        why = "is not supported with unlinked partitions (-p, -q or -S without --model-joint or --link-model)";
+        why = "is not supported with unlinked partitions (-p, -q, -Q or -S without --model-joint or --link-model)";
     else if (jointRateModel(params.model_joint))
         why = "takes its rate model from -m: a rate model written in --model-joint is not applied";
     // cached transition matrices, keyed by branch length, would outlive a change of Q
@@ -850,7 +855,7 @@ void ModelNonrevFixedEq::writeExportInfo(const string &file, int linked_partitio
         ofstream out;
         out.exceptions(ios::failbit | ios::badbit);
         out.open(file.c_str());
-        out << "# NQC export record of " << qmat_file << " (decisions 009 and 010)" << '\n'
+        out << "# NQC export record of " << qmat_file << '\n'
             << "model: " << NAME << '\n'
             << "state_order: " << STATES << '\n'
             << "target_as_given: " << oneLine(target_text) << '\n'
