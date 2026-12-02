@@ -1,8 +1,8 @@
 # model/ local notes
 
 Loaded automatically when working on files in this directory. Map of upstream code:
-`docs/agent/ARCHITECTURE.md`. This project's model is NQC, in `modelnonrevfixedeq.{h,cpp}` with
-its pure module `fixedeqchart.{h,cpp}`; its specification is `docs/agent/CODE_PLAN.md` section 2.
+`docs/agent/ARCHITECTURE.md`. This project's model is NQC, in `modelnonrevfixedeq.{h,cpp}`, which
+also hold its chart (namespace `fixedeq`); its specification is `docs/agent/CODE_PLAN.md` section 2.
 The root `CLAUDE.md` always loads with this file; its conventions and gotchas (dead files
 included) are not repeated here, except where this file adds detail.
 
@@ -37,7 +37,6 @@ rather than threading new constructor arguments. Match the indentation of the fi
 editing, since older files use tabs and newer ones use four spaces. Comments follow IQ-TREE's style
 (PLAN.md constraint 10): a short doc comment per function in the header, few in the `.cpp` and only
 where the logic is not obvious, never a reference to this project's records, in code or output.
-NQC's current comments break this until CR's session C rewrites them.
 
 ## Reversible and non-reversible
 
@@ -51,7 +50,7 @@ derived from Q.
 
 NQC has no `writeInfo` override, so IQ-TREE's own model prints show nothing for it, as for NONREV.
 Its `-v` record of each fit comes from `checkFit`, or for a linked fit from `endLinkedFit` on the
-representative (`LinkedModelHooks`). The static `reportRun`, called once from `reportPhyloAnalysis`,
+representative. The static `reportRun`, called once from `reportPhyloAnalysis`,
 writes `<prefix>.NQC.qmat`, runs the export's first-order diagnostic (after which the accepted
 state is rebuilt bitwise), prints the summary and writes `<prefix>.NQC.info`, once per linked
 model. Asserted checks read the checkpoint keys and export files; printed lines are reported.

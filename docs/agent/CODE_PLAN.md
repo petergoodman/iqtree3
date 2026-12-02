@@ -17,12 +17,10 @@ Labels are those of PLAN.md. Source anchors refer to `63c330d9` and were verifie
 
 | File | Slice | Content |
 |---|---|---|
-| `model/fixedeqchart.{h,cpp}` | S1 | Pure functions over Eigen types, with no IQ-TREE headers and no process exit (section 2.1) |
-| `model/modelnonrevfixedeq.{h,cpp}` | S2 to S4 | Class `ModelNonrevFixedEq : public ModelProtein`, public name "NQC" held in one constant (decision 002; section 2.2); from S3b also `public LinkedModelHooks`, listed second |
-| `model/linkedmodelhooks.h` | S3b | Header only: the abstract `LinkedModelHooks` through which `PartitionModel::optimizeLinkedModel` lets a linked model check, differentiate and record its fits (decision 005; section 2.2, "Linked hooks"). A separate header because NQC's header is included by `model/modelmixture.cpp` and `partitionmodel.h` pulls in the super tree, so putting the interface in either would create an include cycle |
-| `unittest/` | S1 | Standalone CMake project that compiles `model/fixedeqchart.cpp` directly, with IQ-TREE's clang Release flags and the `model` target's SSE flags (verified, `CMakeLists.txt:420`, `711-718`, `984`), and fetches googletest 1.12.1 at cmaple's pinned commit, checked by the archive's SHA-256 (verified, `cmaple/CMakeLists.txt:283-293`; decision 012); `fixtures/`, 27 chart cases and `targets.txt` in plain text at 17 significant digits with a provenance header (section 3.2); its own `.gitattributes` (decision 014) |
-| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `unittests/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commits 3b and 3c, derived data from those drivers: `sim/fixtures/sim2_crossmachine.json` and CLOAK's curve, `sim/masking/cloak_curve.tsv`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py`. Commit 4: `sim/sim2_analysis.py` and `sim/sim2_figures.py` (`sim2.py analyze`), `tests/test_sim2_analysis.py`, and matplotlib-base in the environment (laptop only). The audit: `explore/sim2_audit.py` (exploratory). Added in CR's session A (section 3.9): `nqc/equivalence.py` (`compare`, `control`) with `tests/test_equivalence.py`; `nqcchecks.py`'s case `entry-points`; the binary of each run in `probes.Run.record()` |
-| `.github/workflows/fixedeq.yaml` | S1 | Fork-only workflow that builds and runs the unit tests and the oracle's tests on Linux, and from S2 a short NQC run |
+| `model/modelnonrevfixedeq.{h,cpp}` | S1 to S4, CR | Class `ModelNonrevFixedEq : public ModelProtein`, public name "NQC" held in one constant (decision 002; section 2.2), and ahead of it the chart, free functions in namespace `fixedeq` (section 2.1). The chart was the separate pair `fixedeqchart.{h,cpp}` from S1 until CR's commit 7 (decision 012), and S3b's header `linkedmodelhooks.h` held the linked-fit interface until CR's commit 4 (decision 005) |
+| `unittest/fixtures/` | S1 | 27 chart cases and `targets.txt` in plain text at 17 significant digits with a provenance header (section 3.2), with the directory's own `.gitattributes` (decision 014); `tests/test_oracle_target.py` reads `targets.txt`. The standalone CMake project beside them, S1's C++ unit tests of the chart, was retired by CR's commit 7 (decision 012) |
+| `test_scripts/fixedeq/` | S0 onward | `environment.yml` and lock (decision 013); `oracle/`; `tests/`; drivers `regression/`, `differential/`, `probes/`, `sanitizer/`, `nqc/` and `design_rerun.py`; `manifest/` (G0 manifest); `explore/` (exploratory measurements behind decisions 007, 021, 023, 025 and 038); `make_fixtures.py`; `.gitattributes` and `.gitignore`. Added in S3: `nqc/twopart.py`, the two-partition data (S3b); `explore/convergence.py`, the stopping study and risk 22's converged evidence, with `oracle/optimize.py`'s reference climber `lbfgsb_fit` (S3c's first part); `profile/profiling.py`, the profiling driver (S3c). Added in S4: the oracle's export functions (`chart.first_order_test`, `nqc.export_gradient`, `readers.read_qmat`, `readers.read_info`) and `tests/test_export.py`. Added in S5: `oracle/flux.py`, the balanced-flux reference (section 3.1), with `likelihood.log_likelihood_gradient`, `nqc.Objective.from_patterns`, the analytic gradients and `nqc.z_gradient`, `lbfgsb_fit`'s analytic pass, and `tests/test_oracle_flux.py`; the driver `reference/reference.py` with `tests/test_reference.py`; `explore/v3_diagnosis.py`, the exploratory diagnosis of validation's V3, `explore/z_climb_diagnosis.py`, that of the z climbs' unmet A5(i) on toy, and `explore/z_face_check.py`, the check of aa_example's z climb endpoint on the lower face. Added after S5: `flux.certificate` with its test, and `explore/risk27_probe.py`, the exploratory probe behind decision 039's revision (PLAN.md retired risk 27). Added in SIM-1: `oracle/simulate.py` (section 3.1), `builtin.frequency_profiles`, `likelihood.tip_arrays` with the objectives' cache, and `tests/test_oracle_simulate.py`; `sim/` (section 3.8): `common.py` (run directories, provenance, reports, π*'s writer), `target.txt` (π* at 17 digits), `alisim_check.py`, `exact.py` (`recover`, `screen`), `birddata.py` (`fetch`, `inventory`, `scaffold`), `pipeline.py` (`simulate`, `fit`, `metrics`, `checks`, `pilot`), `scaffold/` (`compositions.tsv`, `tree.nwk`, `loci.tsv`) and `.gitattributes`, with `tests/test_sim.py`; `explore/r4_finish_diagnosis.py`, the exploratory diagnosis behind decision 042's finish revision, with its test in `tests/test_oracle_flux.py`; `explore/screen_certificate_probe.py`, the exploratory diagnosis of the screen's not-evaluable fits; `explore/screen_endpoint_certificate.py`, the certificate at a screen run's saved endpoints; `explore/pilot_round_endings.py`, the pilot's fits' round endings relabelled. Added in SIM-2: `simulate.shift_to_tv`, `rarity_mask` and `transposed`; `nqc.GeneParallel` and `climb_watch`; `optimize.stage_b_climb` and `low_flux`; each tested in the oracle's test file for its module. Commit 3a: `sim/sim2.py` (`design`, `checks`, `run`, `collect`, and the internal `phase`), `sim/cloak.py` (`run`, `curve`), `sim/slurm/sim2.sbatch`; `pipeline.py`'s additions (shifted and profile truths, `matrix_metrics` and `rate_metrics`, GTR20 with counted frequencies, `gtr20_state`, `gtr20_paml`, `level2_state`, `--init-model`, `checks_rows`, `two_cpus`, masked and pruned datasets, `read_curve`); `explore/stage_b_calibration.py`, the calibration; and `tests/test_sim2.py`. Commits 3b and 3c, derived data from those drivers: `sim/fixtures/sim2_crossmachine.json` and CLOAK's curve, `sim/masking/cloak_curve.tsv`. Commit 3d (decision 046): `sim/sim2_gtr20.py` (`design`, `run`, `collect`, `phase`), `sim/slurm/sim2_gtr20.sbatch`, `pipeline.gtr20_seed` and `rate_bounds`, `sim2.seeded_rows`, `explore/gtr20_window.py` (`fits`, `smoke`), and `tests/test_sim2_gtr20.py`. Commit 4: `sim/sim2_analysis.py` and `sim/sim2_figures.py` (`sim2.py analyze`), `tests/test_sim2_analysis.py`, and matplotlib-base in the environment (laptop only). The audit: `explore/sim2_audit.py` (exploratory). Added in CR's session A (section 3.9): `nqc/equivalence.py` (`compare`, `control`) with `tests/test_equivalence.py`; `nqcchecks.py`'s case `entry-points`; the binary of each run in `probes.Run.record()`. Removed by CR's commit 7 (decision 012): the unit-test driver `unittests/unittests.py` and `tests/test_unittests.py` |
+| `.github/workflows/fixedeq.yaml` | S1 | Fork-only workflow that runs the oracle's tests on Linux, and from S2 a short NQC run; it also ran the C++ unit tests until CR's commit 7 |
 
 Run outputs never go into the working copy; they go under `~/iqtree3-runs/` in WSL. Fixtures and
 the summarized regression baseline are derived data kept in the repository with provenance
@@ -32,12 +30,12 @@ headers, each produced by a kept script, and are never regenerated to make a tes
 
 | File and anchor (verified) | Slice | Change (proposed) | Why the file must change | How it stays opt-in or behaviour-preserving |
 |---|---|---|---|---|
-| `model/CMakeLists.txt` | S2 and S3b, done | add `modelnonrevfixedeq` and `fixedeqchart`; S3b adds `linkedmodelhooks.h` | the source list is explicit, with no glob | additive |
+| `model/CMakeLists.txt` | S2, done; CR | add `modelnonrevfixedeq`; `fixedeqchart` (S1) and `linkedmodelhooks.h` (S3b) were listed until CR removed them | the source list is explicit, with no glob | additive |
 | `model/modelmixture.cpp`, `createModel`, 3230-3257 | S2, done | at the top of the dispatch chain, before the PoMo branch, dispatch the NQC name to `new ModelNonrevFixedEq(..., models_block)`, stopping with a message for non-protein data (decision 002) | the dispatcher that holds a `ModelsBlock`; non-protein data never reach the protein branch | reached only by the NQC name |
 | `model/modelmixture.cpp`, `initMixture`, 3441-3445 and 3518 | S2, done | stop with an error when a component just created is an NQC model (decision 008) | `createModel` has no mixture flag, and `initMixture` writes component fields directly | fires only for NQC |
 | `model/modelprotein.{h,cpp}`, beside the constructor at 1079-1088 | S2, done | a protected constructor that builds `ModelMarkov(tree, true, false)`, stores the models block and reads no model (decision 002) | the public constructor's `init` unroots a rooted tree when it reads a named model | called only by NQC; `ModelProtein::init` is unchanged |
-| `utils/tools.{h,cpp}`, `parseArg` and `usage_iqtree` | S2 (domain, done); S4 (help line) | a parse-only option, read at the point of use through `Params` (decision 007); provisional name `--nqc-domain LO,HI`, in ratio units, default `1e-5,1e5`. No step option: decision 007 adds one only for a step study, and S3 has none. S4: one line in `usage_iqtree`'s model list for `NQC+F{...}` and `+F<name>` | domain expansion needs a run-time setting; the model needs a help entry for the release | unused unless NQC is used; help text only |
-| `model/partitionmodel.{h,cpp}`, `derivativeFunk` (declared at the orphan comment 160-165) and `optimizeLinkedModel` 753-840 | S3b, done | `derivativeFunk` delegates to the linked model's `LinkedModelHooks` when `dynamic_cast` finds them, else calls `Optimization::derivativeFunk`. In `optimizeLinkedModel`, when the hooks are present: build the list of partition models with the linked name in `part_order`; call `startLinkedFit` after the `ndim == 0` return and before `minimizeMultiDimen` (786); keep the optimizer's score before 824 overwrites it; call `endLinkedFit` after the `if (changed)` block (818-825), so before the save at 862 and the round's `ASSERT` (938; `partitionmodelplen.cpp:135`). Done in 27 added lines, with comments, and one in the header (decisions 005, 009) | linked optimization runs `minimizeMultiDimen` on the `PartitionModel` object, which no model override reaches, and only this function knows when a linked fit starts and ends and what the optimizer returned | a legacy model has no hooks, so the cast fails and every call takes the unchanged path; `minimizeMultiDimen` runs on `PartitionModel` only in this function (verified), and the cast only ever sees a `linked_models` entry, and RTTI is on (no `-fno-rtti`; the class already uses `dynamic_cast`) |
+| `utils/tools.{h,cpp}`, `parseArg` and `usage_iqtree` | S2 (domain, done); S4 (help line) | a parse-only option, read at the point of use through `Params` (decision 007); provisional name `--nqc-domain LO,HI`, in ratio units, default `1e-5,1e5`. No step option: decision 007 adds one only for a step study, and S3 has none. S4: lines in `usage_iqtree`'s model list for `NQC+F{...}` and `+F<name>`, naming built-in vectors from CR's help fix H1 | domain expansion needs a run-time setting; the model needs a help entry for the release | unused unless NQC is used; help text only |
+| `model/partitionmodel.{h,cpp}`, `derivativeFunk` (declared at the orphan comment 160-165) and `optimizeLinkedModel` 753-840 | S3b, done; CR | `derivativeFunk` calls NQC's `linkedDerivative` when `dynamic_cast<ModelNonrevFixedEq*>` finds an NQC model, else `Optimization::derivativeFunk`. In `optimizeLinkedModel`, for an NQC model: `startLinkedFit(*this)` after the `ndim == 0` return and before `minimizeMultiDimen` (786), where NQC builds the list of partition models with the linked name in `part_order`; keep the optimizer's score before 824 overwrites it; `endLinkedFit(optimizer_score)` after the `if (changed)` block (818-825), so before the save at 862 and the round's `ASSERT` (938; `partitionmodelplen.cpp:135`). Done in 17 added lines, with comments, and one in the header (decisions 005, 009); S3b's 27 lines through `LinkedModelHooks` became the checked cast in CR's commit 4 | linked optimization runs `minimizeMultiDimen` on the `PartitionModel` object, which no model override reaches, and only this function knows when a linked fit starts and ends and what the optimizer returned | for a legacy model the cast fails and every call takes the unchanged path; `minimizeMultiDimen` runs on `PartitionModel` only in this function (verified), and the cast only ever sees a `linked_models` entry, and RTTI is on (no `-fno-rtti`; the class already uses `dynamic_cast`) |
 | `main/phyloanalysis.cpp`, `reportPhyloAnalysis` 1409-1416; citation block 164-179 | S3a (call); S4 (export, citation) | S3a: one call to `ModelNonrevFixedEq::reportRun` at the top of `reportPhyloAnalysis`, after its master-only return and before its `OUT_IQTREE` early return (Q1 of the S3 plan). S4: the export files and diagnostic at the same call (decisions 009, 010), only its comment changed; in `reportReferences` one flag so that `--model-joint` with an NQC model takes the nQMaker block rather than QMaker's (Peter, 2026-10-26: `--model-joint` only, NONREV's rule) | IQ-TREE prints no model details on the `+I+G` path at default verbosity, so S3-1's summary needs a print site outside the fit; `reportPhyloAnalysis` runs once per analysis on the master, after `--runs` has restored the best run, whereas `runTreeReconstruction` (3544) runs once per bootstrap replicate; the report prints Q at 6 decimals (633, in the fixed mode set at 1528-1529); the citation test matches only the substring "NONREV" | the call does nothing when the run has no NQC model |
 | `main/phylotesting.cpp`, `mixRevNonrev` 448-489 | S6 | mixed-family guard and fixed learned candidates | Level 3 | deferred |
 
@@ -49,17 +47,19 @@ vendored directory.
 
 ## 2. Specifications
 
-### 2.1 Pure module `fixedeqchart`
+### 2.1 The chart, namespace `fixedeq`
 
-Free functions in namespace `fixedeq` over Eigen types of dynamic size, with no IQ-TREE headers
-and no process exit; none keeps static mutable state. A function that can fail returns a
-`Status` (`ok`, `invalidInput`, `nonFiniteCoordinate`, `softmaxUnderflow`, `nonPositiveNu`,
-`nonFiniteRate`, `nonPositiveRate`, `invalidTarget`) and writes its outputs only on `ok`. Every
-function works for any n ≥ 3, so the unit tests run at n = 3 and 4 as well as 20.
+Free functions in namespace `fixedeq` over Eigen types of dynamic size, declared in
+`modelnonrevfixedeq.h` ahead of the class and defined in `modelnonrevfixedeq.cpp` (the separate
+pair `fixedeqchart.{h,cpp}` from S1 until CR's commit 7; decision 012). They use nothing of
+IQ-TREE's, share the class file's 17-digit formatter (the classic locale), have no process exit
+and keep no static mutable state. A function that can fail returns a `Status` (`ok`,
+`invalidInput`, `nonFiniteCoordinate`, `softmaxUnderflow`, `nonPositiveNu`, `nonFiniteRate`,
+`nonPositiveRate`, `invalidTarget`) and writes its outputs only on `ok`. Every function works for
+any n ≥ 3; the C++ unit tests ran n = 3, 4 and 20 until their retirement.
 
 - Coordinates: row-major; within row i, the destinations other than i and r(i) in increasing
-  index (`freeDestinations`; the G0 manifest's `chart.order`). This is the checkpoint layout,
-  from S2.
+  index (the G0 manifest's `chart.order`). This is the checkpoint layout, from S2.
 - Target (`parseTarget`): strict parse of a frequency string with commas, ASCII whitespace or
   slashes as separators, a run of them counting as one; exactly the requested number of entries,
   each an ASCII decimal (`[+-]?(d+(.d*)?|.d+)([eE][+-]?d+)?`) read in the classic locale, finite,
@@ -113,20 +113,24 @@ Construction (decisions 002, 006, 011):
 2. Reject unsupported combinations (decision 008).
 3. Parse and validate π* from `freq_params` with the pure module, under decision 006's rules,
    with the minimum max(`min_state_freq`, `ZERO_FREQ`), so that D07's check against both holds.
-   Report both the raw and the normalized vector.
-4. For a reversible seed, set `state_freq = π*`, then call `setReversible(false)`, which
-   converts R into R_ij π*_j, roots an unrooted tree and keeps a rooted one (verified,
-   `model/modelmarkov.cpp:112-119`, `145-149`). For a non-reversible seed, keep its jump chain
-   (`transferSeed`) and apply `setReversible(false)`'s rooting rule by hand (lines 145-149), since
-   nothing else roots the tree for a model read with adaptation off. The call itself would also
-   zero `rates[]` (verified, `model/modelmarkov.cpp:133-137`), which is harmless there: the seed
-   has already been read out of `rates[]`, and the constructor's decomposition rewrites it from
-   the coordinates (CR reuse review, section 1.2).
+   Report both the raw and the normalized vector. Then, unless `link_model` is set (NONREV's
+   condition), print NONREV's two overfitting warnings worded for NQC through `outWarning` (CR's
+   message commit, W1).
+4. Build the seed Q from the seed read (`reversibleSeed`, or for a non-reversible seed
+   `transferSeed`, which keeps its jump chain), then set `state_freq = π*` and call
+   `setReversible(false)` for every seed, which roots an unrooted tree and keeps a rooted one
+   (verified, `model/modelmarkov.cpp:145-149`); nothing else roots the tree for a model read with
+   adaptation off. What the call does to `rates[]` (it converts or zeroes them, verified, lines
+   112-119 and 133-137) is harmless: the seed has already been read out of `rates[]`, and the
+   constructor's decomposition rewrites them from the coordinates (CR reuse review, section 1.2;
+   CR's A1).
 5. Build LG at π* from the built-in models block and take the references from it, whatever the
    start (decision 011).
 6. Encode the start through the inverse chart. The start is not checked against the domain; as
    for every IQ-TREE model, the line search clamps trial points into it (decision 007).
-7. Set `freq_type = FREQ_USER_DEFINED`, `num_params = 360` and the name, then decompose.
+7. Set `num_params = 360` and the name, then call `ModelMarkov::init(FREQ_USER_DEFINED)`, which
+   sets the frequency type and decomposes; it is qualified because `ModelProtein::init` hides it
+   (CR's A3).
 
 Optimizer interface: `getNDim` returns 0 when fixed and 360 otherwise; `getNDimFreq` returns 0;
 `setVariables` copies the accepted coordinates out; `getVariables` compares exactly with the
@@ -277,12 +281,16 @@ matrix is optimized. Refusing before those updates would need a second hook call
 `PartitionModel` constructor. They compute nothing wrong, since each partition uses its own
 target, so that extra shared edit was not made.
 
-Linked hooks (S3b, decision 005): `LinkedModelHooks` in `model/linkedmodelhooks.h`.
-- `startLinkedFit(const vector<ModelSubst*> &linked)` checks the signature above and sets the
-  start flag.
+Linked calls (S3b, decision 005; through `LinkedModelHooks` in `linkedmodelhooks.h` until CR's
+commit 4): `PartitionModel` casts its `model` member with `dynamic_cast<ModelNonrevFixedEq*>` and,
+for an NQC model, calls three members.
+- `startLinkedFit(PartitionModel&)` builds the list of partition models with the linked name in
+  `part_order`, with one helper shared with `reportRun` that returns `ModelSubst*` so that a
+  partition whose model is not NQC is refused; it keeps the list for `endLinkedFit`, checks the
+  signature above and sets the start flag.
 - `linkedDerivative(Optimization &objective, double x[], double dfx[])` runs `scaledDerivative`
   on `objective`.
-- `endLinkedFit(const vector<ModelSubst*> &linked, double optimizer_lnl)`:
+- `endLinkedFit(double optimizer_lnl)`, on the list `startLinkedFit` kept:
   - re-scores by summing each linked object's partition lnL directly, in the list's `part_order`
     order, which is bitwise the sum `PartitionModel::targetFunk` forms, without counting an
     evaluation. Re-scoring through `targetFunk` would record K × 1e30 at a point whose build
@@ -299,7 +307,7 @@ Thread safety (constraint 7) of the linked path:
   eigen arrays;
 - `fixedeq::build` is pure;
 - the base decomposition already runs in this loop for NONREV;
-- the hooks run outside the parallel region, and the class has no static mutable state.
+- the linked calls run outside the parallel region, and the class has no static mutable state.
 
 Report and export (decision 010). NQC has no `writeInfo` override, so it prints
 nothing from IQ-TREE's own call sites, as NONREV does (`ModelMarkov::writeInfo` prints nothing for
@@ -354,15 +362,18 @@ S4 adds the export and the stop classification to `reportRun`, in this order (de
      sums in the order threads finish them, so it can differ by rounding (PLAN.md maintainer
      question 12).
    - 722 evaluations: 6 to 14 percent of a first linked fit's.
-4. **The label**, from `fixedeq::firstOrderTest` with gtol 1e-4, the gtol NQC's fits receive
-   (`gradient_epsilon` defaults to 1e-4, and `TOL_RATE` is 1e-4). Per coordinate the usable part
+4. **The label**, from `fixedeq::firstOrderTest` with gtol `TOL_RATE` (1e-4), the smallest gtol
+   NQC's fits receive, since they receive max(`gradient_epsilon`, `TOL_RATE`) and
+   `gradient_epsilon` defaults to 1e-4 (CR's A9 replaced the chart's own constant of the same
+   value). Per coordinate the usable part
    of g, the derivative of −lnL, is |g_k| inside the box, max(0, −g_k) at the lower bound and
    max(0, g_k) at the upper; s_k = that × max(|x_k|, 1) / max(|f0|, 1), dfpmin's scaling. "first-order
    stationary at the optimizer's tolerance" when max s_k < 1e-4, no coordinate lies outside and no
    probe failed; otherwise "unclassified", with the reason. It certifies no peak (039).
 5. **The summary** gains the label and both file paths, and says that the fit is re-used with
    `-m <prefix>.NQC.qmat`.
-6. **`<prefix>.NQC.info`**, one `key: value` per line.
+6. **`<prefix>.NQC.info`**, after the line `# NQC export record of <qmat>` (CR's M4), one
+   `key: value` per line.
    - Written with the checkpoint's own strings: `target`, `chart`, `chart_version`,
      `references`, `domain`, `derivative`, `coordinates`, `fixed`, `fits`, `evaluations`,
      `accepted_fit`, `start_score`, `optimizer_score`, `accepted_score` ("unknown" where the
@@ -508,11 +519,19 @@ The package is `test_scripts/fixedeq/oracle/`, and its tests use the pass lines 
 
 ### 3.2 Layer 2: C++ unit tests
 
-`unittest/test_fixedeqchart.cpp`, run by `test_scripts/fixedeq/unittests/unittests.py`
-(section 3.6).
+Retired on this branch by CR's commit 7 (decision 012); on `nq-constrained-pi` they run until CR
+merges back. `unittest/test_fixedeqchart.cpp`, built by its standalone CMake project and run by
+`test_scripts/fixedeq/unittests/unittests.py` in the Release and sanitizer variants, tested the
+chart against the fixtures under decision 021's lines: Q built from z and from the inverse, the
+residuals, seeds and references, the rejections, the target parser, the step, the diagnostics and
+the first-order test. Its full description is this section as it stood before commit 7, and its
+last recorded run, at commit 6, is in CR's close entry in `CHANGELOG.md`. Since the move, the chart
+is tested only through the binary; the tests' contrived chart inputs are not reached (section 3.9,
+"Cannot show").
 
-The fixtures are written by `test_scripts/fixedeq/make_fixtures.py` from the oracle and committed
-from a clean tree (in S1, commit `c349e41a`, seed 20261019).
+The fixtures stay, since `tests/test_oracle_target.py` reads `targets.txt`. They are written by
+`test_scripts/fixedeq/make_fixtures.py` from the oracle and committed from a clean tree (in S1,
+commit `c349e41a`, seed 20261019).
 - **27 chart cases** at n = 3, 4 and 20.
   - 17 have ground truth built without the chart's ν solve: random balanced fluxes from directed
     cycles (9), reversible seeds of random exchangeabilities (6), two exact 3-state cases (one
@@ -527,37 +546,6 @@ from a clean tree (in S1, commit `c349e41a`, seed 20261019).
   oracle itself, and it refuses a non-empty output directory.
 - **`targets.txt`.** 25 target strings with the oracle's verdicts, and each accepted vector
   normalized as the compiled parser does it.
-
-Checks use decision 021's pass lines; everything else is compared exactly.
-- **Q.** Q built from each fixture's z, and Q built from the inverse of the fixture's Q, agree
-  with the fixture within a relative max(1e-12, 1e-14 κ) per entry, the diagonal included. For a
-  fixed reference set the build is injective, so the two checks pin the inverse without a line on
-  z.
-- **Residuals.** ‖π*Q‖∞, scaled row sums and |mean rate − 1| are at most 1e-10 on every fixture,
-  hard cases included.
-- **Seeds and references.**
-  - Reversible and transfer seeds match their fixtures under the Q line.
-  - References equal the fixtures': the row maxima, or the row maxima of LG rebuilt at the case's
-    target.
-  - Also checked: the oracle's tie case, and the G0 manifest's LG references.
-- **Rejections**, with the outputs left untouched: a NaN coordinate; softmax underflow after the
-  exponential and after the division; a rate that underflows to 0; non-positive and non-finite
-  rates in the inverse; invalid targets and sizes.
-- **Target parser.** Every oracle verdict is reproduced, accepted vectors and sums match bitwise,
-  and non-ASCII input that Python accepts is refused.
-- **Step.**
-  - The displacement identity holds bitwise.
-  - The displacement is exact, checked by TwoSum, whenever |x| ≥ h₀.
-  - The step is negative at and beyond the upper bound, and forward below the lower bound
-    (decision 007).
-- **Diagnostics.** On a dyadic Q, before and after one perturbation, compared exactly.
-- **First-order test (S4).** Hand-built cases compared exactly: a pass and a failure on either
-  side of gtol inside the box; at each bound, a gradient pointing out of the box ignored and one
-  pointing in counted; a coordinate outside failing with a zero gradient; a tie; the rejections.
-
-**Residual table.** Each fixture test records its errors and residuals with googletest's
-`RecordProperty`, as strings, because googletest 1.12.1's only numeric overload takes an `int`.
-The driver turns them into `residuals.tsv`.
 
 ### 3.3 Layer 3: differential likelihood
 
@@ -898,20 +886,19 @@ beside the gate's other checks.
   tree, PLAN.md maintainer question 6). S4 adds the export checks and `short`'s `-b 2` run; the
   builds for the 2026-10-29 fixes ran S4's coverage, the threaded-export fix's adding three no-fit
   exports at `-T 4`.
-- **Unit tests.** They are a standalone project this build does not compile, so
-  `unittests.py run --variant asan-ubsan` builds them with the same flags at `-g -O1` and runs
-  them with the same options.
+- **Unit tests.** Until CR's commit 7 retired them (section 3.2), `unittests.py run --variant
+  asan-ubsan` built them with the same flags at `-g -O1` and ran them with the same options; since
+  the move the chart is in the class's file, so this build compiles it.
 
 ### 3.7 Continuous integration
 
 Upstream's workflow gives portability checks only and never runs NQC. The fork workflow runs
-layers 1 and 2 from S1, and a short NQC run from S2. Bitwise regression comparison stays local.
+layer 1, and a short NQC run from S2; it ran layer 2 from S1 until CR's commit 7. Bitwise
+regression comparison stays local.
 
 The fork workflow is `.github/workflows/fixedeq.yaml`:
-- **Trigger.** It runs on pushes to `nq-constrained-pi`, guarded by
-  `github.repository == 'petergoodman/iqtree3'`.
-- **Unit tests.** Both variants on `ubuntu-22.04`, with the flags of `unittests.py`. A
-  sanitizer report fails the job.
+- **Trigger.** It runs on pushes to `nq-constrained-pi`, and while CR is on its branch to
+  `nqc-consolidate`, guarded by `github.repository == 'petergoodman/iqtree3'`.
 - **Oracle tests.** In the environment created by micromamba from `environment.lock.txt`. OpenBLAS
   picks its kernels by CPU, and GitHub's runners vary: from 2026-11-20 the oracle's π* there differed
   from `sim/target.txt` in its last bits, with the image and lock unchanged. On the laptop the

@@ -75,7 +75,7 @@ def test_target_parser_rejects(text):
 
 
 def read_target_fixture():
-    """unittest/fixtures/targets.txt's cases, read as unittest/test_fixedeqchart.cpp reads them:
+    """unittest/fixtures/targets.txt's cases, read as the C++ unit tests (retired by CR) read them:
     each line without its newline, so a text keeps its trailing separators."""
     cases = []
     for line in (REPO / "unittest" / "fixtures" / "targets.txt").read_text(encoding="utf-8").split("\n"):
