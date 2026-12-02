@@ -6,7 +6,7 @@ name: fixedeq
 
 on:
   push:
-    branches: ["nq-constrained-pi"]
+    branches: ["nq-constrained-pi", "nqc-consolidate"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
