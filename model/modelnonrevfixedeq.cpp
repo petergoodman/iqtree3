@@ -400,11 +400,26 @@ void ModelNonrevFixedEq::checkFit(double optimizer_score) {
     reportFit();
 }
 
-void ModelNonrevFixedEq::startLinkedFit(const std::vector<ModelSubst*> &linked) {
+/** the partition models of tree whose model is named name, in the order PartitionModel::targetFunk
+    sums them; the order is computed here only when needed, since at -v computing it prints it */
+static std::vector<ModelSubst*> linkedModels(PhyloSuperTree &tree, const string &name) {
+    if (tree.part_order.empty())
+        tree.computePartitionOrder();
+    std::vector<ModelSubst*> models;
+    for (int j = 0; j < (int)tree.size(); j++) {
+        ModelSubst *part_model = tree.at(tree.part_order[j])->getModel();
+        if (part_model->getName() == name)
+            models.push_back(part_model);
+    }
+    return models;
+}
+
+void ModelNonrevFixedEq::startLinkedFit(PartitionModel &partition_model) {
     // Checked before every linked fit, so the first check follows round 1's per-partition updates
     // and precedes any move of the shared matrix; those updates compute nothing wrong, since each
     // partition uses its own target (CODE_PLAN.md section 2.2). Chart, version and derivative
     // policy are constants of this class, so every NQC object shares them.
+    linked = linkedModels(*(PhyloSuperTree*)partition_model.site_rate->getTree(), getName());
     double domain[2] = {lower, upper};
     for (ModelSubst *m : linked) {
         ModelNonrevFixedEq *other = dynamic_cast<ModelNonrevFixedEq*>(m);
@@ -430,7 +445,7 @@ void ModelNonrevFixedEq::startLinkedFit(const std::vector<ModelSubst*> &linked) 
     fit_starting = true;
 }
 
-void ModelNonrevFixedEq::endLinkedFit(const std::vector<ModelSubst*> &linked, double optimizer_score) {
+void ModelNonrevFixedEq::endLinkedFit(double optimizer_score) {
     // decision 009 for a linked fit, outside targetFunk's parallel region. The re-score sums each
     // partition's lnL in the list's order, bitwise the sum PartitionModel::targetFunk forms, and
     // counts no evaluation; through targetFunk a failed build would score K x 1e30. Every object
@@ -666,16 +681,10 @@ void ModelNonrevFixedEq::reportRun(IQTree &tree, ostream &out) {
         ModelNonrevFixedEq *model = dynamic_cast<ModelNonrevFixedEq*>(linked.second);
         if (!model)
             continue;
-        // built only once an NQC model is found, since at -v building the order prints it, and a
-        // run without NQC must print nothing new (PLAN.md constraint 4)
-        if (super_tree.part_order.empty())
-            super_tree.computePartitionOrder();
+        // collected only once an NQC model is found, so that a run without NQC prints no partition order
         std::vector<ModelNonrevFixedEq*> objects;
-        for (int j = 0; j < (int)super_tree.size(); j++) {
-            ModelSubst *part_model = super_tree.at(super_tree.part_order[j])->getModel();
-            if (part_model->getName() == linked.first)
-                objects.push_back(dynamic_cast<ModelNonrevFixedEq*>(part_model));
-        }
+        for (ModelSubst *part_model : linkedModels(super_tree, linked.first))
+            objects.push_back(dynamic_cast<ModelNonrevFixedEq*>(part_model));
         // PartitionModel::targetFunk evaluates the partitions whose model has the name of its model
         // member, a placeholder outside optimizeLinkedModels, which sets it as here. A linked model
         // stays fixed between its fits; it is reported unfixed, as PartitionModel saves and

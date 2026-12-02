@@ -20,12 +20,12 @@
 #include <Eigen/Dense>
 
 #include "fixedeqchart.h"
-#include "linkedmodelhooks.h"
 #include "modelprotein.h"
 
 class IQTree;
+class PartitionModel;
 
-class ModelNonrevFixedEq : public ModelProtein, public LinkedModelHooks
+class ModelNonrevFixedEq : public ModelProtein
 {
 public:
     /** the public model name, provisional (decision 002) */
@@ -82,15 +82,17 @@ public:
     virtual void saveCheckpoint();
     virtual void restoreCheckpoint();
 
-    /** stops with an error unless every linked object shares this one's target, references, domain
-        and coordinates (CODE_PLAN.md section 2.2, "Linked-compatibility signature") */
-    virtual void startLinkedFit(const std::vector<ModelSubst*> &linked);
+    /** called by PartitionModel before each linked fit: collects the partition models linked under
+        this model's name and stops with an error unless they all share its target, references,
+        domain and coordinates */
+    void startLinkedFit(PartitionModel &partition_model);
 
-    /** the scaled forward differences of decision 005 on the linked objective */
-    virtual double linkedDerivative(Optimization &objective, double x[], double dfx[]);
+    /** the scaled forward differences on the linked objective, for PartitionModel::derivativeFunk */
+    double linkedDerivative(Optimization &objective, double x[], double dfx[]);
 
-    /** the post-fit checks of decision 009 for a linked fit, recorded in every linked object */
-    virtual void endLinkedFit(const std::vector<ModelSubst*> &linked, double optimizer_lnl);
+    /** called by PartitionModel after each linked fit: the post-fit checks, recorded in every linked
+        model */
+    void endLinkedFit(double optimizer_lnl);
 
 protected:
     virtual void setVariables(double *variables);
@@ -100,6 +102,10 @@ private:
     /** false until the constructor finishes; until then the overrides defer to the base class,
         because IQ-TREE's model readers decompose and print while NQC reads its seed */
     bool constructed;
+
+    /** the partition models of the current linked fit, in the order PartitionModel::targetFunk sums
+        them */
+    std::vector<ModelSubst*> linked;
 
     string start_text;
     string target_text;
