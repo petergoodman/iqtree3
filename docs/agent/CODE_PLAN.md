@@ -2070,9 +2070,9 @@ changes nothing SIM-2 used. Steps:
      Each refusal keeps the reason `REFUSAL_REASONS` matches, so no test changes.
    - **Session A,** done 2026-12-01 on `nq-constrained-pi` (`147531aa`, `1aaeff83`; CHANGELOG): the tools of
      section 3.9, and `entry-points` passing on `25d78d6e`.
-   - **Session B, on `nqc-consolidate`,** branched from session A's commit: commit 1 adds the branch to
-     `fixedeq.yaml`'s push trigger, then the control build (section 3.9); commit 2 A1 to A4; commit 3 A5 and
-     A6; commit 4 A7; after each, section 3.9's development comparison, and after commit 4 `regress.py`.
+   - **Session B,** done 2026-12-02 on `nqc-consolidate` (`098e1a5b` to `8773e98d`; CHANGELOG): A1 to A7, each
+     compared with `25d78d6e` at the development subset with every compared run identical; its two open findings
+     (the determinism control, the control build's pass line) are in PLAN.md's next step.
    - **Session C, on `nqc-consolidate`:** commit 5 A8, checked as comment-only; commit 6 the message commit;
      the unit tests recorded in both variants at commit 6; commit 7 A9, the unit tests retired (the C++
      project's `CMakeLists.txt` and test source, `unittests.py`, `tests/test_unittests.py`, `fixedeq.yaml`'s

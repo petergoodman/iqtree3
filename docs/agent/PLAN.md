@@ -373,11 +373,12 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   close; the limits the results are stated with are `CODE_PLAN.md` section 4's; the design and runbooks
   are section 3.8's. BAliBASE 3.0 is in place (CLAUDE.md, CLOAK).
 - **CR (a side excursion, not a slice; its reuse review, Peter's choices, its plan and session A's test
-  tooling done, the consolidation not started):** the code consolidation and reuse review behind risk
-  29, on the side branch `nqc-consolidate` (decisions 001, 047; `CLAUDE.md`, Git). Sessions, change list and the message
-  commit's exact texts: `CODE_PLAN.md` section 4, CR; equivalence test: section 3.9; approved plan:
-  `docs/agent/archive/CR_plan_2026-11-30.md`. Once its branch exists, CR's progress is the top
-  CHANGELOG entry on `nqc-consolidate` (`git show nqc-consolidate:CHANGELOG.md`). The review found about
+  tooling done; session B's tier A changes A1 to A7 made on `nqc-consolidate`, every compared run identical
+  to `25d78d6e`'s; two choices open before session C, in the next step):** the code consolidation and reuse
+  review behind risk 29, on the side branch `nqc-consolidate` (decisions 001, 047; `CLAUDE.md`, Git). Sessions,
+  change list and the message commit's exact texts: `CODE_PLAN.md` section 4, CR; equivalence test: section
+  3.9; approved plan: `docs/agent/archive/CR_plan_2026-11-30.md`. CR's progress is the top CHANGELOG entry on
+  `nqc-consolidate` (`git show nqc-consolidate:CHANGELOG.md`). The review found about
   50 lines of NQC that could reuse IQ-TREE with outputs bitwise unchanged, about 65 copied only because
   decisions 009 and 015 keep `ModelMarkov` and `Optimization` unedited, and a user-facing command set
   that departs from nQMaker's only where π* or a recorded reason requires. Session A's case
@@ -404,12 +405,24 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
 
 S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 
-Side work, in its own sessions and in either order with that planning: CR (`CODE_PLAN.md` section 4, CR). Its
-plan is approved (2026-11-30) and session A is done. Next is CR's session B, started in plan mode with the
-prompt: "CR session B (`CODE_PLAN.md` section 4, CR; test procedure section 3.9): create `nqc-consolidate`
-from `nq-constrained-pi`, make commit 1 (the push trigger) and the control build, then commits 2 to 4 (A1 to
-A7), each followed by the development comparison." Session C follows on `nqc-consolidate`, whose top
-CHANGELOG entry then holds CR's progress. The merge back is Peter's call and may wait until S6 and S7 are
-mostly done.
+Side work, in its own sessions and in either order with that planning: CR (`CODE_PLAN.md` section 4, CR).
+Sessions A and B are done (`CHANGELOG.md` on `nqc-consolidate`, 2026-12-02). Before session C, Peter chooses
+two things session B found, each with a recommendation:
+- The determinism control (3.9): in `entry-points`, the unmodified binary's `-S -m MFP` report prints an
+  uninitialized AIC weight, so a suite pair passes that row only by chance, and session C's recorded
+  comparison would fail it. Recommended: mask the ModelFinder table's weight columns and their confidence
+  flags in every compared `.iqtree`, the rest of the table still compared, in `equivalence.py` with a test, on
+  `nq-constrained-pi`, merged into the branch at session C's start; and decide whether the weight becomes a
+  maintainer question (its cause is not investigated).
+- The control build's pass line (3.9, decision 021's row): no fresh build whose `__DATE__` strings coincide
+  can meet it, since the linker merges equal strings and every later byte moves. Recommended: take 3.9's
+  fallback, the full suite pair on the control binary (every compared run identical), as this branch's
+  control evidence, and rewrite the row as the comparison session B's diagnosis ran (`.text` with data
+  addresses masked; `.rodata` walked across the merge's shifts), for the code-only branch's build.
+Then CR's session C, started in plan mode with the prompt: "CR session C (`CODE_PLAN.md` section 4, CR; test
+procedure section 3.9): on `nqc-consolidate`, merge `nq-constrained-pi`, then commit 5 (A8, checked as
+comment-only), commit 6 (the message commit), the unit tests in both variants, commit 7 (A9, the unit tests
+retired, the code-describing records), the fresh agent's code review, the recorded chain and the close." The
+merge back is Peter's call and may wait until S6 and S7 are mostly done.
 
 The working rules are in `CODE_PLAN.md` section 4, "Implementation".

@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-02 (twenty-second session): CR session B, tier A changes A1 to A7 on `nqc-consolidate`
+
+- **Done.** `nqc-consolidate` from `359c2b0b`: `098e1a5b` CI trigger, `78742c69` A1 to A4, `3164762c` A5 and A6, `8773e98d`
+  A7. Each build's development subset (3.9; `~/iqtree3-runs/cr/20261202T*`) passed its checks and, against `25d78d6e`'s
+  from `098e1a5b`, had all 89 compared runs and `-h` identical; regression at A7 15 of 15; release unit tests at A6 pass.
+- **Failed:** the control build's byte check (3.9; 021). Its three `__DATE__` strings are equal, so the linker merges them
+  and every byte after `.rodata`'s 32-byte shrink moves; masked `.text` is identical, `.rodata` differs only by the merge
+  (`…-control-diag`). The fallback, the full suite pair on the control binary `514f9901`: 473 checks pass a side, all 158
+  compared runs and `-h` identical, threaded `export_lnl` within 3.4e-11. **Stop for Peter:** every comparison failed its
+  determinism control on one run, the unmodified binary's `-S -m MFP` step, whose report prints an uninitialized AIC weight
+  (4.64e-310 to 4.69e-310, ten runs; session A's pair matched by chance). Departures: R beside the control build, commits
+  3 and 4 before commit 2's comparison, unit tests added; code records stale until commit 7. **Next.** Peter's two choices.
+
 ## 2026-12-01 (twenty-first session): CR session A, the equivalence tool and case `entry-points`
 
 - **Done.** `nqc/equivalence.py compare` with its tests, case `entry-points`, the binary in run records (`147531aa`,
