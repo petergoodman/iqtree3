@@ -1,6 +1,7 @@
 """CR's equivalence comparison (nqc/equivalence.py; CODE_PLAN.md section 3.9) on synthetic suites, and
-the entry-points case's helpers: each rule of the comparison, the placeholder, the determinism
-control, threaded runs, and the message commit's expected differences."""
+the entry-points case's helpers: each rule of the comparison, the placeholder, the per-partition
+ModelFinder mask, the determinism control, threaded runs, the message commit's expected differences,
+and the control build's instruction comparison."""
 import gzip
 import json
 import sys
@@ -137,6 +138,80 @@ def test_a_differing_exit_code_fails(tmp_path):
 def test_skipped_items_are_not_compared(tmp_path, change):
     failed, _, _ = run_compare(suite(tmp_path / "R"), suite(tmp_path / "C", CAND, only_in("a", change)))
     assert failed == []
+
+
+COLUMNS = "Model                  LogL         AIC      w-AIC        AICc     w-AICc         BIC      w-BIC\n"
+PER_PARTITION = (
+    "ModelFinder\n-----------\n\nBest-fit model according to BIC: LG+G4:a.phy,LG+G4:b.phy\n\n"
+    "List of best-fit models per partition:\n\n  ID  " + COLUMNS +
+    "   1  LG+G4            -11005.824   22055.648 + 4.69e-310   22057.401 +     -nan   22152.380 +        0\n"
+    "   2  LG+G4            -10098.698   20241.395 + 4.69e-310   20243.149 +     -nan   20338.128 +        0\n\n"
+    "AIC, w-AIC   : Akaike information criterion scores and weights.\n\n")
+SORTED = (
+    "ModelFinder\n-----------\n\nBest-fit model according to BIC: LG+G4\n\n"
+    "List of models sorted by BIC scores: \n\n" + COLUMNS +
+    "LG+G4            -11005.824   22055.648 +    0.731   22057.401 +    0.729   22152.380 +    0.998\n"
+    "LG+I+G4          -11005.100   22056.200 -    0.269   22058.100 -    0.271   22163.000 -  0.00197\n\n")
+
+
+def with_table(table, old=None, new=None):
+    """An edit that puts a ModelFinder section into every run's report, changed in run a."""
+    def edit(name, content):
+        text = table.replace(old, new) if name == "a" and old else table
+        content["probe.iqtree"] = content["probe.iqtree"].replace("SUBSTITUTION PROCESS\n",
+                                                                  text + "SUBSTITUTION PROCESS\n")
+    return edit
+
+
+@pytest.mark.parametrize("old, new", [("+ 4.69e-310", "- 4.64e-310"), ("+     -nan", "+      0.5"),
+                                      ("+        0\n", "-        1\n")], ids=["w-AIC", "w-AICc", "w-BIC"])
+def test_per_partition_weights_and_flags_are_masked(tmp_path, old, new):
+    failed, rows, record = run_compare(suite(tmp_path / "R", edit=with_table(PER_PARTITION)),
+                                       suite(tmp_path / "C", CAND, with_table(PER_PARTITION, old, new)))
+    assert failed == []
+    assert record["a"]["masked_rows"] == [2, 2]
+    row = next(r for r in rows if r["check"].startswith("per-partition ModelFinder"))
+    assert row["runs"] == {"a": [2, 2], "b": [2, 2]}
+
+
+@pytest.mark.parametrize("table, old, new", [
+    (PER_PARTITION, "22055.648", "22055.649"),
+    (PER_PARTITION, "-11005.824", "-11005.825"),
+    (PER_PARTITION, "1  LG+G4  ", "1  JTT+G4 "),
+    (SORTED, "0.731", "0.732"),
+    (SORTED, "+    0.731", "-    0.731"),
+], ids=["score", "log-likelihood", "model", "sorted-weight", "sorted-flag"])
+def test_the_rest_of_modelfinder_still_counts(tmp_path, table, old, new):
+    failed, _, record = run_compare(suite(tmp_path / "R", edit=with_table(table)),
+                                    suite(tmp_path / "C", CAND, with_table(table, old, new)))
+    assert failed == ["compared runs identical (decision 021)"]
+    assert record["a"]["differences"] and not record["b"]["differences"]
+
+
+def test_a_row_of_another_form_ends_the_table_unmasked():
+    masked, count = eq.masked_weights(PER_PARTITION.replace("20241.395 + ", "20241.395   "))
+    assert count == 1
+    assert masked.count("<weight>") == 3 and "20241.395   4.69e-310" in masked
+
+
+OBJDUMP = ("\nprobe:     file format elf64-x86-64\n\nDisassembly of section .text:\n\n"
+           "0000000000401000 <_start>:\n"
+           "  401000:\tmov    0x1d5c(%rip),%rax        # 402d63 <x>\n"
+           "  401007:\tcall   4a5b60 <_ZN3fooEv>\n"
+           "  40100c:\tadd    $0x10,%rsp\n")
+
+
+def test_the_control_masks_what_moves_with_the_data():
+    moved = OBJDUMP.replace("0x1d5c", "0x1d3c").replace("402d63", "402d43").replace("4a5b60", "4a5b70")
+    assert eq.normalized(OBJDUMP) == eq.normalized(moved) == ["mov    RIP,%rax", "call   ADDR", "add    $0x10,%rsp"]
+    assert eq.instruction_row(eq.normalized(OBJDUMP), eq.normalized(moved))["passed"] is True
+
+
+@pytest.mark.parametrize("change", [lambda t: t.replace("add ", "sub "), lambda t: t.replace("$0x10", "$0x18"),
+                                    lambda t: t.replace("%rax", "%rbx"), lambda t: t.rsplit("  40100c", 1)[0]],
+                         ids=["mnemonic", "immediate", "register", "missing"])
+def test_the_control_sees_a_changed_instruction(change):
+    assert eq.instruction_row(eq.normalized(OBJDUMP), eq.normalized(change(OBJDUMP)))["passed"] is False
 
 
 @pytest.mark.parametrize("runs", [("a",), ("a", "b", "x")], ids=["missing", "extra"])
