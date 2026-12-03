@@ -103,9 +103,9 @@ def test_target_fixture_has_the_cases_the_compiled_test_reads():
 
 @pytest.mark.parametrize("case", TARGET_CASES, ids=[c["name"] for c in TARGET_CASES])
 def test_target_parser_matches_the_compiled_parser(case):
-    """The fixture's verdicts, raw sums and normalized vectors are what the googletest suite asserts
-    for fixedeq::parseTarget, so the oracle must reproduce them bitwise: the drivers compare its
-    target with the checkpoint's bit for bit (decision 006: the sum is taken left to right)."""
+    """The fixture's verdicts, raw sums and normalized vectors are what the C++ unit tests (retired by
+    CR) asserted for fixedeq::parseTarget, so the oracle must reproduce them bitwise: the drivers
+    compare its target with the checkpoint's bit for bit (decision 006: the sum is taken left to right)."""
     try:
         pi, raw = target.parse_target(case["text"], min_state_freq=case["min_freq"])
     except ValueError:

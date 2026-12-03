@@ -30,7 +30,7 @@ headers, each produced by a kept script, and are never regenerated to make a tes
 
 | File and anchor (verified) | Slice | Change (proposed) | Why the file must change | How it stays opt-in or behaviour-preserving |
 |---|---|---|---|---|
-| `model/CMakeLists.txt` | S2, done; CR | add `modelnonrevfixedeq`; `fixedeqchart` (S1) and `linkedmodelhooks.h` (S3b) were listed until CR removed them | the source list is explicit, with no glob | additive |
+| `model/CMakeLists.txt` | S2, done; CR | add `modelnonrevfixedeq`; `fixedeqchart` (S2) and `linkedmodelhooks.h` (S3b) were listed until CR removed them | the source list is explicit, with no glob | additive |
 | `model/modelmixture.cpp`, `createModel`, 3230-3257 | S2, done | at the top of the dispatch chain, before the PoMo branch, dispatch the NQC name to `new ModelNonrevFixedEq(..., models_block)`, stopping with a message for non-protein data (decision 002) | the dispatcher that holds a `ModelsBlock`; non-protein data never reach the protein branch | reached only by the NQC name |
 | `model/modelmixture.cpp`, `initMixture`, 3441-3445 and 3518 | S2, done | stop with an error when a component just created is an NQC model (decision 008) | `createModel` has no mixture flag, and `initMixture` writes component fields directly | fires only for NQC |
 | `model/modelprotein.{h,cpp}`, beside the constructor at 1079-1088 | S2, done | a protected constructor that builds `ModelMarkov(tree, true, false)`, stores the models block and reads no model (decision 002) | the public constructor's `init` unroots a rooted tree when it reads a named model | called only by NQC; `ModelProtein::init` is unchanged |
@@ -95,8 +95,9 @@ any n ≥ 3; the C++ unit tests ran n = 3, 4 and 20 until their retirement.
 - First-order test (`firstOrderTest`, S4): decision 009's export label from coordinates x, a
   gradient g of −lnL, the box, the objective f and gtol, as section 2.2 item 4 states it. It
   returns the statistic, its coordinate (the lowest index on a tie), the counts at each bound and
-  outside, and whether it passed; non-finite input, unequal or empty sizes, or gtol ≤ 0 are
-  `invalidInput`. The oracle's `chart.first_order_test` repeats it operation for operation.
+  outside, and whether it passed; non-finite x, g, f or gtol, a lower bound above the upper (or
+  either bound NaN), unequal or empty sizes, or gtol ≤ 0 are `invalidInput`. The oracle's
+  `chart.first_order_test` repeats it operation for operation.
 - No other chart: no positive-ratio or T3 build is compiled (D01).
 
 ### 2.2 NQC model class
@@ -152,8 +153,10 @@ and eigendecomposes. The class never writes `state_freq` after construction.
 
 `targetFunk` repeats the base routine's statements (verified, `model/modelmarkov.cpp:1091-1118`)
 and returns 1e30 when the flag is set. `optimizeParameters` repeats the base routine's statements
-in order (verified, `model/modelmarkov.cpp:1166-1244`), keeping the optimizer's own returned
-score, which the base routine discards, for the post-fit checks.
+in order (verified, `model/modelmarkov.cpp:1166-1244`), except that it leaves out the second vector
+`variables2`, which only the base's commented-out L-BFGS-B block reads, and adds the start flag
+(`fit_starting`) and `checkFit`, which takes the optimizer's own returned score, discarded by the
+base routine, for the post-fit checks.
 
 Derivatives (decision 005): one loop, `scaledDerivative(Optimization &objective, x, dfx)`,
 runs the scaled, bounds-aware forward difference on any objective (S3b; in S2 it is
@@ -207,7 +210,7 @@ Refusals (decision 008; this is the full list):
   so. Not covered: IQ-TREE's library build, which copies `Params` (`main/main.cpp:3627`); NQC is
   not offered there;
 - AliSim (simulate from the exported matrix);
-- unlinked partitioned use: a partition file (`-p`, `-q`, `-S`) without `--model-joint` or
+- unlinked partitioned use: a partition file (`-p`, `-q`, `-Q`, `-S`) without `--model-joint` or
   `--link-model`. The check comes after the AliSim check, which also sets
   `partition_file` (`main/main.cpp:3233`), so AliSim keeps its own message;
 - `-mstore`: from the end of each model optimization `ModelFactory` serves transition
@@ -378,11 +381,12 @@ S4 adds the export and the stop classification to `reportRun`, in this order (de
      `references`, `domain`, `derivative`, `coordinates`, `fixed`, `fits`, `evaluations`,
      `accepted_fit`, `start_score`, `optimizer_score`, `accepted_score` ("unknown" where the
      checkpoint has no key), `bounds`, `residuals`.
-   - Also: `state_order`; `target_as_given` and `target_sum`; `reference_letters`; `start` (LG
-     rebuilt at the target, or the `--init-model` name or file and whether it was rebuilt or
-     transferred, recorded at construction); `random_seed`; `command` (the checkpoint's `iqtree`
-     struct); `linked_partitions` (0 for one alignment); `export_lnl` (f0, the log-likelihood of
-     the exported state under the run's final nuisances, not a checkpoint key); `stop`,
+   - Also: `model` (the model's name); `state_order`; `target_as_given` and `target_sum`;
+     `reference_letters`; `start` (LG rebuilt at the target, or the `--init-model` name or file and
+     whether it was rebuilt or transferred, recorded at construction); `random_seed`; `command`
+     (the checkpoint's `iqtree` struct); `linked_partitions` (0 for one alignment); `residual_names`
+     (the order of `residuals`); `export_lnl` (f0, the log-likelihood of the exported state under
+     the run's final nuisances, not a checkpoint key); `stop`,
      `stop_reason`, `stop_statistic`, `stop_coordinate` (1-based, as the `-vv` gradient print),
      `stop_line`, `stop_step`, `stop_failed_probes`, `stop_gradient` (360 values);
      `diagnostic_evaluations`; `qmat`; `iqtree_version`.
@@ -2016,7 +2020,7 @@ changes nothing SIM-2 used. Steps:
    fixtures (012); the whole suite compared (section 3.9); NONREV's overfitting warnings added; the code-only
    branch made and built without a checkout (`CLAUDE.md`, Git).
 3. **The CR plan,** done 2026-11-30; its test procedure is section 3.9.
-4. **The consolidation,** in three sessions, each started in plan mode with PLAN.md's next step.
+4. **The consolidation,** done 2026-12-03 in three sessions, each started in plan mode with PLAN.md's next step.
    - Change list, tier A (outputs bitwise at `-T 1`; review items in brackets; why each stays bitwise:
      the archived plan's section 1 table):
      - A1 `readSeed` calls `setReversible(false)` for every seed, replacing the hand-copied rooting of a
@@ -2069,21 +2073,12 @@ changes nothing SIM-2 used. Steps:
    - **Session A,** done 2026-12-01 on `nq-constrained-pi` (`147531aa`, `1aaeff83`; CHANGELOG): the tools of
      section 3.9, and `entry-points` passing on `25d78d6e`.
    - **Session B,** done 2026-12-02 on `nqc-consolidate` (`098e1a5b` to `8773e98d`; CHANGELOG): A1 to A7, each
-     compared with `25d78d6e` at the development subset with every compared run identical; its two open findings
-     (the determinism control, the control build's pass line) are in PLAN.md's next step.
-   - **Session C, on `nqc-consolidate`:** commit 5 A8, checked as comment-only; commit 6 the message commit;
-     the unit tests recorded in both variants at commit 6; commit 7 A9, the unit tests retired (the C++
-     project's `CMakeLists.txt` and test source, `unittests.py`, `tests/test_unittests.py`, `fixedeq.yaml`'s
-     `unittests` job; `unittest/fixtures/`, `unittest/.gitattributes`, which sets the fixtures' line endings,
-     and `make_fixtures.py` kept, since `tests/test_oracle_target.py` reads `targets.txt`), and the
-     code-describing records (sections 1.1, 1.2, 2.1, 2.2, 3.2, 3.6, 3.7; `model/CLAUDE.md`); the fresh
-     agent's code review, its findings fixed (in a further code commit) or recorded; then the recorded chain
-     from the clean final code commit (commit 7, or the review's fix commit after it), one script with the
-     keep-awake helper, after `pgrep -x iqtree3` shows any other project's jobs, which are reported to Peter
-     and never touched (freeze; R and C suites at once; `equivalence.py compare`; the `-h` diff; regression;
-     pytest; step 6's sanitizer build and run; about 4.5 to 5 h, estimated from measured times); then the
-     close commit (CHANGELOG's equivalence record, PLAN.md, this list, AI_DISCLOSURE), after a fresh agent
-     checks the records against the plan. Pushing the branch needs Peter's approval.
+     compared with `25d78d6e` at the development subset with every compared run identical; its two findings
+     settled by Peter (`97fb08a1`; CHANGELOG).
+   - **Session C,** done 2026-12-03 on `nqc-consolidate` (`c346578d` to `5e720ec3`; CHANGELOG, the equivalence
+     record): A8, the message commit, A9 with the C++ unit tests retired (`unittest/fixtures/`, its
+     `.gitattributes` and `make_fixtures.py` kept), the review's nits, and an `equivalence.py` fix; the recorded
+     chain from `5e720ec3` found binary `4a9b596e` equal to `25d78d6e` in every compared run.
    - A bitwise difference stops the work for diagnosis: rebuild the commits in order with the subset until the
      first differing commit is found; fix forward (no rebase, 001), the cause recorded.
    - Records on two branches: the code-describing records change on the branch with the code; each branch
@@ -2095,14 +2090,17 @@ changes nothing SIM-2 used. Steps:
    `nq-constrained-pi` (decision 012). Until then, each change to NQC's C++ on `nq-constrained-pi` is merged
    into the branch soon after it is made, with the suite pair rerun; a change to `fixedeqchart.*` arrives as a
    modify/delete conflict and is carried by hand into the merged file (Peter, 2026-11-29).
-6. **One sanitizer run** (section 3.9) before code reaches the maintainers, in session C's chain.
+6. **One sanitizer run** (section 3.9) before code reaches the maintainers, done in session C's chain:
+   maintainer questions 4 and 10 only.
 7. **The code-only branch** `nqc-review` off a synced `master` (decision 047), from `nqc-consolidate`'s code,
    in its own session (D), by `CLAUDE.md`'s procedure (Git); it need not wait for step 5. Its build is
    checked by section 3.9's control build and compared with R by its suite pair.
 
 Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
-solve replaced by `computeStateFreqFromQMatrix`, or an option renamed) are kept as options for the final
-stage before the upstream merge, when little validation work remains (decision 047).
+solve replaced by `computeStateFreqFromQMatrix`, an option renamed, or the export label "at the optimizer's
+tolerance" tested against the fits' own gtol rather than `TOL_RATE`, which equals it only when
+`gradient_epsilon` ≤ 1e-4, found by session C's review) are kept as options for the final stage before the
+upstream merge, when little validation work remains (decision 047).
 
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
 at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. S7: its list waits for

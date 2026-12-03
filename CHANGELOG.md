@@ -8,6 +8,33 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-03 (twenty-third session): CR session C, A8, the message commit and A9; the equivalence record
+
+- **Done.** On `nqc-consolidate`: `c346578d` merges `nq-constrained-pi` in (forward only; Peter holds the merge back),
+  `bd499d6b` A8 (comments only), `46c77cd3` the message commit (M1 to M4, H1 made, W1), `b35f1d39` A9 with the C++ unit
+  tests retired and the code records, `7e483f31` the review's three nits, `5e720ec3` the tool fix below.
+- **Checks** (`~/iqtree3-runs/cr/2026120[23]T*`): A8's comment check flagged a one-token change, passed a comment-only
+  one, and found all four files' tokens identical. Development subsets against R, rerun from commit 5: C5 (`f4670e59`)
+  89 compared and 6 control runs identical, `-h` identical; C6 (`b55c0884`) the same with `--message --h1 made`, after
+  the fix below. Unit tests at commit 6, release and asan-ubsan: exit 0, 27 fixture rows each, residuals identical to
+  `3164762c`'s, no sanitizer report. A fresh agent's review of the branch's diff found no defect, the move exact and
+  nothing outside the change list; its three nits fixed in `7e483f31`, binary byte-identical.
+- **Equivalence record** (CR step 4; `~/iqtree3-runs/cr/20261203T033624Z-5e720ec3-chain`, clean at `5e720ec3`, 4.6 h):
+  candidate `4a9b596e` against `25d78d6e`: each suite 473 asserted checks passed, 0 failed; all 158 compared runs
+  identical once the message commit's differences are applied, all 6 control runs identical, `-h` identical apart from
+  H1; 201 threaded runs' `export_lnl` within 3.5e-11 relative (reported). Regression 15 of 15; pytest 517 passed.
+  Sanitizer (CR step 6; build `b896dd57`, the `743b6eab` gate's coverage): maintainer questions 4 and 10 only; the `-S`
+  joint-rate run refused with NQC's message.
+- **Failed:** C6's first comparison (from `7e483f31`), two rows, both bugs in `equivalence.py`, not in the binary: it
+  applied the message changes to the control runs, which one binary made, and missed a W1 pair after the unterminated
+  tree print at `-v`. Peter approved the fix here (`5e720ec3`, two tests; 3.9 rewritten); the rerun passed.
+- **Departures:** the tool fix is on the side branch, so the main line's `equivalence.py` lacks it until the merge back;
+  R's subset rerun from commit 5, since the merge changed `test_scripts/fixedeq/`; the A1 to A7 code records written at
+  commit 7; the untracked `test_scripts/fixedeq/unittests/__pycache__/` left for Peter, its deletion denied. For tier B
+  (047): the export label "at the optimizer's tolerance" tests `TOL_RATE`, the fits' gtol only when `gradient_epsilon`
+  ≤ 1e-4. The close fixed five stale statements in `CODE_PLAN.md` and a test docstring (commit message).
+- **Next.** CR session D, the code-only branch `nqc-review` (PLAN.md's next step). The merge back stays Peter's call.
+
 ## 2026-12-02 (twenty-second session, second part): CR, session B's two findings settled
 
 - **Done.** Peter took both of session B's recommendations (`nqc-consolidate`'s top entry), with the details found in
