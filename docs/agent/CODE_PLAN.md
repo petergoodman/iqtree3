@@ -1681,10 +1681,12 @@ is the whole suite. Pass lines are decision 021's CR rows; the approved plan, wi
   - threaded runs (`threads`, `export-threads`, the `options` run at `-T AUTO`) are not compared bitwise:
     each suite's decision 038 rows hold them against its own `-T 1`; their count and largest relative
     `export_lnl` difference are reported;
-  - expected differences, with `--message` only, those of section 4's message commit and no others: an R
+  - expected differences, with `--message` only and in compared runs only (a control's runs come from one
+    binary, so they are compared unchanged), those of section 4's message commit and no others: an R
     stdout line equal to the old text of M1, M2 or M3 (each written in full there, `ERROR: ` included) must be
-    C's new text exactly; M4 on every `.info`; W1's two lines, as an adjacent pair, removed from C before
-    comparing, their count per run reported; H1 by a diff of `-h` from both binaries, the build date on its
+    C's new text exactly; M4 on every `.info`; W1's two lines, as a pair, removed from C before comparing
+    wherever they begin, also after a print without a newline (IQ-TREE's tree print at `-v`; Peter,
+    2026-12-02), their count per run reported; H1 by a diff of `-h` from both binaries, the build date on its
     banner line masked (`printCopyright` prints `__DATE__`, as the control build allows), which must differ
     in H1's lines and nowhere else with `--h1 made`, and not at all with `--h1 dropped`. Without `--message`
     (session B's development comparisons) every difference counts, `-h` included. None is added after a run

@@ -24,8 +24,10 @@ stops for Peter. Threaded runs are not compared; their count and largest relativ
 difference are reported.
 
 --message: C holds section 4's message commit, and its expected differences, and no others, are
-allowed. An R line holding M1, M2 or M3's old text must be C's new text; M4 applies to every .info's
-first line; W1's two lines, as a pair, are removed from C's stdout (counted per run). Then -h from the
+allowed in the compared runs; a control, made by one binary on both sides, is compared unchanged. An R
+line holding M1, M2 or M3's old text must be C's new text; M4 applies to every .info's first line; W1's
+two lines, as a pair, are removed from C's stdout wherever they begin, also after a print that ended
+without a newline, as the tree IQ-TREE prints at -v does (counted per run). Then -h from the
 two binaries, the build date masked, must differ by H1's lines with --h1 made and nowhere else, and
 be identical with --h1 dropped. Without --message every difference counts, -h included.
 
@@ -167,15 +169,10 @@ def expected_reference(got, lines):
 
 
 def without_w1(lines):
-    """C's stdout with every adjacent W1 pair removed, and the number of pairs removed."""
-    kept, pairs, i = [], 0, 0
-    while i < len(lines):
-        if tuple(lines[i:i + 2]) == W1:
-            pairs, i = pairs + 1, i + 2
-        else:
-            kept.append(lines[i])
-            i += 1
-    return kept, pairs
+    """C's stdout with every W1 pair removed as text, so that a pair following a print without a
+    newline goes too, and the number of pairs removed."""
+    text, pair = "".join(line + "\n" for line in lines), "\n".join(W1) + "\n"
+    return text.replace(pair, "").splitlines(), text.count(pair)
 
 
 def describe(name, a, b):
@@ -349,8 +346,8 @@ def compare(ref_dir, cand_dir, message, h1, changed, help_texts):
             continue
         sha = rmap.get(rec.get("binary"))
         kind = "control" if sha is not None and sha == cmap.get(other.get("binary")) else "compared"
-        differing, counts, masked_rows, pairs = compare_run(Path(ref_dir) / name, rec, rp["out"],
-                                                            Path(cand_dir) / name, other, cp["out"], message)
+        differing, counts, masked_rows, pairs = compare_run(Path(ref_dir) / name, rec, rp["out"], Path(cand_dir) / name,
+                                                            other, cp["out"], message and kind == "compared")
         record[name] = {"class": kind, "differences": differing, "stdout_lines": counts, "masked_rows": masked_rows,
                         "w1_pairs": pairs}
     for kind, label in (("compared", "compared runs identical (decision 021)"),

@@ -306,6 +306,24 @@ def test_w1_pairs_are_removed_from_c_and_counted(tmp_path):
     assert run_compare(r, c)[0] == ["compared runs identical (decision 021)"]
 
 
+def test_a_w1_pair_after_a_print_without_a_newline_is_removed(tmp_path):
+    """At -v IQ-TREE's tree print ends without a newline, and W1's first line follows it."""
+    pair = "\n".join(eq.W1) + "\n"
+    r, c = message_suites(tmp_path, sub("stdout.txt", "NQC seed\n", "(A,B);NQC seed\n"),
+                          sub("stdout.txt", "NQC seed\n", "(A,B);" + pair + "NQC seed\n"))
+    failed, _, record = run_compare(r, c, True, "dropped")
+    assert failed == [] and record["a"]["w1_pairs"] == 1
+
+
+def test_the_message_commit_leaves_runs_by_a_common_binary_unchanged(tmp_path):
+    def c_edit(name, content):
+        if name != "f":
+            sub("probe.NQC.info", " (decisions 009 and 010)", "")(content)
+    r, c = suite(tmp_path / "R", frozen=("f",)), suite(tmp_path / "C", CAND, c_edit, frozen=("f",))
+    failed, _, record = run_compare(r, c, True, "dropped")
+    assert failed == [] and record["f"]["class"] == "control"
+
+
 def test_a_lone_w1_line_is_a_difference(tmp_path):
     r, c = message_suites(tmp_path, c_change=sub("stdout.txt", "NQC seed\n", eq.W1[0] + "\nNQC seed\n"))
     assert run_compare(r, c, True, "dropped")[0] == ["compared runs identical (decision 021)"]
