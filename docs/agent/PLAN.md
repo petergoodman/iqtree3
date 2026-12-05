@@ -244,7 +244,7 @@ Retired risk numbers:
 ### Questions for the maintainers
 
 Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`).
-Questions 4 to 7, 9 to 17, 19 and 20 are stated here in brief; what was run or read, with commands,
+Questions 4 to 7, 9 to 17 and 19 to 23 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
 1. Final public names for the model and its options.
@@ -314,6 +314,23 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     uninitialized memory (seen with `-S`; `-p` and `-q` by reading). In ten `-S -m MFP -mset LG` runs the
     AIC weight varied and once its flag, while the scores and `best_model.nex` were identical. Should
     the table compute each partition's weights, or omit them?
+21. Upstream finding, 2026-12-04, unmodified binary: ModelFinder upper-cases every name given to `-mset`
+    (since October 2024), so on a case-sensitive file system a matrix file with a lower-case name is "not
+    found", and the same file under an upper-case name runs. Adding a newly estimated matrix to the
+    candidates, as QMaker's and nQMaker's later rounds do, needs an upper-case file name. Should `-mset`
+    keep a file name's case?
+22. Upstream finding, 2026-12-04, unmodified binary: a non-reversible matrix file among reversible
+    candidates passes ModelFinder's mixing check, which matches built-in names only. Under `-S` each locus
+    that chose it got a rooted tree; under `-p` the run stopped at "Tree search does not work with initial
+    multifurcating tree" unless `--nonrev-model` was given, and then ran. IQ-TREE's documentation of
+    nQMaker mentions neither `--nonrev-model` nor later rounds. Is a non-reversible matrix file meant to be
+    allowed among reversible candidates, and should `-p` root its starting tree without `--nonrev-model`?
+23. Upstream finding, 2026-12-04, unmodified binary: `--model-joint NONREV+FO --init-model FILE`, started
+    from the previous round's NONREV matrix on unrooted `-te` trees, left them unrooted: under `-S` it
+    stopped at question 17's assertion in `PhyloTree::optimizeAllBranches` (twice); under `-p` it ran and
+    returned an unrooted tree 4.95 below the same trees' fit from LG. From `--init-model LG`, or from rooted
+    trees, it rooted or kept them and ran; NQC started from its own exported matrix rooted the same trees
+    and ran. Should NONREV started from a matrix file root an unrooted `-te` tree, as it does from LG?
 
 ## Current state
 
@@ -377,6 +394,12 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   31). The gate record, with the departures and the audit's qualifications, is `CHANGELOG.md`'s SIM-2
   close; the limits the results are stated with are `CODE_PLAN.md` section 4's; the design and runbooks
   are section 3.8's. BAliBASE 3.0 is in place (CLAUDE.md, CLOAK).
+- **nQMaker's workflow (exploratory probe, 2026-12-04; no source change):** IQ-TREE documents QMaker and
+  nQMaker as one pass of three commands, and the papers' loop is the authors' own driver run for a fixed number
+  of rounds (`AA_MODEL_INFERENCE.md` section 8). On turtle, NQC ran every step of that pass and of the later
+  rounds that NONREV ran, its exported matrix serving as a fixed model, a ModelFinder candidate and a start;
+  NONREV crashed in one of those steps (maintainer question 23). The gaps found are upstream (questions 21 to 23);
+  none needed a change to NQC. Results and departures: `CHANGELOG.md`, 2026-12-04.
 - **CR (a side excursion, not a slice; its reuse review, Peter's choices, its plan and session A's test
   tooling done; session B's tier A changes A1 to A7 made on `nqc-consolidate`, every compared run identical
   to `25d78d6e`'s; session B's two findings settled here):** the code consolidation and reuse review behind risk
@@ -409,7 +432,9 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
 - whether decision 021's "B not below P" row, which cannot fail, stands for S7;
 - risk 28's open half; risk 31, the proposed follow-up study; S7's compute ceiling (risk 26);
 - whether SIM-2's measurement of IQ-TREE's stopping (`UPSTREAM_FINDINGS.md`, Risk 24) becomes a maintainer
-  question, with question 7.
+  question, with question 7;
+- S6's scope, given the workflow probe (current state): whether the later rounds' driver, which needs no NQC
+  code, stays a slice or joins S7.
 
 S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 

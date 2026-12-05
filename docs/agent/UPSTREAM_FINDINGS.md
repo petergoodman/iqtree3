@@ -251,6 +251,64 @@ by" computes its weights. Recorded by the determinism control of CR's equivalenc
 Anchors: `CandidateModel`'s constructor and weight members; `ModelCheckpoint::getOrderedModels`;
 `reportModelSelection`.
 
+## Q21
+
+Upstream finding, 2026-12-04, unmodified v3.1.4 binary (`~/iqtree3-baseline/iqtree3`), the S6 workflow probe
+(exploratory; `~/iqtree3-runs/s6probe/20261205T031203Z-258e914a/`, every command and exit code in
+`commands.tsv`, logs in `logs/`, scripts in `script/`). Data: turtle (`turtle_aa.fasta` with `turtle_aa.nex`
+for `-p`, and split one file per locus for `-S`), `-T 1 --seed 1`. With round 1's matrices as candidates,
+`-S folder -mset LG,WAG,JTT,s2S_nonrev.grep.mat -cmax 4` stopped with "ERROR: File not found
+S2S_NONREV.GREP.MAT" (exit 2), and so did the same with `--nonrev-model`, under `-p` (`-s turtle.fa -p
+turtle.nex -m MFP`), and with NQC's `.NQC.qmat` (eight runs, `s4S_*` and `s4p_*`). Copies under upper-case
+names (`MAT1_S.TXT` and so on) ran (`p2_s4*`). Read in source: `getModelSubst` upper-cases every candidate name
+before the mixing check, both added in commit `935e312e` (2024-10-10). The QMaker authors' driver (`QMaker.py`,
+dated 2020-11-01, in `sample_training_10alignments.zip` of doi:10.6084/m9.figshare.9768101; read, not run)
+names its matrices `Q.1`, `Q.2` and so on, which upper-casing leaves unchanged. A case-insensitive file system
+would find the lower-case name (not run).
+
+Anchors: `getModelSubst`'s upper-casing loop.
+
+## Q22
+
+Upstream finding, 2026-12-04, same probe, binary and data. Round 1's matrices (NONREV's from the documented
+`grep` of the `.iqtree` report, NQC's `.NQC.qmat`) as candidates under upper-case names:
+- `-S folder -mset LG,WAG,JTT,MAT1_S.TXT -cmax 4` ran with and without `--nonrev-model`; every locus chose the
+  file matrix and its tree was rooted (two top-level branches). The same with NQC's matrix, and with the
+  authors' two-candidate form `-mset MAT1_S.TXT,LG`.
+- `-s turtle.fa -p turtle.nex -m MFP -mset LG,WAG,JTT,MAT1_P.TXT -cmax 4` chose the file matrix for all three
+  partitions, then stopped with "ERROR: Tree search does not work with initial multifurcating tree. Please
+  specify `-n 0` to avoid this." (exit 2); with `--nonrev-model` it ran, every partition on the file matrix and
+  the tree rooted. The same with NQC's matrix.
+- Built-in names: `-mset LG,WAG,JTT,NQ.pfam` stopped with "Add an option '--nonrev-model' when using
+  non-reversible models in ModelFinder."; with `--nonrev-model`, with "The input models cannot contain
+  reversible and non-reversible models"; `-mset NQ.pfam,NQ.bird --nonrev-model` ran.
+
+Read in source: `mixRevNonrev` matches names against the built-in lists only, so a file passes it; the stop
+is `runTreeReconstruction`'s check that the initial tree is bifurcating. IQ-TREE's page "Estimating amino-acid
+substitution models" (fetched 2026-12-04, last update 2026-05-26) gives one pass of three commands for QMaker
+and nQMaker and mentions neither `--nonrev-model` nor later rounds. Not examined: whether BIC compares a
+reversible candidate on an unrooted tree fairly with a non-reversible one on a rooted tree.
+
+Anchors: `mixRevNonrev`; `getModelSubst`'s mixing error; `runTreeReconstruction`'s multifurcating-tree stop.
+
+## Q23
+
+Upstream finding, 2026-12-04, same probe, binary and data. Round 1 under `-S`: `s1S` (`-S folder -mset
+LG,WAG,JTT -cmax 4`) gave unrooted trees; `s2S_nonrev` (`-S s1S.best_model.nex -te s1S.treefile --model-joint
+NONREV+FO --init-model LG`) rooted them, −4794.843. Round 2's joint fit on the same trees started from round 1's
+extracted matrix (`--init-model s2S_nonrev.grep.mat`) stopped at `ASSERT(tree_lh-new_tree_lh < max_delta_lh)` in
+`PhyloTree::optimizeAllBranches` (new_tree_lh −1705.0438, tree_lh −1690.9337; exit 134) in both runs
+(`s5S_nonrev`, `p2_s5S_nonrev_rerun`). Under `-p` (`-s turtle.fa -p s1p.best_model.nex -te s1p.treefile
+--model-joint NONREV+FO --init-model s2p_nonrev.grep.mat`) it ran and returned an unrooted tree (three top-level
+branches) at −4871.102, against −4866.151 for the same trees' fit from the default LG start (`s2p_nonrev`,
+rooted). From round 2's rooted trees (`p2_s4S_nonrev`) the same start ran, rooted, at −4785.922. NQC (gate
+binary `25d78d6e`) started from its own `.NQC.qmat` on the same unrooted trees rooted them and ran: −4789.173
+under `-S`, −4866.650 under `-p`. Cause not investigated. Not run: a later round in which a locus keeps a
+reversible model, and with it an unrooted tree, which the authors' loop would meet.
+
+Anchors: `PhyloTree::optimizeAllBranches`'s assertion (as question 17); NONREV's `--init-model` file path, not
+located.
+
 ## Risk 23
 
 Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may

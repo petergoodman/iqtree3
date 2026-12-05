@@ -1159,9 +1159,22 @@ computed over sites.
 sits inside the ordinary IQ-TREE search: every time NNI improves the likelihood by more than
 `modelEps`, the entire alternation including `optimizeLinkedModels` is re-run on the new topology
 at a tenfold looser tolerance. The training/testing split and the "fix the trees, estimate Q,
-iterate" structure of the published QMaker protocol is a shell-level workflow, typically a
-fixed-tree run (`-te` or `-n 0`) followed by feeding the estimated matrix back with
-`--init-model`.
+iterate" structure of the published QMaker and nQMaker protocols run outside IQ-TREE.
+
+**The published workflow** (read 2026-12-04). IQ-TREE's page "Estimating amino-acid substitution
+models" (last update 2026-05-26; its first version, 2021-10-16, also one pass) gives one pass of
+three commands: `-S DIR -mset LG,WAG,JTT -cmax 4` (or `-s ALN -p NEX -m
+MFP` with the same options); `-S DIR.best_model.nex -te DIR.treefile --model-joint GTR20+FO`, or
+`NONREV+FO`, `--init-model LG` on the folder route; then a `grep` of the matrix from the `.iqtree`
+report. Both papers describe a loop that adds each new matrix to the candidates and repeats until
+its Pearson correlation with the previous one exceeds 0.999 (nQMaker: "usually stops after three
+iterations"). The QMaker authors' deposited driver (`QMaker.py`, doi:10.6084/m9.figshare.9768101,
+2020-11-01) runs a fixed number of rounds instead (3 in its example) with no correlation test: from
+round 2 it runs ModelFinder on each alignment over two candidates, the previous round's matrix file
+and that alignment's previous best, writes the partition file itself, and refits from
+`--init-model` the previous matrix. nQMaker's deposit (doi:10.5061/dryad.3tx95x6hx) holds no driver.
+ModelFinder's mixing check (`mixRevNonrev`) and the upper-casing of `-mset` names date from 2024-10-10,
+after both papers. Running the later rounds on IQ-TREE 3 meets PLAN.md maintainer questions 21 to 23.
 
 **Citations printed.** The discriminator is purely whether `model_joint` contains the substring
 `NONREV` (`main/phyloanalysis.cpp:164-179`). Anything else, including `GTR20+G`, is attributed to

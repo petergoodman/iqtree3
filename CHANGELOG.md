@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-04 (twenty-fourth session): the nQMaker workflow probe, for S6's scope (exploratory)
+
+- **Done.** Walked Peter through CR, its delivery and S6. Read both papers (PubMed), IQ-TREE's page and the QMaker
+  authors' `QMaker.py`: the documented recipe is one pass, the loop a fixed-round outside driver (`AA_MODEL_INFERENCE.md` 8).
+  Probe on turtle from `258e914a` (`~/iqtree3-runs/s6probe/20261205T031203Z-258e914a`, 49 runs, 51 min, scripts in
+  `script/`): the documented pass and the paper's round 2, NONREV on v3.1.4, NQC on `25d78d6e` and `4a9b596e` (equal).
+- **Results.** NQC ran every step NONREV ran, `-p` and `-S`: the `grep` extraction; its matrix as fixed model,
+  candidate and start; `-B 1000`; it refuses `--root-test` (008). Upstream gaps, maintainer questions 21 to 23: `-mset`
+  upper-cases file names; `-p` needs `--nonrev-model` with a non-reversible file; NONREV from a file start crashes under `-S`.
+- **Failed:** 11 runs on my test design, kept and rerun as `p2_*`: an all-gap taxon in step 3's locus, lower-case names
+  in step 4 (which found question 21). I first called the paper's later rounds "not handled" for NONREV; corrected.
+- **Next.** Peter's choice on S6 (its driver into S7, or kept); then CR's merge back and session D.
+
 ## 2026-12-02 (twenty-second session, second part): CR, session B's two findings settled
 
 - **Done.** Peter took both of session B's recommendations (`nqc-consolidate`'s top entry), with the details found in
