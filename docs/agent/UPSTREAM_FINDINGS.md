@@ -309,6 +309,37 @@ reversible model, and with it an unrooted tree, which the authors' loop would me
 Anchors: `PhyloTree::optimizeAllBranches`'s assertion (as question 17); NONREV's `--init-model` file path, not
 located.
 
+## Q24
+
+Upstream finding, 2026-12-05, the guide-candidate check (exploratory; `~/iqtree3-runs/s6probe/20261205T051057Z-48f950ea-guide/`,
+from `48f950ea`, every command and exit code in `commands.tsv`, scripts in `script/`), on the unmodified v3.1.4
+binary and the gate binary `25d78d6e`, whose `.model.gz` files differed only in wall-clock stamps and whose trees
+were identical (the four refits below ran on the frozen binary only). Same turtle data and π* as the S6 probe,
+`-T 1 --seed 1`; the plain `s1p` run's fast initial tree search printed the same likelihoods.
+- Selection at π*: `-mset LG,WAG,JTT -mfreq "F{π*}"` (slash-separated, since `-mfreq` splits on commas; `readStateFreq`
+  accepts `/`) and `-mdef pistar.nex -mfreq FPISTAR` (an upper-case `frequency` name, since ModelFinder upper-cases
+  and the lookup is case-sensitive) both ran under `-p -m MFP` and `-S`, testing only frequency-free names
+  (`JTT+G4`, `LG+I`, ...), no `+F` or `+FO`. Same scores by both routes: on locus ENSGALG00000010671, `JTT+G4`
+  −2300.181268 against −2308.004679 in the S6 probe's plain `s1p` (same data, seed and initial tree), `LG+G4`
+  −2323.964146 against −2333.177277.
+- Loss after selection: `best_scheme.nex` and `best_model.nex` read `JTT+G4`, `JTT+I+R2` with no frequencies. On
+  locus ENSGALG00000016122, ModelFinder with the one candidate `LG+F{π*}+G4` ended at −932.3427 (α 0.4234); on
+  its tree, `-m "LG+F{π*}+G4"` gave −931.3366 (α 0.4341) and `-m LG+G4` −932.3427 (α 0.4232). The `-p` run's
+  final −5037.9842 and the `-S` run's −4959.9573 equal refits of their written `best_model.nex` on their own
+  trees (`r_p_plain`, `r_S_plain`); the same files with `+F{π*}` inserted after the matrix name parse and give
+  −5021.8542 and −4942.1427 (`r_p_pi2`, `r_S_pi2`; the first attempts, `r_p_pi` and `r_S_pi`, failed on the
+  agent's `sed` delimiter, exit 2). Every `.iqtree` report, the direct `-m "LG+F{π*}+G4"` fit's included, prints
+  "Model of substitution: LG+G4" and "State frequencies: (model)".
+
+Read in source: `CandidateModel::evaluate` replaces the candidate's name with `getSubstName()`, the fitted
+model's `getName()`, which appends `freqTypeString`; that returns "" for protein `FREQ_USER_DEFINED`, the type of
+both a named matrix's own vector and a `+F{...}` or `+F<name>` vector (`AA_MODEL_INFERENCE.md`'s frequency
+table). The best model is rebuilt from that name. Not run: `-m MF` (selection only), `-m TEST`, `+MERGE`, a
+checkpoint resume, DNA's `+FU`. NQC refuses ModelFinder, and an explicit `-m` name keeps its vector in-run.
+
+Anchors: `CandidateModel::evaluate`'s rename; `freqTypeString` and `ModelMarkov::getName`; `ModelProtein::init`'s
+frequency type.
+
 ## Risk 23
 
 Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may

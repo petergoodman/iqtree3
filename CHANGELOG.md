@@ -8,6 +8,17 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-05 (twenty-fourth session, second part): D05's guide candidates at π* (exploratory)
+
+- **Done.** Recorded the probe (`48f950ea`); then checked whether ModelFinder can run D05's guide candidates (LG,
+  WAG, JTT at π*), the one S6 item the probe left untested: `~/iqtree3-runs/s6probe/20261205T051057Z-48f950ea-guide`,
+  20 runs on turtle, frozen v3.1.4 and gate `25d78d6e` (equal but for timestamps).
+- **Results.** Selection at π* works with no code, by `-mfreq "F{π*}"` (slash-separated) or a `-mdef` frequency
+  name; but the chosen model then reverts to the matrix's own frequencies for the tree search, final fit and
+  `best_model.nex`, with nothing printed (maintainer question 24). Inserting `+F{π*}` into `best_model.nex` and
+  refitting restores it. No completed result used this path.
+- **Failed:** two refits on my `sed` delimiter (π*'s slashes), rerun. **Next.** As 2026-12-04, plus question 24.
+
 ## 2026-12-04 (twenty-fourth session): the nQMaker workflow probe, for S6's scope (exploratory)
 
 - **Done.** Walked Peter through CR, its delivery and S6. Read both papers (PubMed), IQ-TREE's page and the QMaker

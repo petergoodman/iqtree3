@@ -244,7 +244,7 @@ Retired risk numbers:
 ### Questions for the maintainers
 
 Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`).
-Questions 4 to 7, 9 to 17 and 19 to 23 are stated here in brief; what was run or read, with commands,
+Questions 4 to 7, 9 to 17 and 19 to 24 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
 1. Final public names for the model and its options.
@@ -331,6 +331,13 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     returned an unrooted tree 4.95 below the same trees' fit from LG. From `--init-model LG`, or from rooted
     trees, it rooted or kept them and ran; NQC started from its own exported matrix rooted the same trees
     and ran. Should NONREV started from a matrix file root an unrooted `-te` tree, as it does from LG?
+24. Upstream finding, 2026-12-05, unmodified binary: ModelFinder scores protein candidates given
+    frequencies by the user (`-mfreq "F{...}"`, or `+F<name>` from `-mdef`) at those frequencies, then names
+    the winner without them, so the tree search, the final fit, the report and `best_model.nex` use the
+    matrix's own frequencies, with nothing printed. A protein matrix's own vector and a user's share one
+    frequency type, which the name prints as nothing; the report says "State frequencies: (model)" even for
+    `-m LG+F{...}`. Should a protein model's name keep user-given frequencies, or ModelFinder keep the
+    candidate's own name?
 
 ## Current state
 
@@ -394,12 +401,15 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   31). The gate record, with the departures and the audit's qualifications, is `CHANGELOG.md`'s SIM-2
   close; the limits the results are stated with are `CODE_PLAN.md` section 4's; the design and runbooks
   are section 3.8's. BAliBASE 3.0 is in place (CLAUDE.md, CLOAK).
-- **nQMaker's workflow (exploratory probe, 2026-12-04; no source change):** IQ-TREE documents QMaker and
+- **nQMaker's workflow (exploratory probes, 2026-12-04 and 05; no source change):** IQ-TREE documents QMaker and
   nQMaker as one pass of three commands, and the papers' loop is the authors' own driver run for a fixed number
   of rounds (`AA_MODEL_INFERENCE.md` section 8). On turtle, NQC ran every step of that pass and of the later
   rounds that NONREV ran, its exported matrix serving as a fixed model, a ModelFinder candidate and a start;
-  NONREV crashed in one of those steps (maintainer question 23). The gaps found are upstream (questions 21 to 23);
-  none needed a change to NQC. Results and departures: `CHANGELOG.md`, 2026-12-04.
+  NONREV crashed in one of those steps (maintainer question 23). D05's guide candidates at π*: ModelFinder
+  selects among them at π* with no code change, but the chosen model then loses π* for the rest of the run
+  (question 24); inserting `+F{π*}` into `best_model.nex` and refitting restores it (`CODE_PLAN.md` section 4,
+  S6). The gaps found are upstream (questions 21 to 24); none needed a change to NQC, whose own fits never take
+  this path. Results and departures: `CHANGELOG.md`, 2026-12-04 and 2026-12-05.
 - **CR (a side excursion, not a slice; its reuse review, Peter's choices, its plan and session A's test
   tooling done; session B's tier A changes A1 to A7 made on `nqc-consolidate`, every compared run identical
   to `25d78d6e`'s; session B's two findings settled here):** the code consolidation and reuse review behind risk
@@ -434,7 +444,8 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
 - whether SIM-2's measurement of IQ-TREE's stopping (`UPSTREAM_FINDINGS.md`, Risk 24) becomes a maintainer
   question, with question 7;
 - S6's scope, given the workflow probe (current state): whether the later rounds' driver, which needs no NQC
-  code, stays a slice or joins S7.
+  code, stays a slice or joins S7, and whether the guide step's loss of π* (question 24) is handled by that
+  driver, by an upstream fix, or both.
 
 S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 

@@ -2118,7 +2118,12 @@ stage before the upstream merge, when little validation work remains (decision 0
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
 at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. The workflow probe of
 2026-12-04 (PLAN.md current state; maintainer questions 21 to 23) found that the later rounds' driver needs no
-NQC code, and needs upper-case matrix file names and, under `-p`, `--nonrev-model`. S7: its list waits for
+NQC code, and needs upper-case matrix file names and, under `-p`, `--nonrev-model`. D05's guide candidates
+(checked 2026-12-05, question 24): `-mset LG,WAG,JTT -mfreq "F{π*}"`, π* slash-separated, or `-mdef` with an
+upper-case `frequency` name and `-mfreq F<NAME>`, selects at π* with no other frequency variant; the chosen
+model then reverts to the matrix's own frequencies for the tree search, the final fit and `best_model.nex`. Until
+upstream fixes it, the driver inserts `+F{π*}` after each matrix name in `best_model.nex` and reruns the fit, and
+checks it by the log-likelihood (the reports print "State frequencies: (model)" either way). S7: its list waits for
 the same planning, after SIM-2's audit (2026-11-28). The outline so far starts from decision 039's
 convergence protocol and includes the parametric bootstraps of decisions 040 and 041 and the gene
 resampling of π*.
@@ -2145,7 +2150,7 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `tree/phylotreemixlen.h:165` | the only other `derivativeFunk` override |
 | `model/modelmarkov.h:30-32, 345` | `MIN_RATE`, `TOL_RATE`, `MAX_RATE`; virtual `decomposeRateMatrixNonrev` |
 | `model/modelmarkov.cpp:112-119, 145-149` | `setReversible` converts with the current `state_freq`, and roots the tree |
-| `model/modelmarkov.cpp:204-206` | `freqTypeString` returns "" for protein `FREQ_USER_DEFINED` |
+| `model/modelmarkov.cpp:204-206, 241-245` | `freqTypeString` returns "" for protein `FREQ_USER_DEFINED`, which `getName` appends, so a `+F{...}` protein model is named as its matrix (maintainer question 24) |
 | `model/modelmarkov.cpp:914-930` | `adaptStateFrequency` frequency swap |
 | `model/modelmarkov.cpp:964-1000` | `getNDim`, `getNDimFreq` |
 | `model/modelmarkov.cpp:1018-1118` | `setVariables`, `getVariables`, `targetFunk` with the `min_state_freq` guard at 1103-1108 |
@@ -2168,6 +2173,7 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `model/partitionmodelplen.cpp:75-194` | edge-proportional loop; partition rates 150-157; `ASSERT` at 135 |
 | `main/phyloanalysis.cpp:164-179, 581-663, 1388-1402, 3903-3907` | citations; `reportModel`, precision set at 633; linked report; `.best_model.nex` |
 | `main/phylotesting.cpp:165, 448-489, 1095, 1153-1156, 1158-1159, 1380-1382` | non-reversible names; `mixRevNonrev`; comma split; `getModelSubst` upper-cases the candidates (maintainer question 21); mixing guard; `model_joint` skips ModelFinder |
+| `main/phylotesting.cpp:1162-1220, 1614-1637, 1967-1970`; `model/modelprotein.cpp:1246-1253` | `getStateFreqs` upper-cases `-mfreq` and adds `+`; each candidate gets each frequency suffix; `CandidateModel::evaluate` renames the candidate from the fitted model's `getSubstName()`; a `+F{...}` vector and a named matrix's own both set `FREQ_USER_DEFINED` (maintainer question 24) |
 | `main/phyloanalysis.cpp:3739-3741` | `runTreeReconstruction` stops a tree search from a multifurcating initial tree (maintainer question 22) |
 | `utils/tools.cpp:588, 2107-2116, 2896, 2918-2933, 3156-3164` | comma split; `-S`; `--init-model`; `-mset` and `-madd`; `--min-freq` |
 | `utils/tools.cpp:3315-3318, 3381-3382, 3389-3395, 3428-3437, 5023-5030` | `-optfromgiven`; `-jointopt`; `-blfix`; `--show-lh`; `--model-joint` |
