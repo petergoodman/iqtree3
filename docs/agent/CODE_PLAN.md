@@ -2092,9 +2092,10 @@ changes nothing SIM-2 used. Steps:
    modify/delete conflict and is carried by hand into the merged file (Peter, 2026-11-29).
 6. **One sanitizer run** (section 3.9) before code reaches the maintainers, done in session C's chain:
    maintainer questions 4 and 10 only.
-7. **The code-only branch** `nqc-review` off a synced `master` (decision 047), from `nqc-consolidate`'s code,
-   in its own session (D), by `CLAUDE.md`'s procedure (Git); it need not wait for step 5. Its build is
-   checked by section 3.9's control build and compared with R by its suite pair.
+7. **The code-only branch** `nqc-review`, done 2026-12-05 in session D (CHANGELOG), by `CLAUDE.md`'s procedure
+   (Git; decision 047): `cc6f500a` on `master` `6100a5f0`, its message naming `872c7992` for tests and records;
+   built from an LF `git archive` as `1fecac49` and equal to R by its suite pair; no control build, since `master`
+   had moved past `63c330d9`. Its pushes wait for Peter.
 
 Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
 solve replaced by `computeStateFreqFromQMatrix`, an option renamed, or the export label "at the optimizer's

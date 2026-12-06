@@ -306,12 +306,17 @@ cmake --build ~/iqtree3-build -j 4
      `git diff <side branch> <name> -- <paths>` has the same added and removed lines as
      `git diff 63c330d9 master -- <paths>`.
   4. The message says: source changes only; tests, records and tooling are on `nq-constrained-pi` of
-     `petergoodman/iqtree3` at commit X; a formal pull-request branch, maybe with more, follows. It is a
+     `petergoodman/iqtree3` at commit X, or, while the side branch has not merged back, on the side branch at
+     the session's opening merge commit; a formal pull-request branch, maybe with more, follows. It is a
      new commit, not a squash.
-  5. Build from `git archive <name>` plus each submodule's (`cmaple`, `lsd2`) at its recorded commit into
-     `~/iqtree3-src-<name>`, configured into `~/iqtree3-build-<name>`; freeze; then, from the working copy
-     on the side branch, run the candidate suite with that binary and compare it with the reference by
-     `CODE_PLAN.md` 3.9.
+  5. Build from `git -c core.autocrlf=false archive <name>` plus each submodule's (`cmaple`, `lsd2`) at its
+     recorded commit into `~/iqtree3-src-<name>`: Git for Windows' system `core.autocrlf=true` would write
+     CRLF, as in the working copy every tested binary was built from. Check every exported file against its
+     blob (`git hash-object --no-filters`); only CRs may differ, and only where the tree's own `.gitattributes`
+     sets `eol=crlf` (`terraphast/appveyor.yml`). Configure into `~/iqtree3-build-<name>`; freeze; then, from
+     the working copy on the side branch, run the candidate suite with that binary and compare it with the
+     reference by `CODE_PLAN.md` 3.9. Session D's `crd_chain.sh`, kept in its run directory
+     (`~/iqtree3-runs/cr/20261206T052737Z-872c7992-review-chain/`), does all of this step.
 - Baseline is `63c330d9` (upstream tag `v3.1.4`). The anchors in `docs/agent/` are verified
   against it.
 - To sync: `git fetch upstream master:master` (fast-forward only, without checking out `master`,

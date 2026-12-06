@@ -8,6 +8,24 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-05 (twenty-fifth session): CR session D, the code-only branch `nqc-review`
+
+- **Done.** `master` fast-forwarded to upstream's `6100a5f0` (3 commits: a README note; FASTA `;` comment lines, 9 lines);
+  `872c7992` merges `nq-constrained-pi` (records only); `nqc-review` is `cc6f500a`, one commit on `master` holding exactly
+  the 11 source paths, differing from the side branch only by upstream's 6 `tools.cpp` lines; its message names `872c7992`.
+- **Chain** (`~/iqtree3-runs/cr/20261206T052737Z-872c7992-review-chain`, clean at `872c7992`, 2.0 h): an LF `git archive`
+  with submodules, every file checked against its blob; fresh build 270 s, no warning in the delivered files; binary
+  `1fecac49` against `25d78d6e`: each suite 473 asserted checks passed, all 158 compared runs identical once the message
+  commit's differences are applied, 6 control runs identical, `-h` apart from H1; 201 threaded runs within 2.7e-11
+  relative (reported); regression 15 of 15 (added in planning, for upstream's lines and the LF build).
+- **Found:** the working copy, so every tested binary's source, is CRLF (Git for Windows' system `core.autocrlf=true`),
+  as a default `git archive` is; the LF review build, as a maintainer's clone compiles, gave the same outputs.
+- **Failed:** the first chain (`20261206T050025Z`) stopped at its export check on two bugs of mine: `git.exe` read the
+  loop's input, so `lsd2` was skipped, and `terraphast/appveyor.yml`, which its tree's `.gitattributes` writes CRLF,
+  failed blob equality. Peter approved both fixes. **Departure:** no control build, since `master` had moved (3.9).
+- **Next.** Pushes on Peter's approval: `master`, `nqc-consolidate`, `nqc-review`; he sends the link. Then the working
+  copy returns to `nq-constrained-pi`, whose PLAN.md CR paragraph its next commit updates; the merge back is his call.
+
 ## 2026-12-05 (twenty-fourth session, second part): guide candidates at π*, maintainer question 24 (exploratory)
 
 - **Done.** Checked D05's guide candidates (LG, WAG, JTT at π*), the S6 item the probe left untested, on turtle
