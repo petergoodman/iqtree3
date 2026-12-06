@@ -2103,7 +2103,42 @@ tolerance" tested against the fits' own gtol rather than `TOL_RATE`, which equal
 upstream merge, when little validation work remains (decision 047).
 
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
-at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. S7: its list waits for
+at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. The workflow probe of
+2026-12-04 (PLAN.md current state; maintainer questions 21 to 23) found that the later rounds' driver needs no
+NQC code, and needs upper-case matrix file names and, under `-p`, `--nonrev-model`.
+
+D05's guide candidates (checked 2026-12-05; maintainer question 24, evidence in `UPSTREAM_FINDINGS.md`):
+`-mset LG,WAG,JTT -mfreq "F{π*}"`, π* slash-separated, or `-mdef` with an upper-case `frequency` name and
+`-mfreq F<NAME>`, chooses at π* with no other frequency variant; the chosen model then reverts to the matrix's
+own frequencies for the tree search, the final fit and `best_model.nex`, with nothing printed. What the joint
+fit inherits depends on the partition file: the documented recipe's `best_model.nex` passes the guide topology
+and its rate values in braces, held fixed; rate models without values on a fixed tree (decision 043's setting,
+as SIM-2's Level 2 wrote them) pass only the rate-model choice, made at π*. The choice for the planning
+(Peter's), each option checked by log-likelihood since the reports print "State frequencies: (model)" either way:
+- accept guide fits at the matrix's own frequencies, π* entering only the choice: a revision of D05's "one
+  composition convention across every stage", which needs a measure of how far it moves the joint matrix;
+- the driver restores π*: insert `+F{π*}` after each matrix name in `best_model.nex` and rerun the guide tree
+  search, one more run per alignment or round (tested on the refit, not the search);
+- the driver passes rate models without values and a fixed tree, so nothing from the guide fits reaches the
+  joint fit (S7 under decision 043; not for `-S` gene trees, which D05's guides also select);
+- an upstream fix, after which none of this is needed.
+
+The user documentation block, run end to end on turtle (2026-12-05, `-T AUTO`, gate and CR binaries,
+`~/iqtree3-runs/s6probe/20261206T035436Z-71e75961-nqcblock`; draft, π* given literally or through `--mdef`):
+```
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train.nex --model-joint LG+F -n 0 --prefix plant_target
+grep "Mean state frequencies" plant_target.log
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train.nex -m MFP -mset LG,WAG,JTT -cmax 4 --prefix train_plant
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train_plant.best_model.nex -te train_plant.treefile \
+        --model-joint "NQC+F{p1,...,p20}" --prefix plant_NQC
+cp plant_NQC.NQC.qmat NQC.plant
+```
+Every step exited 0. Step 0's 8-decimal vector matched decision 023's target within 4.6e-9 and NQC normalized
+its sum (0.99999999) once, reporting both; `frequency TARGET = ...;` with `--model-joint NQC+FTARGET --mdef
+target.nex` equalled the literal route bitwise at `-T 1`; `-m NQC.plant+G4` read the file back (only the name
+"NQC" itself, in any case, means the model). The binaries agreed through step 1 and, both on 3 threads, differed in step 2's
+matrix near the ninth digit at equal lnL (decision 038's thread-order rounding). Unquoted, the shell
+brace-expands `NQC+F{a,b,...}`. S7: its list waits for
 the same planning, after SIM-2's audit (2026-11-28). The outline so far starts from decision 039's
 convergence protocol and includes the parametric bootstraps of decisions 040 and 041 and the gene
 resampling of π*.
@@ -2130,7 +2165,7 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `tree/phylotreemixlen.h:165` | the only other `derivativeFunk` override |
 | `model/modelmarkov.h:30-32, 345` | `MIN_RATE`, `TOL_RATE`, `MAX_RATE`; virtual `decomposeRateMatrixNonrev` |
 | `model/modelmarkov.cpp:112-119, 145-149` | `setReversible` converts with the current `state_freq`, and roots the tree |
-| `model/modelmarkov.cpp:204-206` | `freqTypeString` returns "" for protein `FREQ_USER_DEFINED` |
+| `model/modelmarkov.cpp:204-206, 241-245` | `freqTypeString` returns "" for protein `FREQ_USER_DEFINED`, which `getName` appends, so a `+F{...}` protein model is named as its matrix (maintainer question 24) |
 | `model/modelmarkov.cpp:914-930` | `adaptStateFrequency` frequency swap |
 | `model/modelmarkov.cpp:964-1000` | `getNDim`, `getNDimFreq` |
 | `model/modelmarkov.cpp:1018-1118` | `setVariables`, `getVariables`, `targetFunk` with the `min_state_freq` guard at 1103-1108 |
@@ -2142,7 +2177,7 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `model/modelprotein.cpp:1079-1088, 1107-1249` | the constructor calls `init`; `init`, with the NONREV branch at 1207-1233 |
 | `model/modelprotein.cpp:1333-1348, 1350-1366` | `getNameParams`; two-state tip likelihoods for B, Z and J |
 | `model/modelprotein.cpp:1256-1276`; `model/modelfactory.cpp:1504, 1550` | `ModelProtein` checkpoints `rates[]` and decomposes on restore; the +I+G optimization restores the model on each restart and at the end |
-| `tree/phylotree.cpp:2804` | `PhyloTree::optimizeAllBranches`'s `ASSERT(tree_lh-new_tree_lh < max_delta_lh)`, where `-m GTR20` on a rooted `-te` tree stops (maintainer question 17) |
+| `tree/phylotree.cpp:2804` | `PhyloTree::optimizeAllBranches`'s `ASSERT(tree_lh-new_tree_lh < max_delta_lh)`, where `-m GTR20` on a rooted `-te` tree stops (maintainer question 17), and NONREV from `--init-model FILE` on unrooted `-te` trees under `-S` (question 23) |
 | `tree/phylotree.cpp:5906`; `tree/iqtree.cpp:3257-3259`; `model/modelfactory.cpp:1733-1734`; `utils/tools.cpp:4699-4706, 7117-7118` | `convertToRooted` (midpoint or `-o` outgroup); root search inside NNI; `--root-find` after model optimization; `-te` sets no search iterations; `root_move_dist` 2 and `root_find` false by default |
 | `model/modelsubst.cpp:199-209`; `tree/phylotreesse.cpp:366-373` | base tip likelihoods; tip partials come from `computeTipLikelihood` |
 | `model/modelmixture.cpp:724, 3122-3267` | `frequency NAME = ...;` syntax; `createModel` |
@@ -2152,7 +2187,10 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `model/partitionmodel.cpp:182-256, 299-338, 733-868, 883-958` | checkpoints and counting; `targetFunk`; linked optimization; outer loop with the `ASSERT` at 938 |
 | `model/partitionmodelplen.cpp:75-194` | edge-proportional loop; partition rates 150-157; `ASSERT` at 135 |
 | `main/phyloanalysis.cpp:164-179, 581-663, 1388-1402, 3903-3907` | citations; `reportModel`, precision set at 633; linked report; `.best_model.nex` |
-| `main/phylotesting.cpp:165, 448-489, 1095, 1158-1159, 1380-1382` | non-reversible names; `mixRevNonrev`; comma split; mixing guard; `model_joint` skips ModelFinder |
+| `main/phylotesting.cpp:165, 448-489, 1095, 1153-1156, 1158-1159, 1380-1382` | non-reversible names; `mixRevNonrev`; comma split; `getModelSubst` upper-cases the candidates (maintainer question 21); mixing guard; `model_joint` skips ModelFinder |
+| `main/phylotesting.cpp:1162-1220, 1546, 1614-1637, 1928, 1967-1971`; `model/modelprotein.cpp:1246-1253`; `tree/phylotree.cpp:710-712` | `getStateFreqs` upper-cases `-mfreq` and adds `+`; `runModelFinder` sets `aln->model_name` from the best candidate; `CandidateModelSet::generate` gives each candidate each frequency suffix; `CandidateModel::evaluate` (1928) renames the candidate from the fitted tree's `getSubstName()`, the model's `getName()`; a `+F{...}` vector and a named matrix's own both set `FREQ_USER_DEFINED` (maintainer question 24) |
+| `model/partitionmodel.cpp:117-156`; `model/modelnonrevfixedeq.cpp:532` | linking a `+F` or `+FO` model across partitions pools the counts and prints "Mean state frequencies" at 8 decimals, step 0 of the NQC documentation block; NQC is recognized only by the exact name "NQC" |
+| `main/phyloanalysis.cpp:3739-3741` | `runTreeReconstruction` stops a tree search from a multifurcating initial tree (maintainer question 22) |
 | `utils/tools.cpp:588, 2107-2116, 2896, 2918-2933, 3156-3164` | comma split; `-S`; `--init-model`; `-mset` and `-madd`; `--min-freq` |
 | `utils/tools.cpp:3315-3318, 3381-3382, 3389-3395, 3428-3437, 5023-5030` | `-optfromgiven`; `-jointopt`; `-blfix`; `--show-lh`; `--model-joint` |
 | `utils/tools.cpp:7082, 7263, 7276, 7284` | `opt_gammai` default true; `min_state_freq` default; `gamma_median` default false; `optimize_from_given_params` default false |
