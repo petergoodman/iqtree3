@@ -2118,12 +2118,40 @@ stage before the upstream merge, when little validation work remains (decision 0
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
 at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. The workflow probe of
 2026-12-04 (PLAN.md current state; maintainer questions 21 to 23) found that the later rounds' driver needs no
-NQC code, and needs upper-case matrix file names and, under `-p`, `--nonrev-model`. D05's guide candidates
-(checked 2026-12-05, question 24): `-mset LG,WAG,JTT -mfreq "F{π*}"`, π* slash-separated, or `-mdef` with an
-upper-case `frequency` name and `-mfreq F<NAME>`, selects at π* with no other frequency variant; the chosen
-model then reverts to the matrix's own frequencies for the tree search, the final fit and `best_model.nex`. Until
-upstream fixes it, the driver inserts `+F{π*}` after each matrix name in `best_model.nex` and reruns the fit, and
-checks it by the log-likelihood (the reports print "State frequencies: (model)" either way). S7: its list waits for
+NQC code, and needs upper-case matrix file names and, under `-p`, `--nonrev-model`.
+
+D05's guide candidates (checked 2026-12-05; maintainer question 24, evidence in `UPSTREAM_FINDINGS.md`):
+`-mset LG,WAG,JTT -mfreq "F{π*}"`, π* slash-separated, or `-mdef` with an upper-case `frequency` name and
+`-mfreq F<NAME>`, chooses at π* with no other frequency variant; the chosen model then reverts to the matrix's
+own frequencies for the tree search, the final fit and `best_model.nex`, with nothing printed. What the joint
+fit inherits depends on the partition file: the documented recipe's `best_model.nex` passes the guide topology
+and its rate values in braces, held fixed; rate models without values on a fixed tree (decision 043's setting,
+as SIM-2's Level 2 wrote them) pass only the rate-model choice, made at π*. The choice for the planning
+(Peter's), each option checked by log-likelihood since the reports print "State frequencies: (model)" either way:
+- accept guide fits at the matrix's own frequencies, π* entering only the choice: a revision of D05's "one
+  composition convention across every stage", which needs a measure of how far it moves the joint matrix;
+- the driver restores π*: insert `+F{π*}` after each matrix name in `best_model.nex` and rerun the guide tree
+  search, one more run per alignment or round (tested on the refit, not the search);
+- the driver passes rate models without values and a fixed tree, so nothing from the guide fits reaches the
+  joint fit (S7 under decision 043; not for `-S` gene trees, which D05's guides also select);
+- an upstream fix, after which none of this is needed.
+
+The user documentation block, run end to end on turtle (2026-12-05, `-T AUTO`, gate and CR binaries,
+`~/iqtree3-runs/s6probe/20261206T035436Z-71e75961-nqcblock`; draft, π* given literally or through `--mdef`):
+```
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train.nex --model-joint LG+F -n 0 --prefix plant_target
+grep "Mean state frequencies" plant_target.log
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train.nex -m MFP -mset LG,WAG,JTT -cmax 4 --prefix train_plant
+iqtree3 --seed 1 -T AUTO -s alignment.nex -p train_plant.best_model.nex -te train_plant.treefile \
+        --model-joint "NQC+F{p1,...,p20}" --prefix plant_NQC
+cp plant_NQC.NQC.qmat NQC.plant
+```
+Every step exited 0. Step 0's 8-decimal vector matched decision 023's target within 4.6e-9 and NQC normalized
+its sum (0.99999999) once, reporting both; `frequency TARGET = ...;` with `--model-joint NQC+FTARGET --mdef
+target.nex` equalled the literal route bitwise at `-T 1`; `-m NQC.plant+G4` read the file back (only the name
+"NQC" itself, in any case, means the model). The binaries agreed through step 1 and, both on 3 threads, differed in step 2's
+matrix near the ninth digit at equal lnL (decision 038's thread-order rounding). Unquoted, the shell
+brace-expands `NQC+F{a,b,...}`. S7: its list waits for
 the same planning, after SIM-2's audit (2026-11-28). The outline so far starts from decision 039's
 convergence protocol and includes the parametric bootstraps of decisions 040 and 041 and the gene
 resampling of π*.
@@ -2173,7 +2201,8 @@ the sum, over the hunks above it, of lines added minus lines removed.
 | `model/partitionmodelplen.cpp:75-194` | edge-proportional loop; partition rates 150-157; `ASSERT` at 135 |
 | `main/phyloanalysis.cpp:164-179, 581-663, 1388-1402, 3903-3907` | citations; `reportModel`, precision set at 633; linked report; `.best_model.nex` |
 | `main/phylotesting.cpp:165, 448-489, 1095, 1153-1156, 1158-1159, 1380-1382` | non-reversible names; `mixRevNonrev`; comma split; `getModelSubst` upper-cases the candidates (maintainer question 21); mixing guard; `model_joint` skips ModelFinder |
-| `main/phylotesting.cpp:1162-1220, 1614-1637, 1967-1970`; `model/modelprotein.cpp:1246-1253` | `getStateFreqs` upper-cases `-mfreq` and adds `+`; each candidate gets each frequency suffix; `CandidateModel::evaluate` renames the candidate from the fitted model's `getSubstName()`; a `+F{...}` vector and a named matrix's own both set `FREQ_USER_DEFINED` (maintainer question 24) |
+| `main/phylotesting.cpp:1162-1220, 1546, 1614-1637, 1928, 1967-1971`; `model/modelprotein.cpp:1246-1253`; `tree/phylotree.cpp:710-712` | `getStateFreqs` upper-cases `-mfreq` and adds `+`; `runModelFinder` sets `aln->model_name` from the best candidate; `CandidateModelSet::generate` gives each candidate each frequency suffix; `CandidateModel::evaluate` (1928) renames the candidate from the fitted tree's `getSubstName()`, the model's `getName()`; a `+F{...}` vector and a named matrix's own both set `FREQ_USER_DEFINED` (maintainer question 24) |
+| `model/partitionmodel.cpp:117-156`; `model/modelnonrevfixedeq.cpp:109` | linking a `+F` or `+FO` model across partitions pools the counts and prints "Mean state frequencies" at 8 decimals, step 0 of the NQC documentation block; NQC is recognized only by the exact name "NQC" |
 | `main/phyloanalysis.cpp:3739-3741` | `runTreeReconstruction` stops a tree search from a multifurcating initial tree (maintainer question 22) |
 | `utils/tools.cpp:588, 2107-2116, 2896, 2918-2933, 3156-3164` | comma split; `-S`; `--init-model`; `-mset` and `-madd`; `--min-freq` |
 | `utils/tools.cpp:3315-3318, 3381-3382, 3389-3395, 3428-3437, 5023-5030` | `-optfromgiven`; `-jointopt`; `-blfix`; `--show-lh`; `--model-joint` |

@@ -1166,7 +1166,10 @@ models" (last update 2026-05-26; its first version, 2021-10-16, also one pass) g
 three commands: `-S DIR -mset LG,WAG,JTT -cmax 4` (or `-s ALN -p NEX -m
 MFP` with the same options); `-S DIR.best_model.nex -te DIR.treefile --model-joint GTR20+FO`, or
 `NONREV+FO`, `--init-model LG` on the folder route; then a `grep` of the matrix from the `.iqtree`
-report. Both papers describe a loop that adds each new matrix to the candidates and repeats until
+report. The second command keeps the first's topology and the rate-heterogeneity values that
+`best_model.nex` writes in braces, re-estimating the matrix, partition rates and branch lengths
+(observed 2026-12-05, not read in source: every α, `+I` and `+R` value unchanged to six digits
+through NONREV's and NQC's joint fits; `UPSTREAM_FINDINGS.md`, Q24). Both papers describe a loop that adds each new matrix to the candidates and repeats until
 its Pearson correlation with the previous one exceeds 0.999 (nQMaker: "usually stops after three
 iterations"). The QMaker authors' deposited driver (`QMaker.py`, doi:10.6084/m9.figshare.9768101,
 2020-11-01) runs a fixed number of rounds instead (3 in its example) with no correlation test: from

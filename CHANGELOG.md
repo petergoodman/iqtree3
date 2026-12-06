@@ -8,16 +8,18 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
-## 2026-12-05 (twenty-fourth session, second part): D05's guide candidates at π* (exploratory)
+## 2026-12-05 (twenty-fourth session, second part): guide candidates at π*, maintainer question 24 (exploratory)
 
-- **Done.** Recorded the probe (`48f950ea`); then checked whether ModelFinder can run D05's guide candidates (LG,
-  WAG, JTT at π*), the one S6 item the probe left untested: `~/iqtree3-runs/s6probe/20261205T051057Z-48f950ea-guide`,
-  20 runs on turtle, frozen v3.1.4 and gate `25d78d6e` (equal but for timestamps).
-- **Results.** Selection at π* works with no code, by `-mfreq "F{π*}"` (slash-separated) or a `-mdef` frequency
-  name; but the chosen model then reverts to the matrix's own frequencies for the tree search, final fit and
-  `best_model.nex`, with nothing printed (maintainer question 24). Inserting `+F{π*}` into `best_model.nex` and
-  refitting restores it. No completed result used this path.
-- **Failed:** two refits on my `sed` delimiter (π*'s slashes), rerun. **Next.** As 2026-12-04, plus question 24.
+- **Done.** Checked D05's guide candidates (LG, WAG, JTT at π*), the S6 item the probe left untested, on turtle
+  (`~/iqtree3-runs/s6probe/*-guide`), with a reproduction on `aa_example` (`*-repro`); ran the draft NQC user block
+  end to end (`*-nqcblock`, gate and CR, `-T AUTO`). Write-up: `UPSTREAM_FINDINGS.md` Q24; options, block: CODE_PLAN 4, S6.
+- **Results.** ModelFinder chooses at π* with no code, then silently rebuilds the winner at the matrix's own
+  frequencies for the tree search, final fit and `best_model.nex` (question 24; 110.6 lnL apart on `aa_example`).
+  The documented recipe's joint step keeps the guide tree and holds its rate values fixed, so both carry the loss.
+  No completed result took this path. The NQC block ran clean; its π* matched decision 023's within 4.6e-9.
+- **Corrected:** I told Peter Level 2 re-estimates the guide's rate values; the documented recipe holds them fixed.
+- **Failed:** two refits on my `sed` delimiter, rerun. **Next.** Peter's choice among S6's four options; question 24
+  in his maintainer slide deck; then CR's merge back and session D.
 
 ## 2026-12-04 (twenty-fourth session): the nQMaker workflow probe, for S6's scope (exploratory)
 

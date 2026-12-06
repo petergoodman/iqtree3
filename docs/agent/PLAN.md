@@ -243,8 +243,9 @@ Retired risk numbers:
 
 ### Questions for the maintainers
 
-Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`).
-Questions 4 to 7, 9 to 17 and 19 to 24 are stated here in brief; what was run or read, with commands,
+Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`). He plans to
+pose them in a slide deck of his own, separate from the code-only review branch, whose commit carries
+code changes only. Questions 4 to 7, 9 to 17 and 19 to 24 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
 1. Final public names for the model and its options.
@@ -334,10 +335,12 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
 24. Upstream finding, 2026-12-05, unmodified binary: ModelFinder scores protein candidates given
     frequencies by the user (`-mfreq "F{...}"`, or `+F<name>` from `-mdef`) at those frequencies, then names
     the winner without them, so the tree search, the final fit, the report and `best_model.nex` use the
-    matrix's own frequencies, with nothing printed. A protein matrix's own vector and a user's share one
-    frequency type, which the name prints as nothing; the report says "State frequencies: (model)" even for
-    `-m LG+F{...}`. Should a protein model's name keep user-given frequencies, or ModelFinder keep the
-    candidate's own name?
+    matrix's own frequencies, with nothing printed: on IQ-TREE's example data the model one run selected and
+    the model it then used differ by 110.6 log-likelihood units. A protein matrix's own vector and a user's
+    share one frequency type, which the name prints as nothing; the report says "State frequencies: (model)"
+    even for `-m LG+F{...}`. It defeats guide models at a target composition (D05): the documented recipe's
+    joint step takes the guide tree and fixed rate values from those wrong-frequency fits. Should a protein
+    model's name keep user-given frequencies, or ModelFinder keep the candidate's own name?
 
 ## Current state
 

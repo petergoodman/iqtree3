@@ -311,34 +311,86 @@ located.
 
 ## Q24
 
-Upstream finding, 2026-12-05, the guide-candidate check (exploratory; `~/iqtree3-runs/s6probe/20261205T051057Z-48f950ea-guide/`,
-from `48f950ea`, every command and exit code in `commands.tsv`, scripts in `script/`), on the unmodified v3.1.4
-binary and the gate binary `25d78d6e`, whose `.model.gz` files differed only in wall-clock stamps and whose trees
-were identical (the four refits below ran on the frozen binary only). Same turtle data and π* as the S6 probe,
-`-T 1 --seed 1`; the plain `s1p` run's fast initial tree search printed the same likelihoods.
-- Selection at π*: `-mset LG,WAG,JTT -mfreq "F{π*}"` (slash-separated, since `-mfreq` splits on commas; `readStateFreq`
-  accepts `/`) and `-mdef pistar.nex -mfreq FPISTAR` (an upper-case `frequency` name, since ModelFinder upper-cases
-  and the lookup is case-sensitive) both ran under `-p -m MFP` and `-S`, testing only frequency-free names
-  (`JTT+G4`, `LG+I`, ...), no `+F` or `+FO`. Same scores by both routes: on locus ENSGALG00000010671, `JTT+G4`
-  −2300.181268 against −2308.004679 in the S6 probe's plain `s1p` (same data, seed and initial tree), `LG+G4`
-  −2323.964146 against −2333.177277.
-- Loss after selection: `best_scheme.nex` and `best_model.nex` read `JTT+G4`, `JTT+I+R2` with no frequencies. On
-  locus ENSGALG00000016122, ModelFinder with the one candidate `LG+F{π*}+G4` ended at −932.3427 (α 0.4234); on
-  its tree, `-m "LG+F{π*}+G4"` gave −931.3366 (α 0.4341) and `-m LG+G4` −932.3427 (α 0.4232). The `-p` run's
-  final −5037.9842 and the `-S` run's −4959.9573 equal refits of their written `best_model.nex` on their own
-  trees (`r_p_plain`, `r_S_plain`); the same files with `+F{π*}` inserted after the matrix name parse and give
-  −5021.8542 and −4942.1427 (`r_p_pi2`, `r_S_pi2`; the first attempts, `r_p_pi` and `r_S_pi`, failed on the
-  agent's `sed` delimiter, exit 2). Every `.iqtree` report, the direct `-m "LG+F{π*}+G4"` fit's included, prints
-  "Model of substitution: LG+G4" and "State frequencies: (model)".
+Upstream finding, 2026-12-05: ModelFinder fits protein candidates at a frequency vector the user types, then
+names the winner without it, so the rest of the run uses the matrix's own frequencies. Three exploratory runs,
+each directory holding `commands.tsv` (every command and exit code), `logs/`, `script/` and `provenance.txt`:
+- the guide-candidate check, `~/iqtree3-runs/s6probe/20261205T051057Z-48f950ea-guide/` (turtle, three loci; the S6
+  probe's π*, the pooled turtle composition of decision 023; `-T 1 --seed 1`), on the unmodified v3.1.4 binary
+  and the gate binary `25d78d6e`, whose `.model.gz` files differed only in wall-clock stamps and whose trees were
+  identical (the refits ran on the unmodified binary only);
+- the minimal reproduction, `~/iqtree3-runs/s6probe/20261206T040655Z-71e75961-repro/` (IQ-TREE's
+  `example/aa_example.phy`, unmodified binary, `-T 1 --seed 1`);
+- the NQC documentation block run end to end, `~/iqtree3-runs/s6probe/20261206T035436Z-71e75961-nqcblock/`
+  (`CODE_PLAN.md` section 4, S6), for what the joint step takes from the guide step.
 
-Read in source: `CandidateModel::evaluate` replaces the candidate's name with `getSubstName()`, the fitted
-model's `getName()`, which appends `freqTypeString`; that returns "" for protein `FREQ_USER_DEFINED`, the type of
-both a named matrix's own vector and a `+F{...}` or `+F<name>` vector (`AA_MODEL_INFERENCE.md`'s frequency
-table). The best model is rebuilt from that name. Not run: `-m MF` (selection only), `-m TEST`, `+MERGE`, a
-checkpoint resume, DNA's `+FU`. NQC refuses ModelFinder, and an explicit `-m` name keeps its vector in-run.
+**What happens** (read in source; each step seen in the runs below).
+1. `getStateFreqs` splits `-mfreq` on commas, upper-cases each entry and prefixes `+`. A typed vector must
+   therefore be slash-separated, which `readStateFreq` accepts: `-mfreq "F{0.05/0.05/...}"` is one suffix. A
+   vector named in an `-mdef` file works as `-mfreq F<NAME>` when the name is upper case, the models-block
+   lookup being case-sensitive.
+2. ModelFinder appends the suffix to every candidate (`LG+F{...}`, then the rate variants) and builds each.
+   `ModelProtein::init` reads the vector and sets `FREQ_USER_DEFINED`, the type it also gives a named matrix's
+   own vector when no `+F` is given (`AA_MODEL_INFERENCE.md`'s frequency table).
+3. `CandidateModel::evaluate` then replaces the candidate's name with `getSubstName()`, the fitted model's
+   `ModelMarkov::getName()`: the matrix name plus `freqTypeString` of its frequency type, which is "" for
+   protein `FREQ_USER_DEFINED`. `LG+F{...}` is renamed `LG`.
+4. The candidate's likelihood and BIC are the vector's. But `runModelFinder` sets the alignment's model from the
+   winner's renamed string, and IQ-TREE rebuilds it as plain `LG`, with LG's frequencies, for the tree search,
+   the final fit, the `.iqtree` report, `best_model.nex` and `best_scheme.nex`.
+5. Nothing says so. The ModelFinder table and "Best-fit model" read `LG+G4`, and every report prints "State
+   frequencies: (model)", an explicit `-m "LG+F{...}+G4"` fit's included.
 
-Anchors: `CandidateModel::evaluate`'s rename; `freqTypeString` and `ModelMarkov::getName`; `ModelProtein::init`'s
-frequency type.
+**Minimal reproduction** (`U` is twenty `0.05` joined by `/`):
+```
+iqtree3 -s aa_example.phy -m MFP -mset LG -mfreq "F{$U}" -mrate G -T 1 --seed 1 --prefix repro1
+iqtree3 -s aa_example.phy -m "LG+F{$U}+G4" -te repro1.treefile -T 1 --seed 1 --prefix repro2
+iqtree3 -s aa_example.phy -m LG+G4 -te repro1.treefile -T 1 --seed 1 --prefix repro3
+```
+ModelFinder scored its one candidate at −7412.507984 (`repro1.model.gz`) and printed "Best-fit model: LG+G4";
+the same run's final tree reports −7301.8799. On that tree the typed vector gives −7412.5076 (`repro2`) and LG's
+own frequencies −7301.8799 (`repro3`): within one run, the model selected and the model used differ by 110.6
+log-likelihood units. `-m MF` (selection only) printed the same name and, for one alignment, wrote no
+`best_model.nex`.
+
+**At a target, on partitioned data** (turtle).
+- Selection is at π*: `-mset LG,WAG,JTT -mfreq "F{π*}"` and `-mdef pistar.nex -mfreq FPISTAR` both ran under
+  `-p -m MFP` and `-S`, testing frequency-free names only (`JTT+G4`, `LG+I`, ...), with no `+F` or `+FO`
+  variant, and gave the same scores. On locus ENSGALG00000010671, `JTT+G4` scored −2300.181268 against
+  −2308.004679 in the S6 probe's plain run `s1p` (same data and seed; its fast initial tree search printed the
+  same likelihoods), `LG+G4` −2323.964146 against −2333.177277.
+- The run then drops it: `best_scheme.nex` and `best_model.nex` name `JTT+G4`, `JTT+I+R2`. On locus
+  ENSGALG00000016122, ModelFinder with the one candidate `LG+F{π*}+G4` ended at −932.3427 (α 0.4234); on its
+  tree `-m "LG+F{π*}+G4"` gave −931.3366 (α 0.4341) and `-m LG+G4` −932.3427 (α 0.4232). The `-p` run's final
+  −5037.9842 and the `-S` run's −4959.9573 equal refits of their own `best_model.nex` on their own trees
+  (`r_p_plain`, `r_S_plain`).
+- Inserting `+F{π*}` after each matrix name in those files restores it: they parse and give −5021.8542 and
+  −4942.1427 (`r_p_pi2`, `r_S_pi2`; the first attempts, `r_p_pi` and `r_S_pi`, failed on the agent's `sed`
+  delimiter, exit 2).
+
+**What a training run takes from it.** In IQ-TREE's documented recipe (`AA_MODEL_INFERENCE.md` section 8) the
+joint step reads the first command's `best_model.nex` and tree, keeps the topology and the rate-heterogeneity
+values written in braces, and re-estimates the matrix, partition rates and branch lengths (observed in the NQC
+block run and the S6 probe: every α, `+I` and `+R` value unchanged to six digits through NONREV's and NQC's
+joint fits). With a typed vector in the first command, the rate models are chosen at the vector, but the
+topology, the starting branch lengths and the fixed rate values all come from fits at the matrix's own
+frequencies. A partition file whose rate models carry no values (`LG+G4`, as SIM-2's Level 2 writes) takes only
+the choice of rate model, which is made at the vector. How much the jointly estimated matrix moves was not
+measured.
+
+**Reach.** Every ModelFinder run whose protein candidates carry a typed vector: by `-mfreq`, or by `+F{...}`
+inside an `-mset` name (the same rename, by reading; not run). Not reached: a model named with `-m` or
+`--model-joint` (the vector stays, `repro2`), protein `+F`, `+FO` and `+FQ` (their names keep the suffix), and
+NQC, which refuses ModelFinder. Not run: `-m TEST`, `+MERGE`, a checkpoint resume, DNA (whose name prints `+FU`
+without the vector, by reading `freqTypeString`).
+
+**Where a change could go.** ModelFinder could keep the candidate's own string when it carries a vector, instead
+of renaming it from the fitted model (`CandidateModel::evaluate`), which would carry the vector to the final
+model and `best_model.nex` and leave the report's frequency line as it is. Or a protein model could record that
+its vector was typed, which `FREQ_USER_DEFINED` alone cannot tell, so that its name and report print it; that
+reaches every place that rebuilds a model from its name, and changes the printed name of every such model.
+
+Anchors: `getStateFreqs`; the suffix loop of `CandidateModelSet::generate`; `CandidateModel::evaluate`'s rename; `runModelFinder`'s `aln->model_name` from the best model; `freqTypeString`
+and `ModelMarkov::getName`; `ModelProtein::init`'s frequency type.
 
 ## Risk 23
 
