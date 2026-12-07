@@ -98,7 +98,7 @@ nQMaker steps 1 and 2.
 
 In the first release:
 
-- the NQC model (provisional public name; decision 002) with the log-ratio jump chart (D01),
+- the NQC model (decision 002) with the log-ratio jump chart (D01),
   scaled finite-difference derivatives in both optimizer paths (D02, decision 005), and an
   explicit, recorded coordinate domain (D03, decision 007);
 - LG rebuilt at π* as the default start, and `--init-model` starts (D05);
@@ -223,7 +223,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: in SIM-2's cell A the oracle's climb gained 48 to 395 over IQ-TREE's 20-round endpoints (cell means), and in cell H IQ-TREE at its default rounds still ended 118 to 525 below its climb. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039's setting, measured by SIM-2; its clause reopening IQ-TREE's L-BFGS-B for NQC, on which SIM-2's results bear, goes to S7's collaborative planning (next step) |
 | 26 | Compute: SIM-2 and S7 run on UA HPC's Puma under UA's agentic AI policy and Peter's norms (`CLAUDE.md`, Puma). SIM-2's cost model (`CODE_PLAN.md` 3.8; estimates from SIM-1's pilot and S3c, with Puma's per-core speed, thread efficiency, evaluation and climb iteration counts assumed): 308 NQC fits with stage B and 176 GTR20 fits, about 19,700 charged core-hours in one 48 h round, rising to at least 26,300 to 39,900 over two or three rounds if the climbs run long or the estimates are 1.5 times low. S7, unverified extrapolation from S3c (`docs/agent/archive/SIM_plan_2026-11-07.md`, Appendix C): one NQC `-S` fit at 190 taxa and 1000 genes about 80 core-hours; NQC's first linked fit from LG took 5,000 to 13,000 evaluations and each later round 700 to 4,400, so a training run's cost is set by its first fit and its round count. SIM-1's pilot on the laptop (`-T 6`, round cap 20): 26 to 48 min and 0.6 GB a fit at 30 genes, 2.4 h and 1.5 GB at 100; at 1000 genes IQ-TREE asked for 10.1 GB | Peter's ceiling, 40,000 charged core-hours (2026-11-19): the agent projects the total from measured times after each round and stops for Peter only above it. SIM-2's five shards charged about 19,600 (cores × wall times: round 1 about 18,500 at 94 cores, round 2 1,101 at 48; Puma's accounting not read). The seeded GTR20 arm (046), projected from its laptop calibration by `sim2_gtr20.py design`: 3,267 charged at the median estimates, 4,900 at 1.5 ×, 8,097 if every job ran to its 40 h cap, so SIM-2's cumulative 22,881 to 27,711; measured 4,398 (cores × sacct's elapsed), so SIM-2, now closed, charged about 24,012 in all. S7's ceiling: Peter, in S7's collaborative planning; SIM-2's measured core-hours per fit are in its confirmatory `analysis.md` (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`), "Measured cost (exploratory, for S7)" |
 | 28 | Low-flux rates, narrowed by SIM-2 (aim 7, stage P against stage B; gate record in `CHANGELOG.md`). SIM-1's pilot found low-flux rates pushed toward the domain floor, always underestimated, the same pairs across replicates (`explore/pilot_rate_errors.py`, commit `f181cf38`). Answered by SIM-2 (an exploratory reading): at 100 genes and above, IQ-TREE's process stopping short, since stage B cut R0's third flux quintile's RMS log error from 1.40 at P to 0.23 at 100 genes. Still open: the lowest flux quintile reached the log 1.25 line at no size up to 1000 genes; coordinates held at the domain floor carry most of that quintile's error at 30 and 100 genes; every 30-gene B stopped at its time cap still moving low-flux rates, so those values are not converged; P's lower 30-gene error is early stopping (`CODE_PLAN.md` section 4, SIM-2's known limits, "Low-flux rates" and "Time-capped climbs") | S7's collaborative planning (next step): what S7 claims about low-flux rates |
-| 29 | CR, the code consolidation and reuse review (a side excursion, not a slice): the maintainers' comments, reported by Peter on 2026-11-20 and made in discussion rather than from the code, that NQC's new files be condensed into one and that its reuse of IQ-TREE's code and commands (NONREV and `ModelMarkov` as the base) be checked. A consolidation that is not bitwise equal at `-T 1` to SIM-2's binary (`~/iqtree3-binaries/25d78d6e/`) would separate the submitted code from the validated code. Peter's choices are all taken: the reuse review's message and help fixes as one labelled commit (2026-11-21); decisions 047, 012 and 005 (2026-11-29): tier A only on the side branch `nqc-consolidate`, tier B kept for the final stage before the upstream merge, the copies that decisions 009 and 015 cause kept and not offered, a code-only delivery branch off `master`, the chart joining the class's files with the C++ unit tests retired when CR merges back (which may wait until S6 and S7 are mostly done), a checked cast to NQC in place of the hooks header; and (2026-11-30, with the plan) NQC's comments in IQ-TREE's style (constraint 10), the fixtures kept, the whole check suite compared, NONREV's overfitting warnings added, the delivery branch made and built without a checkout. The approved plan: `docs/agent/archive/CR_plan_2026-11-30.md`; its equivalence test: `CODE_PLAN.md` 3.9. Findings: `CR_brief_2026-11-20.md` and `CR_reuse_review_2026-11-21.md` in the same archive | CR's sessions A to C, whose recorded comparison shows the consolidated binary equal to `25d78d6e`, then the code-only branch (`CODE_PLAN.md` section 4, CR) |
+| 29 | CR, the code consolidation and reuse review (a side excursion, not a slice): the maintainers' comments, reported by Peter on 2026-11-20 and made in discussion rather than from the code, that NQC's new files be condensed into one and that its reuse of IQ-TREE's code and commands (NONREV and `ModelMarkov` as the base) be checked. A consolidation that is not bitwise equal at `-T 1` to SIM-2's binary (`~/iqtree3-binaries/25d78d6e/`) would separate the submitted code from the validated code. Peter's choices are all taken: the reuse review's message and help fixes as one labelled commit (2026-11-21); decisions 047, 012 and 005 (2026-11-29): tier A only on the side branch `nqc-consolidate`, tier B kept for the final stage before the upstream merge, the copies that decisions 009 and 015 cause kept and not offered, a code-only delivery branch off `master`, the chart joining the class's files with the C++ unit tests retired when CR merges back (which may wait until S6 and S7 are mostly done), a checked cast to NQC in place of the hooks header; and (2026-11-30, with the plan) NQC's comments in IQ-TREE's style (constraint 10), the fixtures kept, the whole check suite compared, NONREV's overfitting warnings added, the delivery branch made and built without a checkout. The approved plan: `docs/agent/archive/CR_plan_2026-11-30.md`; its equivalence test: `CODE_PLAN.md` 3.9. Findings: `CR_brief_2026-11-20.md` and `CR_reuse_review_2026-11-21.md` in the same archive | Peter sending the maintainers the link to the pushed code-only branch `nqc-review`, then the merge back when Peter chooses (`CODE_PLAN.md` section 4, CR); sessions C and D found the consolidated and code-only binaries equal to `25d78d6e` |
 | 30 | IQ-TREE's GTR20 keeps its last exchangeability, Tyr–Val, fixed at the seed's value after `rescaleRates` scales the seed's largest entry to 10 (so at 10 from the default POISSON seed), and bounds every other to [1e-4, 100]: no exchangeability can exceed 10 times Tyr–Val, while SIM-2's reversible truth R0 needs 498, LG 43, WAG 25 and Q.bird 225. SIM-2's round 1 GTR20 arms (cells D and Dr) were held by it: every one of cell D's 160 fits had Tyr–Val at 10 and exactly one rate above 99; on unmasked R0, Tyr–Val 44 to 47 times too high (up to 78 with masking) and training lnL 339 below the truth's, which GTR20+F{π*} contains; the relaxed refits alike. Also affected: D05's GTR20 start and incumbent and 025's carry (S3a's nesting checks hold, NQC never below the incumbent, but the incumbent was probably bound-limited, not checked); S7's reversible arm. NONREV, by reading, fixes Val→Tyr from LG's seed at a value whose window, 0.0125 to 12,500 times it, holds NQ.bird's range but not LG's lowest rates. Reproduced on the unmodified binary by decision 046's laptop calibration, whose seeded fits beat the truth's training lnL while one rate drifted to the ceiling. In SIM-2's seeded arm nearly every fit held I–V at the ceiling, and on unmasked R0 the seeded fits' training excess fell short of k/2, cause not established (`docs/agent/archive/SIM2_audit_2026-11-28.md`). Evidence: `UPSTREAM_FINDINGS.md`, Q19 and Risk 30 | Every later GTR20 fit: decision 046's seeded start, with ceiling hits flagged and counted; in SIM-2 it relieved the limit without removing it. Upstream: question 19 |
 | 31 | Simulation gaps proposed by SIM-2's independent audit (2026-11-28): gene-tree accuracy is not simulated, and NQC is not compared, against a known truth, with nQMaker's unconstrained model (as fitted and with the target composition swapped in) on training data whose composition has drifted from the target, the case that motivates the method. The audit proposed a follow-up simulation study for both; it is a consideration only, not part of the plan (`docs/agent/archive/SIM2_audit_2026-11-28.md`, "Proposed, not planned") | Peter: whether to plan such a study |
 
@@ -245,12 +245,14 @@ Retired risk numbers:
 
 Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`). He plans to
 pose them in a slide deck of his own, separate from the code-only review branch, whose commit carries
-code changes only. Questions 4 to 7, 9 to 17 and 19 to 24 are stated here in brief; what was run or read, with commands,
+code changes only. Questions 4 to 7, 9 to 17 and 19 to 25 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
-1. Final public names for the model and its options.
-2. Whether a dedicated target option, such as `--target-freq FILE`, would be preferred to
-   `+F{...}` (decision 006).
+1. Withdrawn 2026-12-06: it asked for final public names for the model and its options. Peter keeps
+   `NQC` and `--nqc-domain` (decisions 002 and 007), so the question does not arise.
+2. Withdrawn 2026-12-06: it asked whether a dedicated target option, such as `--target-freq FILE`,
+   would be preferred to `+F{...}`. Peter declined it: `+F<name>` with an `--mdef` file already reads
+   the target from a file (decision 006).
 3. Whether the failed-line-search path of `lnsrch` and `dfpmin` should be repaired; NQC reports a
    fall below the start and changes nothing (decision 009).
 4. Upstream finding: `ModelMarkov`'s constructor reads `is_reversible` before anything sets it,
@@ -341,6 +343,16 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     even for `-m LG+F{...}`. It defeats guide models at a target composition (D05): the documented recipe's
     joint step takes the guide tree and fixed rate values from those wrong-frequency fits. Should a protein
     model's name keep user-given frequencies, or ModelFinder keep the candidate's own name?
+25. Published method, 2026-12-06, from the papers and the authors' deposits: both papers repeat ModelFinder
+    and the joint fit, adding each new matrix to the candidates, until the new matrix's Pearson correlation
+    with the previous best exceeds 0.999 (nQMaker: "usually stops after three iterations"; its numbered
+    step 4, as printed, assigns Q^BEST := Q^NEW before comparing the two). IQ-TREE's documentation gives one
+    pass. The QMaker authors' deposited `QMaker.py` runs the number of rounds given on its command line (3 in
+    its usage line) with no correlation test, and from round 2 offers each alignment two candidates, the
+    previous round's matrix and that alignment's previous choice. Neither paper gives a round count per data
+    set, neither deposit holds matrices from intermediate rounds (nQMaker's `matrices_for_pca.zip` not
+    checked), and by our reasoning a rerun could not tell the rules apart. Which rule, candidate set and number
+    of rounds produced each published Q.* and NQ.* matrix, and which should a user follow for a new matrix?
 
 ## Current state
 
@@ -412,14 +424,22 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   selects among them at π* with no code change, but the chosen model then loses π* for the rest of the run
   (question 24); inserting `+F{π*}` into `best_model.nex` and refitting restores it (`CODE_PLAN.md` section 4,
   S6). The gaps found are upstream (questions 21 to 24); none needed a change to NQC, whose own fits never take
-  this path. Results and departures: `CHANGELOG.md`, 2026-12-04 and 2026-12-05.
-- **CR (a side excursion, not a slice; its reuse review, Peter's choices, its plan and session A's test
-  tooling done; session B's tier A changes A1 to A7 made on `nqc-consolidate`, every compared run identical
-  to `25d78d6e`'s; session B's two findings settled here):** the code consolidation and reuse review behind risk
+  this path. Which stopping rule and how many rounds produced the published Q.* and NQ.* matrices is reported
+  in neither paper and found in neither deposit (question 25). Results and departures: `CHANGELOG.md`,
+  2026-12-04 to 2026-12-06.
+- **CR (a side excursion, not a slice; sessions A to D done: on `nqc-consolidate` the consolidated binary
+  `4a9b596e`, built from `5e720ec3`, equals `25d78d6e` in every compared run of the whole suite, and the
+  sanitizer run found only maintainer questions 4 and 10; the code-only branch `nqc-review` (`cc6f500a`, one
+  commit on upstream's `6100a5f0`), built from an export as `1fecac49`, equals it too; `master`,
+  `nqc-consolidate` and `nqc-review` are pushed to the fork):** the code consolidation and reuse review behind risk
   29, on the side branch `nqc-consolidate` (decisions 001, 047; `CLAUDE.md`, Git). Sessions, change list and the message
   commit's exact texts: `CODE_PLAN.md` section 4, CR; equivalence test: section 3.9; approved plan:
   `docs/agent/archive/CR_plan_2026-11-30.md`. CR's progress is the top CHANGELOG entry on `nqc-consolidate`
-  (`git show nqc-consolidate:CHANGELOG.md`). Session B's findings, settled by Peter: the unmodified binary's
+  (`git show nqc-consolidate:CHANGELOG.md`), session D's code-only branch. On the branch NQC's C++ has tier
+  A's changes A1 to A9 and the message commit, its comments in IQ-TREE's style (constraint 10), the chart in
+  NQC's files and the C++ unit tests retired. Until the merge back (Peter's call), `nq-constrained-pi` keeps
+  the validated code, the unit tests, and an `equivalence.py` without session C's fix. Session B's
+  findings, settled by Peter: the unmodified binary's
   partitioned ModelFinder table prints weights nothing sets (maintainer question 20), which `equivalence.py`
   now masks; decision 021's control byte line, which no fresh build can meet, is now `equivalence.py
   control`'s masked `.text`, which session B's control build passes. The review found about
@@ -428,8 +448,7 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   that departs from nQMaker's only where π* or a recorded reason requires. Session A's case
   `entry-points` passes on `25d78d6e`: `-S` and `-p` with a folder equal the concatenated runs bitwise at
   the seed, and nQMaker's published joint step runs with NQC; `NQC+FC10pi1` resolves, so the help fix H1 is
-  made. NQC's C++ still has comments that cite this project's records, against constraint 10; CR's
-  session C rewrites them.
+  made.
 
 ## Next step
 
@@ -453,12 +472,9 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
 S6's and S7's lists are written only after that. Puma's clone may now be pulled.
 
 Side work, in its own sessions and in either order with that planning: CR (`CODE_PLAN.md` section 4, CR).
-Sessions A and B are done (B's record: `git show nqc-consolidate:CHANGELOG.md`), and B's two findings are
-settled on this branch (`CHANGELOG.md`). Next is CR's session C, started in plan mode with the prompt: "CR
-session C (`CODE_PLAN.md` section 4, CR; test procedure section 3.9): on `nqc-consolidate`, merge
-`nq-constrained-pi`, then commit 5 (A8, checked as comment-only), commit 6 (the message commit), the unit tests
-in both variants, commit 7 (A9, the unit tests retired, the code-describing records), the fresh agent's code
-review, the recorded chain and the close." Its merge conflicts in `PLAN.md` and `CHANGELOG.md`, both sides
-kept (section 4, CR). The merge back is Peter's call and may wait until S6 and S7 are mostly done.
+Sessions A to D are done (D's record: `git show nqc-consolidate:CHANGELOG.md`), and `master`,
+`nqc-consolidate` and `nqc-review` are pushed to the fork. Waiting on Peter: sending the maintainers the link to
+`nqc-review`. The merge back (CR step 5) is Peter's call and may wait until S6 and S7 are mostly done; before its
+fast-forward, the branch's last commit removes `nqc-consolidate` from `fixedeq.yaml`'s push trigger.
 
 The working rules are in `CODE_PLAN.md` section 4, "Implementation".

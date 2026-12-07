@@ -278,7 +278,7 @@ the truth's lnL. At 30 genes seeded fits beat it by 99 to 100, I–V drifting to
 ### 002. NQC is a `ModelProtein` subclass built through a protected constructor
 
 **Rule.** The model is `ModelNonrevFixedEq` (`model/modelnonrevfixedeq.{h,cpp}`), public name
-"NQC", provisional and held in one constant. `createModel` dispatches the name at the top of its
+"NQC", held in one constant. `createModel` dispatches the name at the top of its
 chain, so non-protein data reach NQC's own refusal. The base is built through a protected
 `ModelProtein` constructor that reads no model; NQC then reads its seed as NONREV's branch of
 `ModelProtein::init` does (the `--init-model` name or file, else LG, tree adaptation off), without
@@ -288,7 +288,7 @@ holds the models block. The public constructor reads a named model with tree ada
 unroots a rooted `-te` tree (against 016). A common seed scale changes nothing beyond rounding.
 **Not chosen.** A name branch in `ModelProtein::init`; a `ModelMarkov` subclass; a base built
 under the name NONREV.
-**Since** 2026-09-23; revised 2026-10-20 (031, 034 item 6) and 2026-10-21 (035 item 1).
+**Since** 2026-09-23; revised 2026-10-20 (031, 034 item 6), 2026-10-21 (035 item 1); name kept 2026-12-06 (Peter).
 
 ### 003. The 360 coordinates are the model's state, checkpointed losslessly
 
@@ -330,13 +330,14 @@ target never reaches `ModelMarkov::readStateFreq`.
 **Why.** Both routes reach the model with no shared change. IQ-TREE's reader accepts NaN, draws
 random values for a token naming a distribution and renormalizes with a warning. The 1e-6 line accepts
 IQ-TREE's 8-decimal print; Peter accepted the departure because it lives only in NQC's code.
-**Not chosen.** A `--target-freq FILE` option (a maintainer question, PLAN.md); `NQC{...}` braces.
-**Since** 2026-09-23; sum line confirmed 2026-10-05 (026).
+**Not chosen.** A `--target-freq FILE` option, since `+F<NAME>` with `--mdef` already reads the target
+from a file (Peter, 2026-12-06); `NQC{...}` braces.
+**Since** 2026-09-23; sum line confirmed 2026-10-05 (026); target option declined 2026-12-06 (Peter).
 
 ### 007. Domain: [log 1e-5, log 1e5] by default, a parse-only option, no start check
 
-**Rule.** The default box is z in [log 1e-5, log 1e5]. `--nqc-domain LO,HI` (provisional name,
-ratio units) sets it per run; a step option is added only if a step study needs it. Both are
+**Rule.** The default box is z in [log 1e-5, log 1e5]. `--nqc-domain LO,HI` (in ratio
+units) sets it per run; a step option is added only if a step study needs it. Both are
 parse-only and read through `Params`. The start is not compared with the box: it is evaluated as
 given, and the line search clamps later trial points.
 **Why.** D03 needs explicit, variable domains; the chart is total on R^360, so a start outside
@@ -346,7 +347,7 @@ first default cost 0.187 to 0.245 in log-likelihood, all at its upper edge; this
 **Not chosen.** Compiled constants; a domain per start; a start margin; the first default
 [log 1e-5, log 10], the per-row form of IQ-TREE's rate bounds [1e-4, 100], kept as the benchmark
 box of the records made in it; [log 1e-6, log 1e6], NONREV's ratio range; [log 1e-8, log 1e7].
-**Since** 2026-09-23; start check removed by 027 (2026-10-05); default widened 2026-10-25 (Peter).
+**Since** 2026-09-23; start check removed by 027 (2026-10-05); default widened 2026-10-25, name kept 2026-12-06 (Peter).
 
 ### 008. Refuse every combination the first release does not support
 
