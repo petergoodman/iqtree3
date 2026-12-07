@@ -40,17 +40,18 @@ contribution.
 
 ### 047. CR keeps outputs bitwise; the maintainers get a code-only branch
 
-**Rule.** CR (`CODE_PLAN.md` section 4; test in 3.9) runs on the side branch `nqc-consolidate`, making only
-changes that keep outputs bitwise at `-T 1` to the latest gate binary (now `25d78d6e`), and one labelled
-commit of the review's message and help fixes and `.NQC.info`'s decision citation; the chart joins the
-class's files (012); NQC's comments take IQ-TREE's style, citing none of the fork's records. Tier B waits for
-the final stage before the upstream merge; the review's section 1.3 copies stay, unoffered. The maintainers
-get a code-only branch off `master`, source diffs only, its message saying so and that a PR branch follows.
+**Rule.** CR (`CODE_PLAN.md` section 4; test in 3.9) ran on the side branch `nqc-consolidate`, since merged
+back, making only changes that keep outputs bitwise at `-T 1` to the latest gate binary (now `25d78d6e`),
+and one labelled commit of the review's message and help fixes and `.NQC.info`'s decision citation; the
+chart joins the class's files (012); NQC's comments take IQ-TREE's style, citing none of the fork's
+records. Tier B waits for the final stage before the upstream merge; the review's section 1.3 copies stay,
+unoffered. The maintainers get a code-only branch off `master`, source diffs only, its message saying so
+and that a PR branch follows.
 **Why.** Validation covers submitted code only while its outputs match the validated binary. IQ-TREE has
 no unit tests and no comments citing design records; the copies (about 85 lines) weigh less than its edits.
 **Not chosen.** A pull request from `nq-constrained-pi`; an emailed diff; tier B in CR; offering the copies'
 removal (the review's advice); comments citing the records, with or without a pointer to them.
-**Since** 2026-11-29 (Peter, CR step 2); comments and `.info` line 2026-11-30 (Peter, CR plan).
+**Since** 2026-11-29 (CR step 2), comments and `.info` line 2026-11-30 (CR plan), merged back 2026-12-07 (Peter).
 
 ### D06. Change only the map from coordinates to generator, and no other IQ-TREE behaviour
 
@@ -537,20 +538,20 @@ in the archive (1e-10: the synthesis's goal, section 4.3; the κ-scaled Q line: 
 **Since** 2026-10-04, merging 026, 030, 034 item 7 and 036's measure; later rows in the Set by column;
 Peter's loosening clause 2026-11-18, used twice (certificate row 2026-11-17, seeded GTR20 ceiling 2026-11-24).
 
-### 012. Test the pure module with googletest in a standalone CMake project
+### 012. The chart's googletest suite in a standalone CMake project, retired by CR
 
-**Rule.** C++ unit tests live in `unittest/`, a standalone CMake project that compiles
-`model/fixedeqchart.cpp` directly and fetches googletest at cmaple's pinned commit. The class is
-tested through the binary. Fixtures are plain text at 17 significant digits, written by the
-oracle with a provenance header, and never regenerated to make a test pass. CR moves the chart
-into the class's files (047); the tests run on `nq-constrained-pi` until CR merges back, which may
-wait until S6 and S7 are mostly done, and are then retired, kept in git history: the C++ project, its
-driver, the driver's test and the CI job go; the fixtures stay, since an oracle test reads them.
+**Rule.** C++ unit tests lived in `unittest/`, a standalone CMake project that compiled
+`model/fixedeqchart.cpp` directly and fetched googletest at cmaple's pinned commit, until CR moved the
+chart into the class's files (047) and retired them, on `nq-constrained-pi` from CR's merge back
+(2026-12-07); they are kept in git history: the C++ project, its driver, the driver's test and the CI
+job went. The class is tested through the binary. The fixtures stay, since an oracle test reads them:
+plain text at 17 significant digits, written by the oracle with a provenance header, and never
+regenerated to make a test pass.
 **Why.** The pure module needs only Eigen, and a standalone project changes no shared build file;
 cmaple's test targets do not exist on Windows. IQ-TREE's own code has no unit tests.
 **Not chosen.** cmaple's googletest targets; an opt-in test directory in the main build; the chart
 kept as a second file pair, or merged only on the delivery branch.
-**Since** 2026-09-23; retirement at CR's merge back 2026-11-29, its scope 2026-11-30 (Peter).
+**Since** 2026-09-23; retirement chosen 2026-11-29, its scope 2026-11-30, done 2026-12-07 (Peter).
 
 ### 017. Port IQ-TREE's optimizer into the oracle from the C++ source
 

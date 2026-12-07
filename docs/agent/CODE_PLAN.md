@@ -523,8 +523,8 @@ The package is `test_scripts/fixedeq/oracle/`, and its tests use the pass lines 
 
 ### 3.2 Layer 2: C++ unit tests
 
-Retired on this branch by CR's commit 7 (decision 012); on `nq-constrained-pi` they run until CR
-merges back. `unittest/test_fixedeqchart.cpp`, built by its standalone CMake project and run by
+Retired by CR's commit 7 (decision 012), on `nq-constrained-pi` since CR's merge back (2026-12-07).
+`unittest/test_fixedeqchart.cpp`, built by its standalone CMake project and run by
 `test_scripts/fixedeq/unittests/unittests.py` in the Release and sanitizer variants, tested the
 chart against the fixtures under decision 021's lines: Q built from z and from the inverse, the
 residuals, seeds and references, the rejections, the target parser, the step, the diagnostics and
@@ -901,8 +901,8 @@ layer 1, and a short NQC run from S2; it ran layer 2 from S1 until CR's commit 7
 regression comparison stays local.
 
 The fork workflow is `.github/workflows/fixedeq.yaml`:
-- **Trigger.** It runs on pushes to `nq-constrained-pi`, and while CR is on its branch to
-  `nqc-consolidate`, guarded by `github.repository == 'petergoodman/iqtree3'`.
+- **Trigger.** It runs on pushes to `nq-constrained-pi`, and to a side branch while it is open (`CLAUDE.md`,
+  Git), guarded by `github.repository == 'petergoodman/iqtree3'`.
 - **Oracle tests.** In the environment created by micromamba from `environment.lock.txt`. OpenBLAS
   picks its kernels by CPU, and GitHub's runners vary: from 2026-11-20 the oracle's π* there differed
   from `sim/target.txt` in its last bits, with the image and lock unchanged. On the laptop the
@@ -2012,8 +2012,8 @@ CR, the code consolidation and reuse review (a side excursion, not a slice: no r
 table and no gate). It answers the maintainers' two comments (PLAN.md risk 29). Its reasons and evidence are
 frozen in `docs/agent/archive/`: the brief (`CR_brief_2026-11-20.md`), the reuse review with its appendix
 (`CR_reuse_review_2026-11-21.md`) and the approved plan with the facts it rests on (`CR_plan_2026-11-30.md`).
-The code work is on the side branch `nqc-consolidate` (decisions 001, 047; procedure in `CLAUDE.md`, Git), and
-changes nothing SIM-2 used. Steps:
+The code work was done on the side branch `nqc-consolidate` (decisions 001, 047; procedure in `CLAUDE.md`, Git),
+merged back on 2026-12-07, and changes nothing SIM-2 used. Steps:
 1. **Reuse review,** done 2026-11-21.
 2. **Peter's choices,** done 2026-11-29 (decisions 005, 012, 047; the message and help fixes, 2026-11-21) and
    2026-11-30: NQC's C++ comments in IQ-TREE's style (PLAN.md constraint 10; 047); the retirement keeps the
@@ -2081,21 +2081,18 @@ changes nothing SIM-2 used. Steps:
      chain from `5e720ec3` found binary `4a9b596e` equal to `25d78d6e` in every compared run.
    - A bitwise difference stops the work for diagnosis: rebuild the commits in order with the subset until the
      first differing commit is found; fix forward (no rebase, 001), the cause recorded.
-   - Records on two branches: the code-describing records change on the branch with the code; each branch
-     session commits its CHANGELOG entry and PLAN.md edits with its code; the main line's PLAN.md points to
-     the branch's top CHANGELOG entry; each branch session starts by merging `nq-constrained-pi` into the
-     branch, keeping both sides' CHANGELOG entries (date order) and PLAN.md current-state lines.
-5. **The merge,** by `CLAUDE.md`'s procedure (Git), with section 3.9's suite pair rerun against the latest
-   gate binary; it may wait until S6 and S7 are mostly done, and retires the C++ unit tests on
-   `nq-constrained-pi` (decision 012). Until then, each change to NQC's C++ on `nq-constrained-pi` is merged
-   into the branch soon after it is made, with the suite pair rerun; a change to `fixedeqchart.*` arrives as a
-   modify/delete conflict and is carried by hand into the merged file (Peter, 2026-11-29).
+5. **The merge,** done 2026-12-07 by `CLAUDE.md`'s procedure (Git; CHANGELOG, the merge back's record), Peter
+   choosing not to wait for S6 and S7: `05c6efd0` merges `nq-constrained-pi` into the branch; from it, binary
+   `f94ca7f6` matched `4a9b596e` by the control build and `25d78d6e` by section 3.9's suite pair, with
+   regression, pytest and the sanitizer as in session C; the branch's last commit removed it from
+   `fixedeq.yaml`'s trigger, and `nq-constrained-pi` fast-forwarded to it, retiring the C++ unit tests there
+   (decision 012).
 6. **One sanitizer run** (section 3.9) before code reaches the maintainers, done in session C's chain:
    maintainer questions 4 and 10 only.
 7. **The code-only branch** `nqc-review`, done 2026-12-05 in session D (CHANGELOG), by `CLAUDE.md`'s procedure
    (Git; decision 047): `cc6f500a` on `master` `6100a5f0`, its message naming `872c7992` for tests and records;
    built from an LF `git archive` as `1fecac49` and equal to R by its suite pair; no control build, since `master`
-   had moved past `63c330d9`. Its pushes wait for Peter.
+   had moved past `63c330d9`. Pushed to the fork with `master` and `nqc-consolidate`.
 
 Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
 solve replaced by `computeStateFreqFromQMatrix`, an option renamed, or the export label "at the optimizer's

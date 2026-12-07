@@ -11,26 +11,25 @@ lines: tool and model, operator, up to five "what it did" bullets, files touched
 No AI-generated scientific claim, numerical result, or citation in this project has been accepted
 without human verification against source.
 
-## 2026-12-03: CR milestone, NQC's code consolidated on `nqc-consolidate` (sessions A to C; D on 2026-12-05)
+## 2026-12-03: CR milestone, NQC's code consolidated on `nqc-consolidate` (sessions A to D), merged back 2026-12-07
 
 **Tool:** Claude Code (VS Code extension). **Model:** Claude Opus 5.5, model id `claude-opus-5-5`
 (commit trailers). **Operator:** Peter Goodman.
 
 **What it did.**
 - **Review and plan.** It wrote the reuse review (three fresh reviewers) and the CR plan; the operator chose the tier,
-  the side branch, the message and help fixes, the comment rule and the unit tests' retirement.
+  the side branch, the message and help fixes, the comment rule, the unit tests' retirement and when to merge back.
 - **Code.** On the side branch it made tier A's changes A1 to A9 to NQC's C++ (reuse of IQ-TREE's routines, the chart
   joined to NQC's files, comments in IQ-TREE's style) and the message commit, and retired the C++ unit tests.
 - **Tooling and records.** It wrote `equivalence.py`, its tests and case `entry-points`, fixed two of its bugs (operator
   approved), and wrote the plan records, the equivalence records and this entry.
 - **Validation and delivery.** It compared each commit with the gate binary, ran the unit tests and a fresh subagent's
   code review, and from a clean commit the recorded comparison, regression, tests and sanitizer run; it made the
-  maintainers' code-only branch `nqc-review` on upstream's `master` and compared its build the same way.
+  maintainers' code-only branch `nqc-review` on upstream's `master`, merged CR back, and checked both builds the same way.
 
 **Files touched.** `model/modelnonrevfixedeq.{h,cpp}`, `model/{CMakeLists.txt,partitionmodel.cpp,CLAUDE.md}`,
 `utils/tools.cpp`; deleted `model/{fixedeqchart.{h,cpp},linkedmodelhooks.h}` and the `unittest/` C++ project;
-`test_scripts/fixedeq/` (`nqc/`, `tests/`, `unittests/` removed); `.github/workflows/fixedeq.yaml`; `CLAUDE.md`;
-`docs/agent/` records; the branch `nqc-review`.
+`test_scripts/fixedeq/`; `.github/workflows/fixedeq.yaml`; `CLAUDE.md`; `docs/agent/` records; `nqc-review`.
 
 ## 2026-11-29: SIM-2 milestone, simulation study (gate G6 in part)
 

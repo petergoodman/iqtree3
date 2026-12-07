@@ -292,18 +292,19 @@ cmake --build ~/iqtree3-build -j 4
     trigger line, then `git switch nq-constrained-pi; git merge --ff-only <branch>`. Never rebase or
     squash (decision 001). Puma's clone stays on `nq-constrained-pi`.
 - **Code-only branch for the maintainers** (decision 047; first: `nqc-review`, from `nqc-consolidate`).
-  The working copy stays on the side branch throughout and never checks out `master` or the code-only
-  branch, whose trees lack `CLAUDE.md`, `.claude/` and the drivers. Pushing `master` needs Peter's
-  approval; pushing the branch needs it too, after the side branch's sanitizer run; Peter sends the link.
+  The working copy stays on the source branch (`nq-constrained-pi`, or a side branch not yet merged back;
+  `<source branch>` below) throughout and never checks out `master` or the code-only branch, whose trees
+  lack `CLAUDE.md`, `.claude/` and the drivers. Pushing `master` needs Peter's approval; pushing the branch
+  needs it too, after the source branch's sanitizer run; Peter sends the link.
   1. `git fetch upstream master:master` (fast-forward only, no checkout). `master` is not merged into
      `nq-constrained-pi` here: upstream's changes would reach the code path a study runs.
   2. The source paths: `model/modelnonrevfixedeq.{h,cpp}`, `model/CMakeLists.txt`,
      `model/modelmixture.cpp`, `model/modelprotein.{h,cpp}`, `model/partitionmodel.{h,cpp}`,
-     `main/phyloanalysis.cpp`, `utils/tools.{h,cpp}`. Write `git diff 63c330d9 <side branch> -- <paths>`
+     `main/phyloanalysis.cpp`, `utils/tools.{h,cpp}`. Write `git diff 63c330d9 <source branch> -- <paths>`
      to the scratchpad; with a temporary `GIT_INDEX_FILE`: `git read-tree master`, `git apply --cached`
      (offsets allowed, no fuzz), `git write-tree`, `git commit-tree -p master`, `git branch <name>`.
   3. Check: `git diff --name-status master <name>` lists exactly those paths, and
-     `git diff <side branch> <name> -- <paths>` has the same added and removed lines as
+     `git diff <source branch> <name> -- <paths>` has the same added and removed lines as
      `git diff 63c330d9 master -- <paths>`.
   4. The message says: source changes only; tests, records and tooling are on `nq-constrained-pi` of
      `petergoodman/iqtree3` at commit X, or, while the side branch has not merged back, on the side branch at
@@ -314,7 +315,7 @@ cmake --build ~/iqtree3-build -j 4
      CRLF, as in the working copy every tested binary was built from. Check every exported file against its
      blob (`git hash-object --no-filters`); only CRs may differ, and only where the tree's own `.gitattributes`
      sets `eol=crlf` (`terraphast/appveyor.yml`). Configure into `~/iqtree3-build-<name>`; freeze; then, from
-     the working copy on the side branch, run the candidate suite with that binary and compare it with the
+     the working copy on the source branch, run the candidate suite with that binary and compare it with the
      reference by `CODE_PLAN.md` 3.9. Session D's `crd_chain.sh`, kept in its run directory
      (`~/iqtree3-runs/cr/20261206T052737Z-872c7992-review-chain/`), does all of this step.
 - Baseline is `63c330d9` (upstream tag `v3.1.4`). The anchors in `docs/agent/` are verified

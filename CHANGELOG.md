@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-07 (twenty-eighth session): CR step 5, `nqc-consolidate` merged back into `nq-constrained-pi`
+
+- **Done.** Peter chose to merge now rather than near S7's end. `05c6efd0` merges `d1bae96c` into the branch (three
+  record conflicts, a fresh agent's check found the resolutions right); this commit drops the branch from `fixedeq.yaml`'s
+  trigger and `nq-constrained-pi` fast-forwards to it: tier A, the message commit, the chart in NQC's files, unit tests retired.
+- **Chain** (`~/iqtree3-runs/cr/20261207T062356Z-05c6efd0-merge-chain`, clean at `05c6efd0`, 4.4 h on an idle machine):
+  only records and one docstring changed since `5e720ec3`; fresh build 248 s, no warning in NQC's files, binary `f94ca7f6`,
+  `.text` equal to `4a9b596e`'s; each suite 473 asserted checks passed; all 158 compared runs equal to `25d78d6e`'s once the
+  message commit's differences are applied, 6 control runs equal, `-h` apart from H1; 201 threaded runs within 5.2e-11
+  relative (reported); regression 15 of 15; pytest 517; sanitizer (Peter's choice) as session C: questions 4 and 10 only.
+- **Failed:** nothing. **Departure:** a new build directory, `~/iqtree3-build-cr-merge`. It started after 1.6 h waiting for other jobs.
+- **Next.** CI on the push; `~/iqtree3-build` rebuilt from the main line; Peter sends the `nqc-review` link; S6/S7 planning.
+
 ## 2026-12-06 (twenty-seventh session): maintainer questions 1 and 2 withdrawn, 8 left open
 
 - **Done.** Explained questions 1, 2 and 8 to Peter: files each touches, and no effect on the fitted matrix for
