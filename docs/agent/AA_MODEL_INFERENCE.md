@@ -1177,7 +1177,8 @@ round 2 it runs ModelFinder on each alignment over two candidates, the previous 
 and that alignment's previous best, writes the partition file itself, and refits from
 `--init-model` the previous matrix. nQMaker's deposit (doi:10.5061/dryad.3tx95x6hx) holds no driver.
 ModelFinder's mixing check (`mixRevNonrev`) and the upper-casing of `-mset` names date from 2024-10-10,
-after both papers. Running the later rounds on IQ-TREE 3 meets PLAN.md maintainer questions 21 to 23.
+after both papers. Running the later rounds on IQ-TREE 3 meets PLAN.md maintainer questions 21 to 23; which
+rule and how many rounds produced the published matrices is question 25.
 
 **Citations printed.** The discriminator is purely whether `model_joint` contains the substring
 `NONREV` (`main/phyloanalysis.cpp:164-179`). Anything else, including `GTR20+G`, is attributed to

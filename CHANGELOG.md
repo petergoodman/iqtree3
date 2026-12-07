@@ -8,6 +8,29 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-06 (twenty-seventh session): maintainer questions 1 and 2 withdrawn, 8 left open
+
+- **Done.** Explained questions 1, 2 and 8 to Peter: files each touches, and no effect on the fitted matrix for
+  any likely answer (the one path into computation is `getName`, the key IQ-TREE links partitions by). Peter
+  withdrew 1 (`NQC` and `--nqc-domain` kept) and 2 (`+F<name>` with `--mdef` already reads π* from a file):
+  PLAN.md questions 1 and 2 and scope, decisions 002, 006 and 007, `CODE_PLAN.md` 1.2.
+- **Found.** NONREV's joint-fit `best_model.nex` carries no fitted matrix either (`NONREV+FO+G4{...}`); the
+  recipe's matrix step works for NQC by the documented grep or `.NQC.qmat` (2026-12-05 probe outputs).
+- **Not changed.** A comment in `nq-constrained-pi`'s `modelnonrevfixedeq.h` still calls the name provisional;
+  CR's branches already drop it. No source change, no run. **Next.** Question 8, Peter's call; else as below.
+
+## 2026-12-06 (twenty-sixth session): the outer loop's stopping rule, maintainer question 25 (exploratory)
+
+- **Done.** Answered Peter on S6's open items (question 24's four options; the later rounds). Checked whether the
+  published Q.* and NQ.* matrices came from the papers' ρ > 0.999 rule or a fixed round count: both papers' full
+  text (PMC), QMaker's figshare deposit (`QMaker.py` reread), nQMaker's Dryad file list. Question 25 in PLAN.md;
+  evidence, with the reasoning why a rerun cannot separate the rules, in `UPSTREAM_FINDINGS.md` Q25.
+- **Results.** Neither paper gives a round count per data set; neither deposit holds intermediate-round matrices;
+  nQMaker's printed step 4 assigns Q^BEST := Q^NEW before comparing them. No run, no source change.
+- **Corrected:** "confirmed not what the authors did" holds only for QMaker's sample driver; nQMaker deposits none.
+- **Next.** Peter: download nQMaker's `matrices_for_pca.zip` (browser only) for one check; questions 24 and 25 in
+  his slide deck; S6's options at the planning.
+
 ## 2026-12-05 (twenty-fifth session): CR session D, the code-only branch `nqc-review`
 
 - **Done.** `master` fast-forwarded to upstream's `6100a5f0` (3 commits: a README note; FASTA `;` comment lines, 9 lines);

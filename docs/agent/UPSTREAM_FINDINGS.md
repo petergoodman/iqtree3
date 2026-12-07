@@ -392,6 +392,48 @@ reaches every place that rebuilds a model from its name, and changes the printed
 Anchors: `getStateFreqs`; the suffix loop of `CandidateModelSet::generate`; `CandidateModel::evaluate`'s rename; `runModelFinder`'s `aln->model_name` from the best model; `freqTypeString`
 and `ModelMarkov::getName`; `ModelProtein::init`'s frequency type.
 
+## Q25
+
+Published method, 2026-12-06, read (no run). Sources:
+- QMaker, Minh et al. 2021 (doi:10.1093/sysbio/syab010, PMC8357343), and nQMaker, Dang et al. 2022
+  (doi:10.1093/sysbio/syac007, PMC9366462): full text from PubMed Central, the step lists read and the text
+  searched for "0.999", "iteration", "converge", "round", "repeat" and "loop"; supplementary files not read.
+- QMaker's figshare deposit, doi:10.6084/m9.figshare.9768101 (version 12, published 2020-12-24): file list from
+  figshare's API; three files downloaded, checked against its MD5s and not kept: `Table S1 (Correlations).docx`
+  (`f9139c64...`), `Matrices-normalized.zip` (`0fa03b10...`), `sample_training_10alignments.zip` (`5d5a1f63...`).
+- nQMaker's Dryad deposit, doi:10.5061/dryad.3tx95x6hx: file list from Dryad's API (version 167087) and its README.
+
+**The papers.** QMaker's step 4: "let ρ be the Pearson correlation coefficient between Q^BEST and Q^NEW. If
+ρ > 0.999, report Q^NEW as the best replacement matrix for the database D and stop. Otherwise, go to Step 5",
+whose step 5 sets Q^BEST := Q^NEW, adds Q^NEW to the candidates and returns to step 2; its Figure 1 legend
+agrees. nQMaker's step 4: "Assign Q^BEST := Q^NEW. If the Pearson correlation coefficient between Q^BEST and
+Q^NEW is less than 0.999, add Q^BEST to the set of candidate matrices Q, repeat from step 2. Otherwise, return
+Q^BEST as the final matrix", which, read literally, compares Q^NEW with itself and stops after one pass;
+QMaker's order, compare then assign, is presumably meant. nQMaker: "Experiments on large data sets show that the
+estimation process usually stops after three iterations." Neither paper gives a round count or a final
+correlation per data set. QMaker's run times: Q.LG about 28 h on 36 cores; the clade matrices 68 h (plant) to
+385 h (insect) on 15 cores.
+
+**The deposits.** QMaker's `Table S1 (Correlations)` holds correlations (×1000) between the six new matrices and
+20 existing ones, frequencies above the diagonal and exchangeabilities below, none between rounds;
+`Matrices-normalized.zip` holds the six Q.* matrices and Q.LG; `sample_training_10alignments.zip` holds ten
+alignments, a README and `QMaker.py` (dated 2020-11-01). `QMaker.py` takes the number of rounds as an argument
+(usage `nIterations(3)`), computes no correlation and fits `GTR20+FO` only. Round 1 runs `-S folder -m MFP -mset
+<matrices> -cmax 4`, then `--model-joint GTR20+FO --init-model LG` on its trees. Each later round runs ModelFinder
+on each alignment over two candidates, the previous round's matrix and that alignment's previous choice, writes
+the partition file and trees itself, and refits from `--init-model` the previous matrix. nQMaker's deposit lists
+`05_clades.zip`, `ASTRAL_trees.zip`, `matrices_for_pca.zip` (38,842 bytes; README: "matrices to produce the PCA
+figure"), `non_reversible_matrices.zip` (README: the six NQ.* matrices), `Pfam_datasets.zip` and `README.txt`; no
+driver. Not checked: `matrices_for_pca.zip`, which needs a browser download (Dryad refuses scripts); matrices of
+successive rounds in it would show the rule by their correlations.
+
+**Why a rerun would not settle it** (reasoning, not tested). The two rules give the same matrix whenever the
+correlation first exceeds 0.999 at the round a fixed count stops at, the usual case by nQMaker's account, and
+the published matrix does not record the count. A rerun on IQ-TREE 3 would differ from the original runs (an
+earlier IQ-TREE, ModelFinder's 2024 changes behind questions 21 and 22, seeds, fits stopping short as under risk
+24) by an amount not measured, plausibly more than one round changes a matrix once ρ > 0.999, so it could not
+place a published matrix at a round. Cost, by QMaker's times: 68 to 385 h on 15 cores per clade matrix.
+
 ## Risk 23
 
 Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may
