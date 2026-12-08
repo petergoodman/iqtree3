@@ -8,6 +8,19 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-07 (twenty-ninth session): CR's records checked; tier B and the review's side findings recorded; question 26 (exploratory)
+
+- **Done.** Checked CR's records against git, the frozen binaries, the chains' run files and CI: all true. CI on
+  `b18324ed` passed (47804919058); `~/iqtree3-build`, rebuilt from it, matches `f94ca7f6` instruction for instruction
+  (`~/iqtree3-runs/cr/20261207T105552Z-b18324ed-main-build-control`). Commit 5's comment-only check rerun with GNU `cpp`.
+- **Recorded** (`CODE_PLAN.md` section 4): the tier B list, the stationary solve moved to the copies 009 and 015 keep;
+  the reuse review's four side findings in "Known and left alone", since CR's list held only one, and may be cut.
+- **Check** (`~/iqtree3-runs/computetrans/20261208T052431Z-b18324ed-nonrev-pmsf`, unmodified binaries): no run reached
+  the derivative `computeTrans` (gdb: 0 calls, 274,276 of `ModelSet`'s, LG `-fs`); NONREV with `-fs` overruns a heap
+  buffer at setup (question 26). **Failed:** my clang comment strip printed nothing (no `-fpreprocessed`); the
+  `-lk x86` control hit a null pointer; the keep-awake pattern matched no process (short jobs, no sleep).
+- **Next.** Peter sends the `nqc-review` link; question 26 for his deck if he wants it; S6/S7 planning.
+
 ## 2026-12-07 (twenty-eighth session): CR step 5, `nqc-consolidate` merged back into `nq-constrained-pi`
 
 - **Done.** Peter chose to merge now rather than near S7's end. `05c6efd0` merges `d1bae96c` into the branch (three

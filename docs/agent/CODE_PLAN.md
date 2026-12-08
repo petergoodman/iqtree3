@@ -1880,7 +1880,25 @@ Known and left alone:
   still writes `.NQC.*` and runs the diagnostic; `--root-find` is not refused, though decision 016
   excludes it;
 - verdicts built into a variable before `check()` (`ok`, `finished`, `same`, `ref_ok`) are outside
-  `test_nqcchecks_audit.py`'s AST test; every operand is a bool today.
+  `test_nqcchecks_audit.py`'s AST test; every operand is a bool today;
+- the CR reuse review's side findings (its section 3), not acted on:
+  - `ModelMarkov::computeTrans` with derivatives has no non-reversible branch, unlike the three-argument
+    version, so for a non-reversible model it would read complex eigen storage as real. Pairwise ML distances
+    reach it only through site-specific rates, which no option creates (`-mh` and `+M` are commented out), or
+    through `ModelSet` at vector size 1 (`-lk x86`, by reading). Checked 2026-12-07 on the unmodified binary
+    (`~/iqtree3-runs/computetrans/20261208T052431Z-b18324ed-nonrev-pmsf`): in an LG `-fs` run's distances, AVX
+    kernel, gdb counted 274,276 calls of `ModelSet`'s version and none of this one; `-lk x86` with `-fs` stopped
+    at a null pointer before the distances; NONREV with `-fs` overruns a heap buffer before them (PLAN.md
+    question 26); NQC refuses `-fs` and `-ft`. No run reached it;
+  - IQ-TREE's boundary warning (`isUnstableParameters`, a rate above 0.99 × `MAX_RATE`) could print for NQC
+    when some π*_i < 1/198, since a unit-mean-rate generator has q_ij ≤ 1/(2π*_i), and would mean nothing in
+    NQC's coordinates; it only prints (its other calls are commented out), and whether NQC's `rates[]` reach
+    it was not traced;
+  - NQC's `restoreCheckpoint` parses its scores and coordinates with `convert_double` and
+    `convert_double_vec`, which throw a `string`; what catches it was not traced, so a malformed key may end
+    without an `outError` message;
+  - the MrBayes block names "gtr" for NONREV and NQC: IQ-TREE's fallback for any protein model MrBayes
+    lacks, stated in a note in the file.
 
 Monitoring, reported for every S3a and S3b fit and not asserted:
 - whether a linked round reaches IQ-TREE's `ASSERT` on a fall of more than 0.1 (formerly risk 7;
@@ -2045,9 +2063,8 @@ merged back on 2026-12-07, and changes nothing SIM-2 used. Steps:
        deleted from the tree and the build list; one 17-digit formatter, the classic-locale one (1.2.7);
        `FIRST_ORDER_GTOL` replaced by `TOL_RATE`, also 1e-4, at the label call and its two prints (1.2.6).
    - Left out: 1.2.8 (`symbols_protein` is 21 letters, so `state_order` would gain an `X`); 1.2's two items
-     not recommended; the section 1.3 copies and tier B (047); the review's section 3 side findings, of which
-     item 1 (`ModelMarkov::computeTrans` with derivatives reads the real eigen arrays whatever
-     `is_reversible` says) stays open, to be checked before it becomes a maintainer question.
+     not recommended; the section 1.3 copies and tier B (047, listed below); the review's section 3 side
+     findings, now in "Known and left alone" above, item 1 checked on 2026-12-07.
    - The labelled message commit, its expected differences fixed before any run (section 3.9). The error
      lines are written in full, with the `ERROR: ` that IQ-TREE prefixes; each text is on one line:
      - M1, old:
@@ -2094,11 +2111,23 @@ merged back on 2026-12-07, and changes nothing SIM-2 used. Steps:
    built from an LF `git archive` as `1fecac49` and equal to R by its suite pair; no control build, since `master`
    had moved past `63c330d9`. Pushed to the fork with `master` and `nqc-consolidate`.
 
-Changes that would alter numbers or the user interface (tier B, for instance the chart's stationary
-solve replaced by `computeStateFreqFromQMatrix`, an option renamed, or the export label "at the optimizer's
-tolerance" tested against the fits' own gtol rather than `TOL_RATE`, which equals it only when
-`gradient_epsilon` ≤ 1e-4, found by session C's review) are kept as options for the final stage before the
-upstream merge, when little validation work remains (decision 047).
+Changes that would alter numbers or the user interface (tier B) are kept as options for the final stage
+before the upstream merge, when little validation work remains (decision 047). Those known (the reuse review's
+section 1.4, and session C's review for the last):
+- the reversible seed built by IQ-TREE's `computeRateMatrix`, which multiplies by the mean rate's reciprocal
+  where `reversibleSeed` divides by the mean rate: the seed's last bits change, and with them the start, every
+  fit, the `.qmat` and the checkpoint (about 23 lines);
+- NQC's checkpoint keys written through `Checkpoint::putVector` and `getVector`, whose separator is ", " where
+  NQC's is ",";
+- the `+H` refusal through `posRateHeterotachy`, which changes which edge-case strings are refused;
+- the export label "at the optimizer's tolerance" tested at the fits' own gtol, max(`gradient_epsilon`,
+  `TOL_RATE`), rather than at `TOL_RATE`: they differ only when `gradient_epsilon` exceeds 1e-4, and the label's
+  test is then the stricter, so it can call "unclassified" a fit the optimizer accepted.
+
+Not tier B: the chart's stationary solve through `computeStateFreqFromQMatrix` sets up the same system and the
+same column-pivoted QR (by reading), but that function's `ASSERT`, compiled into Release builds (its text is in
+`f94ca7f6`), would abort where NQC rejects a proposal, so it stays one of the copies decisions 009 and 015 keep
+(the review's section 1.3, item 3). The option names are settled (decisions 002 and 007).
 
 S6: its list waits for the collaborative planning in PLAN.md's next step, which gives the reason (Peter,
 at SIM-2's close); cell F and decision 046 bear on its start and incumbent items. The workflow probe of

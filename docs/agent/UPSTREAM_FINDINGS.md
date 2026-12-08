@@ -434,6 +434,35 @@ earlier IQ-TREE, ModelFinder's 2024 changes behind questions 21 and 22, seeds, f
 24) by an amount not measured, plausibly more than one round changes a matrix once ρ > 0.999, so it could not
 place a published matrix at a round. Cost, by QMaker's times: 68 to 385 h on 15 cores per clade matrix.
 
+## Q26
+
+Upstream finding, 2026-12-07, unmodified v3.1.4 binary (`~/iqtree3-baseline/iqtree3`, `9a72950b`) and its frozen
+sanitizer build (`~/iqtree3-baseline-asan/iqtree3`, `323dce82`); exploratory, in
+`~/iqtree3-runs/computetrans/20261208T052431Z-b18324ed-nonrev-pmsf/` (scripts `ct_check*.sh` and the gdb scripts
+`ct_gdb.py`, `ct_count.py` kept there, every step and result in `steps.txt`). Data: `example/aa_example.phy`,
+`-T 1 --seed 1`. A guide tree from `-m LG+G4`, then IQ-TREE's PMSF step, `-m LG+C10+G4 -ft guide.treefile -te
+guide.treefile`, wrote `pmsf.sitefreq` (697 sites, 407 distinct vectors).
+- `-m NONREV+G4 -fs pmsf.sitefreq` printed NONREV's two overfitting warnings 407 times, once per site model,
+  then aborted with "free(): invalid next size (normal)" (exit 134); under gdb, after the first model, with
+  "malloc(): unaligned tcache chunk detected" in `ModelMarkov::decomposeRateMatrixNonrev`, called from
+  `ModelMarkov::init`. The sanitizer binary stopped at the first model with a heap-buffer-overflow: a 3,040-byte
+  write (380 doubles) by `ModelMarkov::getRateMatrix`, called from `ModelFactory::ModelFactory`, into a
+  1,520-byte block (190) allocated in the same constructor. Read in source:
+  the site-specific branch sizes its `rates` buffer by the `ModelSet`'s `getNumRateEntries()`, then copies the
+  first site model's rate matrix into it; that the set reports the reversible count was not traced.
+- `-m LG+G4 -fs pmsf.sitefreq` ran (exit 0, −6667.017).
+- The same LG run with `-lk x86` stopped at address 0, called from `PhyloTree::computeLikelihood` during the
+  first model optimization (gdb). Not investigated.
+- Read in source, for what would follow the setup: pairwise ML distances (`AlignmentPairwise::computeFuncDerv`)
+  with a site-specific model call `ModelSet::computeTrans`, which at vector size above 1 uses the set's joined
+  eigen arrays as real values and at vector size 1 calls each site model's `ModelMarkov::computeTrans` with
+  derivatives, which has no non-reversible branch. In the LG run (AVX kernel) gdb counted 951 calls of
+  `computeFuncDerv`, 274,276 of `ModelSet::computeTrans` and none of `ModelMarkov`'s. Whether the site-specific
+  likelihood kernels support a non-reversible model was not examined.
+
+Anchors: `ModelFactory`'s site-specific frequency branch (the `rates` buffer, `getRateMatrix`, `joinEigenMemory`);
+`ModelSet::computeTrans`; `ModelMarkov::computeTrans` with derivatives; `AlignmentPairwise::computeFuncDerv`.
+
 ## Risk 23
 
 Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may

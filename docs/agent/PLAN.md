@@ -245,7 +245,7 @@ Retired risk numbers:
 
 Peter relays these if and when he chooses; no agent contacts the maintainers (`CLAUDE.md`). He plans to
 pose them in a slide deck of his own, separate from the code-only review branch, whose commit carries
-code changes only. Questions 4 to 7, 9 to 17 and 19 to 25 are stated here in brief; what was run or read, with commands,
+code changes only. Questions 4 to 7, 9 to 17 and 19 to 26 are stated here in brief; what was run or read, with commands,
 outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same number.
 
 1. Withdrawn 2026-12-06: it asked for final public names for the model and its options. Peter keeps
@@ -353,6 +353,12 @@ outputs and anchors, is in `docs/agent/UPSTREAM_FINDINGS.md` under the same numb
     set, neither deposit holds matrices from intermediate rounds (nQMaker's `matrices_for_pca.zip` not
     checked), and by our reasoning a rerun could not tell the rules apart. Which rule, candidate set and number
     of rounds produced each published Q.* and NQ.* matrix, and which should a user follow for a new matrix?
+26. Upstream finding, 2026-12-07, unmodified binary: NONREV with a site-specific frequency file (`-fs`, here
+    IQ-TREE's own PMSF output for `aa_example`) overruns a heap buffer while building the per-site models: the
+    sanitizer binary reports a 3,040-byte write (380 rates) into a 1,520-byte block (190) in
+    `ModelMarkov::getRateMatrix`, and the Release binary aborts. By reading, the code that would compute a site
+    model's pairwise distances after that point also assumes a reversible model. NQC refuses `-fs` and `-ft`
+    (decision 008). Should a non-reversible model be refused with site-specific frequencies, or supported?
 
 ## Current state
 
