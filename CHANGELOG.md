@@ -8,17 +8,17 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
-## 2026-12-17 (thirtieth session): S7's primary analysis set (decision 048); Wheeler et al.'s OrthoMaM deposit fetched and checked
+## 2026-12-17 (thirtieth session): S7's primary analysis set (decision 048); OrthoMaM deposit checked; realignment ready for Puma
 
-- **Done.** Read Wheeler et al. 2026 in full and their deposit's scripts (github.com/phylowheeler/CLOAK, `d846718c`). Peter set
-  S7's primary analysis to that pipeline's main steps with our matrices (decision 048; 039 and 043 reopened for S7); PLAN.md and
-  CODE_PLAN.md's S7 list record it. New `s7/orthomam.py` (`fetch`, `inventory`), tests 5 passed (`b02727c3`).
-- **Check** (`~/iqtree3-runs/s7/20261218T013012Z-b02727c3-inventory`, clean): counts, species, split sizes, protein and aligned as the
-  paper says. **Failed:** the Methods' seven-group rule, 720 loci lacking a group. Found: `!` (4,049 loci) passes their realignment
-  wrapper, so S7 strips it; test loci slightly longer than training (exploratory KS p 0.002). Details: PLAN.md current state.
-- **Note.** A design-only shell scan in the scratchpad counted every character of the archive, amino acids included; its output
-  was not read, so no composition was seen before the confirmatory plan.
-- **Next.** Peter: the 720 loci and the split (risk 9); the agent: Muscle5 realignment and Divvier-pf scripts for Puma.
+- **Done.** Read Wheeler et al. 2026 and their deposit's scripts (`d846718c`). Peter set S7's primary analysis to that pipeline
+  with our matrices (decision 048; 039 and 043 reopened for S7). `s7/orthomam.py` fetched and checked the deposit (`b02727c3`,
+  `802bd41d`): as the paper says, except the seven-group rule (720 loci lack a group) and `!` (4,049 loci), which their wrapper
+  keeps. Peter kept the 720 loci and the split, and had every non-amino-acid character stripped before realignment.
+- **Realignment.** `s7/realign.py` and `s7/slurm/realign.sbatch`: Muscle5 v5.3 (and v5.1, for later) downloaded; laptop timings
+  set three 94-core jobs, eight threads for cost ≥ 2e11 (CODE_PLAN.md section 4, S7, step 2). v5.1 differs from v5.3 on the
+  median locus (SP 0.998, TC 0.913). Tests 11 passed.
+- **Note.** A design-only scratch scan counted every character, amino acids included; its output was not read.
+- **Next.** Peter submits the three jobs; the agent writes Divvier-pf's script; then S7's collaborative planning.
 
 ## 2026-12-07 (twenty-ninth session): CR's records checked; tier B and the review's side findings recorded; question 26 (exploratory)
 

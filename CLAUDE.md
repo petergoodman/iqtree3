@@ -150,6 +150,9 @@ cmake --build ~/iqtree3-build -j 4
 - **S7 data** (decision 048): `test_scripts/fixedeq/s7/orthomam.py fetch --git git.exe` downloads Wheeler et al.'s
   deposit (OrthoMaM loci and split, species tree) at its pinned commit into `~/iqtree3-data/raw/wheeler2026-cloak/`,
   read-only; `orthomam.py inventory --git git.exe` checks it against the paper into a new `~/iqtree3-runs/s7/` directory.
+  Realignment (`CODE_PLAN.md` section 4, S7, step 2; usage in `s7/realign.py`'s docstring): Muscle5 release binaries in
+  `~/iqtree3-data/tools/muscle-v5.3/` and `muscle-v5.1/`, read-only, SHA-256 beside each; on Puma
+  `s7/slurm/realign.sbatch SHARD SHARDS RUNDIR TAR MUSCLE CLONE` per shard, then `realign.py collect --out RUNDIR --tarball`.
 - **Puma (UA HPC), for SIM-2 and S7.**
   - **Policy.** Under UA's agentic AI policy the agent never connects to the cluster, submits or
     operates jobs, or holds credentials. It writes and commits the scripts; Peter clones or pulls,
