@@ -4,8 +4,9 @@
 > S5 comparison failed, counted and accepted by Peter; its cause, retired risk 27, settled by
 > decision 039's revision) and the branch is the first release
 > candidate; SIM-1, the first simulation slice (decision 040), closed 2026-11-18; SIM-2, the simulation
-> study on Puma, closed 2026-11-29 (gate record in `CHANGELOG.md`); S6 and S7 wait for collaborative
-> planning; approach accepted by the IQ-TREE maintainers (reported by Peter, 2026-10-01).**
+> study on Puma, closed 2026-11-29 (gate record in `CHANGELOG.md`); S7's primary analysis is set
+> (decision 048, 2026-12-17) and the rest of S6's and S7's planning is open; approach accepted by the
+> IQ-TREE maintainers (reported by Peter, 2026-10-01).**
 > Peter owns this document.
 
 This is the project's living core document: what we are building and why, the constraints the
@@ -79,13 +80,15 @@ G0 to G3 of the synthesis are met with this evidence:
 All eight were met by S4's close; the audit, with each criterion's evidence, is in the S4 entry of
 `CHANGELOG.md`.
 
-Scientific success criterion (proposed placeholder). Frozen matrices are evaluated on the same
-held-out genes under one declared nuisance policy across the D08 arms, with uncertainty from
-resampling genes. Candidate criterion: the general refit at π* exceeds both the reversible refit
-at π* and the frequency-replacement arm in held-out log-likelihood by more than the resampling
-uncertainty, and non-reversibility is judged as decision 041 sets. Whatever criterion is adopted
-is written as a confirmatory plan in the repository before any training or evaluation data are
-read.
+Scientific success criterion (open, risk 11). S7's primary analysis (decision 048) scores each
+matrix by its gene trees' Lin–Rajan–Moret distance to the species tree, paired per test locus, as
+Wheeler et al. did; the criterion on that endpoint is open. The earlier placeholder, now at most a
+secondary analysis: frozen matrices are evaluated on the same held-out genes under one declared
+nuisance policy across the D08 arms, with uncertainty from resampling genes, the general refit at
+π* exceeding both the reversible refit at π* and the frequency-replacement arm in held-out
+log-likelihood by more than the resampling uncertainty, and non-reversibility judged as decision
+041 sets. Whatever criterion is adopted is written as a confirmatory plan in the repository before
+π* is computed or any matrix is trained on the study's data.
 
 ## Scope of the first release
 
@@ -173,7 +176,9 @@ section 4.1. Missing sequences count as unknown states under `-p` but not under 
 so the partition type is part of the record, together with the gap and ambiguity treatment, any
 smoothing, and the vector at 17 significant digits. For the turtle test data the difference lies
 below the 8 decimals IQ-TREE prints (baseline runs 8 and 9). The real π* is computed only after
-the confirmatory plan is in the repository, because computing it reads the training data. S0 to
+the confirmatory plan is in the repository, because computing it reads the training data; its
+source for S7 is open (the pooled uncleaned training loci, as above, against Wheeler et al.'s
+composition of each test locus, `-mfreq F`, for the reversible arms; next step). S0 to
 S4 use the test target of decision 023, recorded at 17 significant digits in the G0 manifest
 (`test_scripts/fixedeq/manifest/g0_manifest.md`). SIM-1 and SIM-2 simulate at NQ.bird's
 stationary distribution (decision 040), never at the real π*. The oracle's port
@@ -209,7 +214,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | SIM-1 | G5 (simulation support), G6 (part) | Simulator check, exact recovery and screen, pipeline and pilot | AliSim's two-taxon exact check (three joint-law configurations, the root composition, frozen and gate binaries byte-identical) passes, or its fallback does; the oracle's NQC objective fitted to exact pattern frequencies returns the true Q in R1 to R6 within decision 021's SIM-1 rows; the screen's 14 fits tabled with flags and follow-ups; bird scaffold committed; pipeline with its reproducibility and wiring checks; pilot run (SIM-2's plan, first listed here, moved to its own session by Peter on 2026-11-18) | done 2026-11-18 (gate record in `CHANGELOG.md`, SIM-1 close; exact recovery passed after R4's counted failure and a solver fix) |
 | SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | done 2026-11-29 (gate record in `CHANGELOG.md`, SIM-2 close): every phase of the five shards and of the seeded GTR20 arm (decision 046) done, none failed; the confirmatory `analyze` failed no asserted row; departures and the independent audit's qualifications named; S6's and S7's lists wait for collaborative planning (Peter). Plans: `docs/agent/archive/SIM2_plan_2026-11-19.md`, `SIM2_gtr20_seeded_plan_2026-11-24.md`; audit: `SIM2_audit_2026-11-28.md` |
 | S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started; its list with S7's collaborative planning (next step) |
-| S7 | G6 | Science | the confirmatory plan's checks, with decision 039's convergence protocol; the parametric bootstraps of decisions 040 and 041 and the gene resampling of π*; G6's remaining conditions | not started; paused for collaborative planning (next step) |
+| S7 | G6 | Science: decision 048's primary analysis, Wheeler et al.'s pipeline with this study's matrices | the primary analysis (`CODE_PLAN.md` section 4, S7) and the confirmatory plan's checks; whether decision 039's convergence protocol, the parametric bootstraps of decisions 040 and 041 and the gene resampling of π* stay is open; G6's remaining conditions | planned in part (decision 048, 2026-12-17); its data check, then realignment and Divvier-pf, next; the rest waits for collaborative planning (next step) |
 
 ## Risks and open questions
 
@@ -217,10 +222,10 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 
 | # | Item | Resolved by |
 |---|---|---|
-| 9 | Real training data: the full set, with a written confirmatory plan, for S7 (S5 uses no real set beyond aa_example, decision 042). Expected: OrthoMaM v12 as Wheeler et al. used it (190 species, 6,769 loci, about 1,000 for training, most of 100 to 2,000 columns; decision 043) | Peter |
-| 11 | Scientific success criterion and manuscript details (placeholder above) | Peter, in S7's collaborative planning (next step), with SIM-2's results (decision 041) |
+| 9 | Real data for S7: Wheeler et al.'s deposited OrthoMaM v12 loci and split (decision 048), checked against the paper by `s7/orthomam.py inventory`. The confirmatory plan, written before π* is computed or any matrix trained on these data, is still to come (S5 uses no real set beyond aa_example, decision 042) | Peter: the plan |
+| 11 | Scientific success criterion and manuscript details (placeholder above); the primary endpoint is set by decision 048 (gene trees' Lin–Rajan–Moret distance) | Peter, in S7's collaborative planning (next step), with SIM-2's results (decision 041) |
 | 23 | Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may restore stale top-level model keys, for every model (`UPSTREAM_FINDINGS.md`, Risk 23). Outside S3's validation paths, which use `-te` | Checked before it becomes a question for the maintainers |
-| 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: in SIM-2's cell A the oracle's climb gained 48 to 395 over IQ-TREE's 20-round endpoints (cell means), and in cell H IQ-TREE at its default rounds still ended 118 to 525 below its climb. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039's setting, measured by SIM-2; its clause reopening IQ-TREE's L-BFGS-B for NQC, on which SIM-2's results bear, goes to S7's collaborative planning (next step) |
+| 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: in SIM-2's cell A the oracle's climb gained 48 to 395 over IQ-TREE's 20-round endpoints (cell means), and in cell H IQ-TREE at its default rounds still ended 118 to 525 below its climb. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039's setting, measured by SIM-2; its clause reopening IQ-TREE's L-BFGS-B for NQC, on which SIM-2's results bear, goes to S7's collaborative planning (next step). For S7, 048 reopens 039's setting, and Peter expects every arm to run at IQ-TREE's own stopping, its shortfall stated as a limitation (2026-12-17) |
 | 26 | Compute: SIM-2 and S7 run on UA HPC's Puma under UA's agentic AI policy and Peter's norms (`CLAUDE.md`, Puma). SIM-2's cost model (`CODE_PLAN.md` 3.8; estimates from SIM-1's pilot and S3c, with Puma's per-core speed, thread efficiency, evaluation and climb iteration counts assumed): 308 NQC fits with stage B and 176 GTR20 fits, about 19,700 charged core-hours in one 48 h round, rising to at least 26,300 to 39,900 over two or three rounds if the climbs run long or the estimates are 1.5 times low. S7, unverified extrapolation from S3c (`docs/agent/archive/SIM_plan_2026-11-07.md`, Appendix C): one NQC `-S` fit at 190 taxa and 1000 genes about 80 core-hours; NQC's first linked fit from LG took 5,000 to 13,000 evaluations and each later round 700 to 4,400, so a training run's cost is set by its first fit and its round count. SIM-1's pilot on the laptop (`-T 6`, round cap 20): 26 to 48 min and 0.6 GB a fit at 30 genes, 2.4 h and 1.5 GB at 100; at 1000 genes IQ-TREE asked for 10.1 GB | Peter's ceiling, 40,000 charged core-hours (2026-11-19): the agent projects the total from measured times after each round and stops for Peter only above it. SIM-2's five shards charged about 19,600 (cores × wall times: round 1 about 18,500 at 94 cores, round 2 1,101 at 48; Puma's accounting not read). The seeded GTR20 arm (046), projected from its laptop calibration by `sim2_gtr20.py design`: 3,267 charged at the median estimates, 4,900 at 1.5 ×, 8,097 if every job ran to its 40 h cap, so SIM-2's cumulative 22,881 to 27,711; measured 4,398 (cores × sacct's elapsed), so SIM-2, now closed, charged about 24,012 in all. S7's ceiling: Peter, in S7's collaborative planning; SIM-2's measured core-hours per fit are in its confirmatory `analysis.md` (`~/iqtree3-runs/sim2/20261128T211700Z-5ac0dbd1-analyze/`), "Measured cost (exploratory, for S7)" |
 | 28 | Low-flux rates, narrowed by SIM-2 (aim 7, stage P against stage B; gate record in `CHANGELOG.md`). SIM-1's pilot found low-flux rates pushed toward the domain floor, always underestimated, the same pairs across replicates (`explore/pilot_rate_errors.py`, commit `f181cf38`). Answered by SIM-2 (an exploratory reading): at 100 genes and above, IQ-TREE's process stopping short, since stage B cut R0's third flux quintile's RMS log error from 1.40 at P to 0.23 at 100 genes. Still open: the lowest flux quintile reached the log 1.25 line at no size up to 1000 genes; coordinates held at the domain floor carry most of that quintile's error at 30 and 100 genes; every 30-gene B stopped at its time cap still moving low-flux rates, so those values are not converged; P's lower 30-gene error is early stopping (`CODE_PLAN.md` section 4, SIM-2's known limits, "Low-flux rates" and "Time-capped climbs") | S7's collaborative planning (next step): what S7 claims about low-flux rates |
 | 29 | CR, the code consolidation and reuse review (a side excursion, not a slice): the maintainers' comments, reported by Peter on 2026-11-20 and made in discussion rather than from the code, that NQC's new files be condensed into one and that its reuse of IQ-TREE's code and commands (NONREV and `ModelMarkov` as the base) be checked. A consolidation that is not bitwise equal at `-T 1` to SIM-2's binary (`~/iqtree3-binaries/25d78d6e/`) would separate the submitted code from the validated code. Peter's choices are all taken: the reuse review's message and help fixes as one labelled commit (2026-11-21); decisions 047, 012 and 005 (2026-11-29): tier A only on the side branch `nqc-consolidate`, tier B kept for the final stage before the upstream merge, the copies that decisions 009 and 015 cause kept and not offered, a code-only delivery branch off `master`, the chart joining the class's files with the C++ unit tests retired when CR merges back (done 2026-12-07), a checked cast to NQC in place of the hooks header; and (2026-11-30, with the plan) NQC's comments in IQ-TREE's style (constraint 10), the fixtures kept, the whole check suite compared, NONREV's overfitting warnings added, the delivery branch made and built without a checkout. The approved plan: `docs/agent/archive/CR_plan_2026-11-30.md`; its equivalence test: `CODE_PLAN.md` 3.9. Findings: `CR_brief_2026-11-20.md` and `CR_reuse_review_2026-11-21.md` in the same archive | Peter sending the maintainers the link to the pushed code-only branch `nqc-review`; tier B at the final stage before the upstream merge (`CODE_PLAN.md` section 4, CR); sessions C and D found the consolidated and code-only binaries equal to `25d78d6e`, and the merge back (2026-12-07) found the main line's build `f94ca7f6` equal too |
@@ -458,11 +463,18 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
 
 ## Next step
 
-SIM-2 is closed (gate record: `CHANGELOG.md`, SIM-2 close). Its independent audit raised questions about the
-current S7 plan, so before any S6 or S7 work Peter and the agent reconsider, thoroughly and together, S7's
-pipeline, its plan, and the goal of the paper and of the empirical analysis. That planning also writes S6's
-list (Peter, at SIM-2's close): SIM-2 ran no Level 3 fit, so it does not settle whether S6's Level 3 driver is
-worth building, and S6 builds the workflow S7 runs. It takes up:
+S7's primary analysis is set (decision 048; its steps in `CODE_PLAN.md` section 4, S7). Next: its data check
+(`s7/orthomam.py`), then, because both take cluster time, the realignment of all 6,769 loci with the current
+Muscle5 and Divvier-pf on the 1,000 realigned training loci, on Puma (the agent writes and commits the
+scripts, Peter submits them; `CLAUDE.md`, Puma).
+
+The rest of S7's planning, and S6's, Peter and the agent do together, before any training. SIM-2 ran no
+Level 3 fit, so it does not settle whether S6's Level 3 driver is worth building; one QMaker-style pass, as
+Wheeler et al. ran, needs none. It takes up:
+- decision 048's open items: training settings (`-S`, as Wheeler et al., or decision 043's `-p`); the arms
+  (the reversible matrix, NQC, NONREV as fitted and with each locus's composition); π*'s source and the
+  composition at inference (each locus's, `-mfreq F`, for the reversible arms; π* for NQC; a reversible arm at
+  π* as NQC's matched control); whether held-out likelihood and decision 041's test stay as secondary analyses;
 - risk 11's scientific criterion, with SIM-2's results and the qualifications in `CODE_PLAN.md` section 4's
   SIM-2 known limits;
 - decision 039's clause reopening IQ-TREE's L-BFGS-B for NQC, with the two readings of SIM-2's evidence in
@@ -473,10 +485,12 @@ worth building, and S6 builds the workflow S7 runs. It takes up:
   question, with question 7;
 - S6's scope, given the workflow probe (current state): whether the later rounds' driver, which needs no NQC
   code, stays a slice or joins S7, and whether the guide step's loss of π* (question 24) is handled by that
-  driver, by an upstream fix, or both.
+  driver, by an upstream fix, or both;
+- where S7's analysis lives: here, or a repository of its own after S6 that pins this one's binary and oracle
+  by commit (raised by Peter, 2026-12-17).
 
-S6's and S7's lists are written only after that. Puma's clone may now be pulled; the main line's build
-`f94ca7f6` is copied there before S7 runs on it.
+S6's list, and S7's beyond the primary analysis's steps, are written only after that. Puma's clone may now be
+pulled; the main line's build `f94ca7f6` is copied there before S7 runs on it.
 
 CR is done and merged back (`CHANGELOG.md`, 2026-12-07). Waiting on Peter: sending the maintainers the link to
 `nqc-review`. Tier B waits for the final stage before the upstream merge (decision 047).

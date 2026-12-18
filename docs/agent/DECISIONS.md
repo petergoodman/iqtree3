@@ -179,7 +179,7 @@ Each compared fit in SIM-2 and S7 has one declared stopping setting, its ending 
 conclusions survive relaxed settings or a reference fit. In SIM-2 every NQC fit runs IQ-TREE capped at
 20 linked rounds (stage P), then the oracle's z climb from P's endpoint (stage B, stall rule and caps
 in `CODE_PLAN.md` 3.8); B is a peak only where `flux.certificate` passes (021), else "highest found";
-GTR20 fits are capped at 20, seeded per 046, checked by relaxed refits; default rounds compared at 300. S7 uses this setting.
+GTR20 fits are capped at 20, seeded per 046, checked by relaxed refits; default rounds compared at 300. S7's setting: reopened by 048.
 **Why.** S3c: endpoints up to 4.2 below converged peaks; where fits stop reversed two of three
 comparisons. The cap moved Ĉ ≤ 0.0005 at 30 genes; at 100 the capped fit sat ≥ 90 below B, Ĉ 0.0017 off.
 **Not chosen.** IQ-TREE's L-BFGS-B for NQC, revisited if SIM-2 shows arm differences the size of the
@@ -229,7 +229,7 @@ by one (016) lack. Level 2 is nQMaker's step 3, the step NQC changes. Accepted c
 mammal ortholog gene trees disagree with the species tree (Wheeler et al.), which `-p` ignores.
 **Not chosen.** `-S` (a sensitivity arm is S7's to decide); Level 1 (branch lengths from another
 model); Level 3 (S6's driver, up to three rounds); a topology estimated within the study.
-**Since** 2026-11-16 (Peter).
+**Since** 2026-11-16 (Peter); S7's training setting reopened by 048 (2026-12-17).
 
 ### 044. Move a truth to another composition by T3 transport
 
@@ -273,6 +273,19 @@ the truth's lnL. At 30 genes seeded fits beat it by 99 to 100, I–V drifting to
 **Not chosen.** The default-seed arm alone; no reversible comparison in D; `--init-exchange LG` (at most
 427 ×); seeding at the truth; editing IQ-TREE's bounds; p = 0.1; p = 0.02 (1.43 × the time, round cap).
 **Since** 2026-11-24 (Peter; p and the reported ceiling after the laptop calibration, the same day).
+
+### 048. S7's primary analysis follows Wheeler et al.'s pipeline, with this study's matrices
+
+**Rule.** S7's primary analysis takes the main steps of Wheeler et al. 2026's best-model pipeline (doi:10.1093/molbev/msag182,
+Fig. 3's top row), the same software but this study's versions and settings: their deposited OrthoMaM v12 loci and split
+(github.com/phylowheeler/CLOAK at `d846718c`); Muscle5 realignment of every locus at its defaults; Divvier-pf on the
+training loci only; training; frequency replacement or NQC's counterpart; one gene tree per unfiltered test locus;
+Lin–Rajan–Moret distance to the deposited species tree, paired per locus against the unfiltered-trained baseline. Training
+and stopping settings (039 and 043 reopened for S7), arms, π*'s source and the criterion stay open (PLAN.md, next step).
+**Why.** Timing; gene-tree accuracy is the practical claim; SIM-2's audit found masking alone can raise Ĉ.
+**Not chosen.** A new subset or split; Wheeler et al.'s exact versions and QMaker settings; filtering the test loci
+(CLOAK); held-out likelihood as the primary endpoint.
+**Since** 2026-12-17 (Peter).
 
 ## Model class
 

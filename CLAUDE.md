@@ -141,6 +141,15 @@ cmake --build ~/iqtree3-build -j 4
   BAliBASE 3.0 reference sets 1 to 5 (Thompson et al. 2005, doi:10.1002/prot.20527), the benchmark of
   CLOAK's paper, Wheeler et al. (doi:10.1093/molbev/msag182): `BAliBASE_R1-5.tar.gz` from
   `http://bigest-icube.fr/balibase/BalibaseDownload/`, placed by Peter in `~/iqtree3-data/raw/balibase/`.
+- **Papers**, read-only, in `~/iqtree3-data/raw/papers/` with `SHA256SUMS`: QMaker (Minh et al. 2021,
+  doi:10.1093/sysbio/syab010), nQMaker (Dang et al. 2022, doi:10.1093/sysbio/syac007) and CLOAK
+  (Wheeler et al. 2026, doi:10.1093/molbev/msag182), main texts without supplements. Read them there
+  before fetching. The Read tool cannot open PDFs on Windows (no poppler there): in WSL, `pdftotext
+  -layout FILE -` for text, and for figures and equations `pdftoppm -f N -l N -r 150 -png FILE
+  SCRATCHPAD/name`, then Read the PNG.
+- **S7 data** (decision 048): `test_scripts/fixedeq/s7/orthomam.py fetch --git git.exe` downloads Wheeler et al.'s
+  deposit (OrthoMaM loci and split, species tree) at its pinned commit into `~/iqtree3-data/raw/wheeler2026-cloak/`,
+  read-only; `orthomam.py inventory --git git.exe` checks it against the paper into a new `~/iqtree3-runs/s7/` directory.
 - **Puma (UA HPC), for SIM-2 and S7.**
   - **Policy.** Under UA's agentic AI policy the agent never connects to the cluster, submits or
     operates jobs, or holds credentials. It writes and commits the scripts; Peter clones or pulls,
