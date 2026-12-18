@@ -8,6 +8,18 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-18 (thirty-first session): S7's Divvier-pf ready for Puma
+
+- **Version.** Divvier's GitHub last changed in 2019; v1.01 (`70ceca5b`) is its only release and bioconda's only version.
+  Wheeler et al.'s Methods name none; their deposit (all seven `cloak_env.yml` versions, `divvierpf.sh`) takes it unpinned
+  from bioconda, so the version holds by elimination, the build unrecorded. Settings theirs (`-partial -divvygap`).
+- **Done.** Bioconda's 1.01 (`h5ca1c30_5`, `s7/divvier.lock`) and a source build as backup in `~/iqtree3-data/tools/divvier-v1.01/`;
+  both reproduce the release's example and agree byte for byte on three loci, a rerun too. `s7/divvierpf.py` and
+  `s7/slurm/divvierpf.sbatch`; tests 13 passed. Laptop timing projects 19.7 core-hours; one 32-core job (CODE_PLAN.md, S7, step 3).
+- **Failed.** The upstream Makefile under g++ 12 (missing `<cstring>`; built with `-include cstring`); my first example
+  check omitted `-mincol 4`; one JSON read used Debian's system Python, against the rule.
+- **Next.** Realignment's last two shards (17 h on 2026-12-18), `realign.py collect --tarball`, then Peter's Divvier-pf job.
+
 ## 2026-12-17 (thirtieth session): S7's primary analysis set (decision 048); OrthoMaM deposit checked; realignment ready for Puma
 
 - **Done.** Read Wheeler et al. 2026 and their deposit's scripts (`d846718c`). Peter set S7's primary analysis to that pipeline
@@ -16,9 +28,10 @@ development.
   keeps. Peter kept the 720 loci and the split, and had every non-amino-acid character stripped before realignment.
 - **Realignment.** `s7/realign.py` and `s7/slurm/realign.sbatch`: Muscle5 v5.3 (and v5.1, for later) downloaded; laptop timings
   set three 94-core jobs, eight threads for cost ≥ 2e11 (CODE_PLAN.md section 4, S7, step 2). v5.1 differs from v5.3 on the
-  median locus (SP 0.998, TC 0.913). Tests 11 passed.
-- **Note.** A design-only scratch scan counted every character, amino acids included; its output was not read.
-- **Next.** Peter submits the three jobs; the agent writes Divvier-pf's script; then S7's collaborative planning.
+  median locus (SP 0.998, TC 0.913). Tests 11 passed. A design-only scratch scan counted every character; its output was not read.
+- **Puma, at `3a0d9fc0`.** Preflight (interactive): both downloads' SHA-256 as recorded; test_108 in 36.0 s on one core (laptop
+  47.4 s). Submitted 2026-12-17: jobs 25080409 to 25080411 are shards 1 to 3, logs `<run dir>/slurm-<jobid>.out`.
+- **Next.** After the jobs, `realign.py collect`; the agent writes Divvier-pf's script; then S7's collaborative planning.
 
 ## 2026-12-07 (twenty-ninth session): CR's records checked; tier B and the review's side findings recorded; question 26 (exploratory)
 

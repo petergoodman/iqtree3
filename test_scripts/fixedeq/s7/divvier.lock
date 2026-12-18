@@ -1,0 +1,14 @@
+# Divvier 1.01 for S7's Divvier-pf (decision 048; CODE_PLAN.md section 4, S7, step 3): bioconda's build h5ca1c30_5
+# of github.com/simonwhelan/Divvier tag v1.01 (70ceca5b), solved on 2026-12-18 from
+#   conda create -p PREFIX --override-channels -c conda-forge -c bioconda divvier=1.01=h5ca1c30_5
+# Recreate it with `conda create -p PREFIX --file divvier.lock`; the binary, PREFIX/bin/divvier, runs without
+# activation (RPATH $ORIGIN/../lib) and its SHA-256 is divvierpf.py's DIVVIER entry for this build.
+# platform: linux-64
+# created-by: conda 25.7.0
+@EXPLICIT
+https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda#67bdb8e76d3bec81156cb2c710969894
+https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda#81a4f5e446f547da7bdf1f5317e48c1b
+https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda#a9f577daf3de00bca7c3c76c0ecbd1de
+https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda#0301913580532546d44d35f917044f76
+https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda#bff637e9c25b6ebc1e67bbe5eddc8ef1
+https://conda.anaconda.org/bioconda/linux-64/divvier-1.01-h5ca1c30_5.tar.bz2#0f146e34b8a65cc68be575c45c47ad47

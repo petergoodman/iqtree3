@@ -1,4 +1,4 @@
-"""S7's data driver, test_scripts/fixedeq/s7/orthomam.py (decision 048), on constructed inputs only."""
+"""S7's drivers in test_scripts/fixedeq/s7/ (decision 048), on constructed inputs only."""
 import sys
 import tarfile
 from pathlib import Path
@@ -11,6 +11,7 @@ sys.path.insert(0, str(FIXEDEQ / "s7"))
 from oracle import readers  # noqa: E402
 import orthomam as om  # noqa: E402
 import realign as ra  # noqa: E402
+import divvierpf as dp  # noqa: E402
 
 
 def test_strip_keeps_only_the_twenty_amino_acids():
@@ -112,3 +113,51 @@ def test_unsafe_members():
     assert om.unsafe(up) == "path leaves the archive"
     assert om.unsafe(link) == "neither a regular file nor a directory"
     assert om.unsafe(tarfile.TarInfo("/abs")) == "path leaves the archive"
+
+
+def test_column_map_accepts_partial_filtering_and_refuses_anything_else():
+    inp = [("a", b"ACD-E"), ("b", b"AC-DE"), ("c", b"ACCDE")]
+    # column 1 dropped, b's first residue removed
+    out = [("a", b"AD-E"), ("b", b"--DE"), ("c", b"ACDE")]
+    assert dp.column_map(inp, out) == [0, 2, 3, 4]
+    assert dp.column_map(inp, [(n, b"") for n, _ in inp]) == []
+    for bad in ([("a", b"AE-E"), ("b", b"--DE"), ("c", b"ACDE")],        # a residue changed
+                [("a", b"DA-E"), ("b", b"--DE"), ("c", b"CADE")],        # columns reordered
+                [("a", b"ADDE"), ("b", b"--DE"), ("c", b"ACDE")],        # a residue where the input has a gap
+                [("b", b"--DE"), ("a", b"AD-E"), ("c", b"ACDE")],        # rows reordered
+                [("a", b"AD-E"), ("b", b"--D"), ("c", b"ACDE")],         # unequal widths
+                [("a", b"AD-E"), ("b", b"--DE"), ("c", b"-CDE")]):       # a column of one residue
+        with pytest.raises(ValueError):
+            dp.column_map(inp, bad)
+
+
+FAKE_DIVVIER = """#!/bin/bash
+f="${@: -1}"
+[ -e "$f.PP" ] && exit 3
+echo pp > "$f.PP"
+awk 'NR % 2 == 1 {print; next} {s = substr($0, 1, 1) substr($0, 3); if (NR == 4) s = "-" substr(s, 2); print s}' \\
+    "$f" > "${f%.fas}.partial.fas"
+"""
+
+
+def test_filter_one_starts_clean_checks_and_keeps_failures(tmp_path):
+    fake = tmp_path / "divvier"
+    fake.write_text(FAKE_DIVVIER, newline="\n")
+    fake.chmod(0o755)
+    run = tmp_path / "run"
+    (run / "filtered").mkdir(parents=True)
+    (run / "work" / "x").mkdir(parents=True)
+    (run / "work" / "x" / "x.fas.PP").write_text("left by a killed job")
+    inp = [("a", b"ACD-E"), ("b", b"AC-DE"), ("c", b"ACCDE")]
+    rec = dp.filter_one(fake, "x", inp, run)
+    assert rec["status"] == "done", rec
+    assert (rec["columns_in"], rec["columns_out"], rec["residues_in"], rec["residues_kept"]) == (5, 4, 13, 9)
+    assert om.parse_fasta((run / "filtered" / "x.fas").read_bytes()) == [("a", b"AD-E"), ("b", b"--DE"),
+                                                                         ("c", b"ACDE")]
+    assert not (run / "work" / "x").exists()
+    # here the stand-in leaves a column of one residue, so the output is refused and the work directory kept
+    rec = dp.filter_one(fake, "y", [("a", b"ACD"), ("b", b"ACD"), ("c", b"-CD")], run)
+    assert rec["status"] == "failed" and rec["exit_code"] == 0
+    assert not (run / "filtered" / "y.fas").exists() and (run / "work" / "y" / "y.fas.PP").exists()
+    with pytest.raises(ValueError):
+        dp.filter_one(fake, "z", [("a", b"AC"), ("b", b"--")], run)

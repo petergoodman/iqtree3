@@ -214,7 +214,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | SIM-1 | G5 (simulation support), G6 (part) | Simulator check, exact recovery and screen, pipeline and pilot | AliSim's two-taxon exact check (three joint-law configurations, the root composition, frozen and gate binaries byte-identical) passes, or its fallback does; the oracle's NQC objective fitted to exact pattern frequencies returns the true Q in R1 to R6 within decision 021's SIM-1 rows; the screen's 14 fits tabled with flags and follow-ups; bird scaffold committed; pipeline with its reproducibility and wiring checks; pilot run (SIM-2's plan, first listed here, moved to its own session by Peter on 2026-11-18) | done 2026-11-18 (gate record in `CHANGELOG.md`, SIM-1 close; exact recovery passed after R4's counted failure and a solver fix) |
 | SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | done 2026-11-29 (gate record in `CHANGELOG.md`, SIM-2 close): every phase of the five shards and of the seeded GTR20 arm (decision 046) done, none failed; the confirmatory `analyze` failed no asserted row; departures and the independent audit's qualifications named; S6's and S7's lists wait for collaborative planning (Peter). Plans: `docs/agent/archive/SIM2_plan_2026-11-19.md`, `SIM2_gtr20_seeded_plan_2026-11-24.md`; audit: `SIM2_audit_2026-11-28.md` |
 | S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started; its list with S7's collaborative planning (next step) |
-| S7 | G6 | Science: decision 048's primary analysis, Wheeler et al.'s pipeline with this study's matrices | the primary analysis (`CODE_PLAN.md` section 4, S7) and the confirmatory plan's checks; whether decision 039's convergence protocol, the parametric bootstraps of decisions 040 and 041 and the gene resampling of π* stay is open; G6's remaining conditions | planned in part (decision 048, 2026-12-17); its data checked (current state); realignment ready for Puma, Divvier-pf next; the rest waits for collaborative planning (next step) |
+| S7 | G6 | Science: decision 048's primary analysis, Wheeler et al.'s pipeline with this study's matrices | the primary analysis (`CODE_PLAN.md` section 4, S7) and the confirmatory plan's checks; whether decision 039's convergence protocol, the parametric bootstraps of decisions 040 and 041 and the gene resampling of π* stay is open; G6's remaining conditions | planned in part (decision 048, 2026-12-17); its data checked (current state); realignment running on Puma, Divvier-pf ready (script, environment, laptop timing); the rest waits for collaborative planning (next step) |
 
 ## Risks and open questions
 
@@ -481,10 +481,13 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
 ## Next step
 
 S7's primary analysis is set (decision 048; its steps in `CODE_PLAN.md` section 4, S7) and its data checked
-(current state). The realignment of all 6,769 loci with Muscle5 v5.3 is ready for Puma: three jobs of 94
-cores (`CODE_PLAN.md` section 4, S7, step 2, with the timing behind the layout); Peter submits them, then
-`realign.py collect` checks the result. Next, while they run: the Divvier-pf script for the 1,000 realigned
-training loci (the agent writes and commits Puma scripts, Peter submits them; `CLAUDE.md`, Puma).
+(current state). The realignment of all 6,769 loci with Muscle5 v5.3 runs on Puma: jobs 25080409 to 25080411,
+shards 1 to 3 of 94 cores, submitted 2026-12-17 at `3a0d9fc0`, projected 10.3 h each, or 16.5 to 19.4 h
+pessimistically (`CODE_PLAN.md` section 4, S7, step 2); on 2026-12-18 one had finished and two were still
+running at 17 h (Peter). Then `realign.py collect --tarball` checks the result. Divvier-pf on the 1,000
+training loci is ready (step 3): Peter makes Divvier's environment from `s7/divvier.lock` on a compute node and
+submits one 32-core job of `s7/slurm/divvierpf.sbatch` on the collected `aligned.tar.gz` (`CLAUDE.md`, S7
+data), then `divvierpf.py collect --tarball` checks it.
 
 The rest of S7's planning, and S6's, Peter and the agent do together, before any training. SIM-2 ran no
 Level 3 fit, so it does not settle whether S6's Level 3 driver is worth building; one QMaker-style pass, as

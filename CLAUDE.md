@@ -153,6 +153,11 @@ cmake --build ~/iqtree3-build -j 4
   Realignment (`CODE_PLAN.md` section 4, S7, step 2; usage in `s7/realign.py`'s docstring): Muscle5 release binaries in
   `~/iqtree3-data/tools/muscle-v5.3/` and `muscle-v5.1/`, read-only, SHA-256 beside each; on Puma
   `s7/slurm/realign.sbatch SHARD SHARDS RUNDIR TAR MUSCLE CLONE` per shard, then `realign.py collect --out RUNDIR --tarball`.
+  Divvier-pf (step 3; usage in `s7/divvierpf.py`'s docstring): Divvier 1.01 in `~/iqtree3-data/tools/divvier-v1.01/`,
+  read-only (read its `README.md`): `env/`, bioconda's build from `s7/divvier.lock`, is the one used; `src/`, built
+  from source, is the backup. On Puma Peter makes the env from the lock on a compute node (`conda create -p PREFIX
+  --file divvier.lock`), then `s7/slurm/divvierpf.sbatch SHARD SHARDS RUNDIR ALIGNED PREFIX/bin/divvier CLONE` per
+  shard, ALIGNED being realign's `aligned.tar.gz`, then `divvierpf.py collect --aligned ALIGNED --out RUNDIR --tarball`.
 - **Puma (UA HPC), for SIM-2 and S7.**
   - **Policy.** Under UA's agentic AI policy the agent never connects to the cluster, submits or
     operates jobs, or holds credentials. It writes and commits the scripts; Peter clones or pulls,
