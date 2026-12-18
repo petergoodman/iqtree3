@@ -8,6 +8,18 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-17 (thirtieth session): S7's primary analysis set (decision 048); Wheeler et al.'s OrthoMaM deposit fetched and checked
+
+- **Done.** Read Wheeler et al. 2026 in full and their deposit's scripts (github.com/phylowheeler/CLOAK, `d846718c`). Peter set
+  S7's primary analysis to that pipeline's main steps with our matrices (decision 048; 039 and 043 reopened for S7); PLAN.md and
+  CODE_PLAN.md's S7 list record it. New `s7/orthomam.py` (`fetch`, `inventory`), tests 5 passed (`b02727c3`).
+- **Check** (`~/iqtree3-runs/s7/20261218T013012Z-b02727c3-inventory`, clean): counts, species, split sizes, protein and aligned as the
+  paper says. **Failed:** the Methods' seven-group rule, 720 loci lacking a group. Found: `!` (4,049 loci) passes their realignment
+  wrapper, so S7 strips it; test loci slightly longer than training (exploratory KS p 0.002). Details: PLAN.md current state.
+- **Note.** A design-only shell scan in the scratchpad counted every character of the archive, amino acids included; its output
+  was not read, so no composition was seen before the confirmatory plan.
+- **Next.** Peter: the 720 loci and the split (risk 9); the agent: Muscle5 realignment and Divvier-pf scripts for Puma.
+
 ## 2026-12-07 (twenty-ninth session): CR's records checked; tier B and the review's side findings recorded; question 26 (exploratory)
 
 - **Done.** Checked CR's records against git, the frozen binaries, the chains' run files and CI: all true. CI on

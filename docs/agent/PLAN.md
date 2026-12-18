@@ -214,7 +214,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 | SIM-1 | G5 (simulation support), G6 (part) | Simulator check, exact recovery and screen, pipeline and pilot | AliSim's two-taxon exact check (three joint-law configurations, the root composition, frozen and gate binaries byte-identical) passes, or its fallback does; the oracle's NQC objective fitted to exact pattern frequencies returns the true Q in R1 to R6 within decision 021's SIM-1 rows; the screen's 14 fits tabled with flags and follow-ups; bird scaffold committed; pipeline with its reproducibility and wiring checks; pilot run (SIM-2's plan, first listed here, moved to its own session by Peter on 2026-11-18) | done 2026-11-18 (gate record in `CHANGELOG.md`, SIM-1 close; exact recovery passed after R4's counted failure and a solver fix) |
 | SIM-2 | G6 (part) | Simulation study on Puma | the approved plan's cells (`CODE_PLAN.md` section 3.8; arms in decision 045) run, every NQC fit at stage P and stage B (decision 039), failed fits counted, every result with Monte Carlo standard errors; outputs for S7's confirmatory plan: reference distributions of the circulation statistic (decision 041), the stopping setting (decision 039), how much of the available data the fit needs; recovery at P and B for the manuscript | done 2026-11-29 (gate record in `CHANGELOG.md`, SIM-2 close): every phase of the five shards and of the seeded GTR20 arm (decision 046) done, none failed; the confirmatory `analyze` failed no asserted row; departures and the independent audit's qualifications named; S6's and S7's lists wait for collaborative planning (Peter). Plans: `docs/agent/archive/SIM2_plan_2026-11-19.md`, `SIM2_gtr20_seeded_plan_2026-11-24.md`; audit: `SIM2_audit_2026-11-28.md` |
 | S6 | G5 | Workflow | candidate-set and mixing-guard tests; G5's remaining conditions | not started; its list with S7's collaborative planning (next step) |
-| S7 | G6 | Science: decision 048's primary analysis, Wheeler et al.'s pipeline with this study's matrices | the primary analysis (`CODE_PLAN.md` section 4, S7) and the confirmatory plan's checks; whether decision 039's convergence protocol, the parametric bootstraps of decisions 040 and 041 and the gene resampling of π* stay is open; G6's remaining conditions | planned in part (decision 048, 2026-12-17); its data check, then realignment and Divvier-pf, next; the rest waits for collaborative planning (next step) |
+| S7 | G6 | Science: decision 048's primary analysis, Wheeler et al.'s pipeline with this study's matrices | the primary analysis (`CODE_PLAN.md` section 4, S7) and the confirmatory plan's checks; whether decision 039's convergence protocol, the parametric bootstraps of decisions 040 and 041 and the gene resampling of π* stay is open; G6's remaining conditions | planned in part (decision 048, 2026-12-17); its data checked (current state); realignment and Divvier-pf next; the rest waits for collaborative planning (next step) |
 
 ## Risks and open questions
 
@@ -222,7 +222,7 @@ and S7's two bootstraps complete them. The slices run in the order decision 040 
 
 | # | Item | Resolved by |
 |---|---|---|
-| 9 | Real data for S7: Wheeler et al.'s deposited OrthoMaM v12 loci and split (decision 048), checked against the paper by `s7/orthomam.py inventory`. The confirmatory plan, written before π* is computed or any matrix trained on these data, is still to come (S5 uses no real set beyond aa_example, decision 042) | Peter: the plan |
+| 9 | Real data for S7: Wheeler et al.'s deposited OrthoMaM v12 loci and split (decision 048), checked against the paper on 2026-12-17 (current state): as described, except 720 loci that the Methods' group rule would exclude, and a split whose randomness is not confirmed. The confirmatory plan, written before π* is computed or any matrix trained on these data, is still to come (S5 uses no real set beyond aa_example, decision 042) | Peter: the plan; whether the 720 loci and the deposited split stay |
 | 11 | Scientific success criterion and manuscript details (placeholder above); the primary endpoint is set by decision 048 (gene trees' Lin–Rajan–Moret distance) | Peter, in S7's collaborative planning (next step), with SIM-2's results (decision 041) |
 | 23 | Reported by the S3 plan's review, not verified: resuming an `-S` tree search with `+I+G` may restore stale top-level model keys, for every model (`UPSTREAM_FINDINGS.md`, Risk 23). Outside S3's validation paths, which use `-te` | Checked before it becomes a question for the maintainers |
 | 24 | Fits stop short of their peaks under IQ-TREE's stopping rules, for every model, so comparing two fits' scores (box against wide, NQC against NONREV, D08's arms) needs a convergence protocol. IQ-TREE's optimizer stays unchanged (decision 009). At scale the shortfall grows: in SIM-2's cell A the oracle's climb gained 48 to 395 over IQ-TREE's 20-round endpoints (cell means), and in cell H IQ-TREE at its default rounds still ended 118 to 525 below its climb. The stopping rules and the measurements: `UPSTREAM_FINDINGS.md`, Risk 24 | Testing: S3c's first part (done 2026-10-25). Science: decision 039's setting, measured by SIM-2; its clause reopening IQ-TREE's L-BFGS-B for NQC, on which SIM-2's results bear, goes to S7's collaborative planning (next step). For S7, 048 reopens 039's setting, and Peter expects every arm to run at IQ-TREE's own stopping, its shortfall stated as a limitation (2026-12-17) |
@@ -438,6 +438,21 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
   this path. Which stopping rule and how many rounds produced the published Q.* and NQ.* matrices is reported
   in neither paper and found in neither deposit (question 25). Results and departures: `CHANGELOG.md`,
   2026-12-04 to 2026-12-06.
+- **S7's data (2026-12-17; an exploratory check, structure only, no composition read):** Wheeler et al.'s
+  deposit, in `~/iqtree3-data/raw/wheeler2026-cloak/` (SHA-256 in `fetch.json`), matches their Methods in
+  count (6,769 loci: 1,000 training, 5,769 test), species (190, the species tree's tips) and type (protein,
+  aligned), with no locus in both sets; the tree is rooted, bifurcating and ultrametric (`s7/orthomam.py
+  inventory`, `~/iqtree3-runs/s7/20261218T013012Z-b02727c3-inventory/`, clean at `b02727c3`). Departures:
+  - 720 loci (117 training, 603 test) lack a sequence in at least one of OrthoMaM's seven groups (taken from
+    the species tree's clades), so the Methods' selection rule does not describe the deposit; 532 lack both
+    monotremes.
+  - `!`, in 4,049 loci, is not removed by their realignment wrapper; S7 removes it (`CODE_PLAN.md` section 4,
+    S7, step 2).
+  - Test loci are slightly longer than training loci (median mean ungapped length 472 against 446; two-sample
+    Kolmogorov–Smirnov p 0.002 for length and for columns, 0.59 for taxa), so the split's randomness is not
+    confirmed. All matrices are scored on the same test loci, so the difference favours no arm.
+
+  A stop codon `*` ends nearly every sequence (11,023 inside one); 6,383 loci hold identical sequences.
 - **CR (a side excursion, not a slice; done, merged back on 2026-12-07):** the code consolidation and reuse
   review behind risk 29 (decisions 001, 047; `CLAUDE.md`, Git). `nq-constrained-pi` now holds tier A's changes
   A1 to A9 and the message commit: NQC's comments in IQ-TREE's style (constraint 10), the chart in NQC's files,
@@ -463,10 +478,11 @@ audits' low findings are in `CODE_PLAN.md` section 4, "Known and left alone".
 
 ## Next step
 
-S7's primary analysis is set (decision 048; its steps in `CODE_PLAN.md` section 4, S7). Next: its data check
-(`s7/orthomam.py`), then, because both take cluster time, the realignment of all 6,769 loci with the current
-Muscle5 and Divvier-pf on the 1,000 realigned training loci, on Puma (the agent writes and commits the
-scripts, Peter submits them; `CLAUDE.md`, Puma).
+S7's primary analysis is set (decision 048; its steps in `CODE_PLAN.md` section 4, S7) and its data checked
+(current state). Next, because both take cluster time: the realignment of all 6,769 loci with the current
+Muscle5, then Divvier-pf on the 1,000 realigned training loci, on Puma (the agent writes and commits the
+scripts, Peter submits them; `CLAUDE.md`, Puma). The realignment waits on nothing; Divvier-pf waits on Peter's
+choice of the split (risk 9).
 
 The rest of S7's planning, and S6's, Peter and the agent do together, before any training. SIM-2 ran no
 Level 3 fit, so it does not settle whether S6's Level 3 driver is worth building; one QMaker-style pass, as

@@ -2171,7 +2171,8 @@ S7, in part: decision 048's primary analysis, Wheeler et al. 2026's best-model p
 matrices; the rest of its list waits for the planning in PLAN.md's next step. Their deposit's scripts
 (github.com/phylowheeler/CLOAK at `d846718c`, read 2026-12-17) give the reference commands quoted below. Steps:
 1. **Data.** The deposit's `Data/orthomam.tar.gz` (6,769 raw OrthoMaM v12 alignments in `train/` and `test/`) and
-   `Data/vertlife_mammal.nwk`, fetched and checked by `s7/orthomam.py` (`fetch`, `inventory`).
+   `Data/vertlife_mammal.nwk`, fetched and checked by `s7/orthomam.py` (`fetch`, `inventory`; done 2026-12-17,
+   findings in PLAN.md's current state).
 2. **Realignment** of all 6,769 loci with the current Muscle5 release, `-align` at its defaults (theirs: v5.1).
    As their `realign_msa.py`, X, ?, *, . and gaps are removed before Muscle5; `!` too, which their list lacks.
 3. **Divvier-pf** on the 1,000 realigned training loci: `divvier -partial -divvygap` (their `divvierpf.sh`).
