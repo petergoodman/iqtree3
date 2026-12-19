@@ -8,6 +8,17 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
+## 2026-12-19 (thirty-second session): S7's Divvier-pf done and checked
+
+- **Done.** Peter's Puma job 25090918 (`e317c77c`, 32 cores, 2.98 h) and `collect`; run files moved from Downloads,
+  each SHA-256 checked, to `~/iqtree3-runs/s7/divvierpf-puma-e317c77c/`. All 1,000 filtered files are partial filterings
+  of their loci; every exit code 0; median 98.6% of residues kept, least 41.8%; one row emptied (train_310).
+- **Failed.** `collect`'s "done log record" row, for five loci: a work directory's removal failed on Puma after their
+  outputs were written, and `divvierpf.py`'s handler then raised past itself (`CODE_PLAN.md` section 4, S7, step 3; not
+  fixed). Rerun on the laptop at `e332d7b1`, the five are byte-identical to Puma's. The projection was low: 35.3 CPU h
+  for 995 loci against 19.7, train_404 2.98 h against 20 to 85 min.
+- **Next.** S7's collaborative planning (PLAN.md, next step), step 4's training settings and train_310's empty row first.
+
 ## 2026-12-18 (thirty-first session): S7's realignment checked; Divvier-pf ready for Puma
 
 - **Divvier.** v1.01 (`70ceca5b`, 2019) is the only version on GitHub and bioconda; Wheeler et al. name none and took it

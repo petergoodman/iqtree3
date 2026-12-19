@@ -2214,7 +2214,21 @@ matrices; the rest of its list waits for the planning in PLAN.md's next step. Th
    185, 1,681) 148 s and 208 MB, so seconds ≈ 1.12e-4 cost^0.59. Over the training loci's costs
    (`plan-central/costs.tsv`) that is 19.7 core-hours, and the longest locus, train_404 (7.9e11), 20 min, or
    85 min if time grows linearly in cost beyond test_3723's (99 training loci exceed it): about 40 to 90 min on
-   32 cores. Divvier is not timed on Puma.
+   32 cores. **Done** on Puma at `e317c77c` (job 25090918, 32 cores, 2026-12-19, after a preflight of test_108 in
+   16.8 s, the laptop's speed; run files in `~/iqtree3-runs/s7/divvierpf-puma-e317c77c/`): Divvier exited 0 on
+   every locus, one core each; `collect` found all 1,000 filtered files partial filterings of their aligned loci,
+   on `aligned.tar.gz` `4957fbed...` with the recorded binary; `filtered.tar.gz` SHA-256 `56f75842...`. Residues
+   kept per locus: median 0.986, 10th percentile 0.934, least 0.418 (train_939); one row emptied (train_310).
+   `collect`'s row "every filtered file has a 'done' log record" failed for train_36, 202, 271, 339 and 653,
+   logged failed with a bare `FileNotFoundError` though their files had been written and checked: removing the
+   work directory after success failed on Puma, cause not established (the five directories left there would
+   show it), and the error handler's read of `stdout.txt`, which the removal had already deleted, raised past it,
+   losing their timings. Not fixed, as no further Divvier run is planned; fix before any: the handler reads
+   `stdout.txt` unguarded, and a failed removal fails a finished locus. The five, rerun on the laptop at
+   `e332d7b1` with the same binary (`~/iqtree3-runs/s7/20261219T174927Z-e332d7b1-divvierpf-rerun5/`,
+   `compare.txt`), are byte-identical to Puma's. The projection was low: 35.3 CPU hours for the other 995 loci,
+   and train_404 took 2.98 h on one core at 8.7 GB peak (more than the laptop's VM holds), so the log spans
+   2.98 h, about 95 charged core-hours at 32 cores (sacct not read), an hour inside the job's limit.
 4. **Training** on the unfiltered and on the Divvier-pf training loci, settings open. Theirs, one pass under
    `-S`: `-mset LG,WAG,JTT -cmax 4`, then `--model-joint GTR20+FO --init-model LG` on those trees (`qmaker.sh`).
 5. **Composition at inference**, open: theirs is each test locus's own, `-mfreq F`; NQC keeps π*.
