@@ -167,7 +167,9 @@ cmake --build ~/iqtree3-build -j 4
   - **No account or path in committed files.** His Slurm account and xdisk path are given on the
     command line and never written into a committed file.
   - **The machine.** Rocky Linux 9; AMD EPYC 7642 (AVX2); 5 GB a core; charged as cores × wall time;
-    modules only on compute nodes.
+    modules only on compute nodes. Batch jobs set `OMP_NUM_THREADS=1`: Muscle5 given `-threads 8` ran on
+    one core in S7's realignment (CODE_PLAN.md section 4, S7, step 2), so a threaded program's first job on
+    Puma is checked for CPU time over wall time before more are sized on its threads.
   - **Binaries.** The frozen and gate binaries run there unrebuilt (verified 2026-11-18).
   - **Conda.** It loads through a module, so only on a compute node (a job or an `interactive`
     session). Peter's block: `module load anaconda`, then `source ~/.bashrc && conda activate`, then
@@ -180,6 +182,11 @@ cmake --build ~/iqtree3-build -j 4
     `sbatch` ran from (Slurm's default, not checked on Puma). Jobs are therefore submitted from the
     run directory, and the run directory, logs and any file Peter makes stay outside the clone;
     otherwise every job stops at its clean-tree check.
+  - **Moving files.** Peter moves files to and from Puma with the HPC web GUI, through his Windows
+    Downloads folder (`/mnt/c/Users/peter/Downloads` in WSL). The agent moves a download into its run
+    directory under `~/iqtree3-runs/` in WSL, in the run directory's layout, checks each copy against its
+    original and then deletes the original, or gives him one Debian command that does it; an upload it
+    stages in Downloads. Never ask him to use WinSCP or to save into `\\wsl.localhost` (Peter, 2026-12-18).
   - **Where things are.** Runbook, design and cost: `CODE_PLAN.md` 3.8, "SIM-2's plan"; the budget
     ceiling: PLAN.md risk 26.
   - **SIM-2 commands** (driver `test_scripts/fixedeq/sim/sim2.py`; full usage in its docstring):

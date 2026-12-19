@@ -8,17 +8,17 @@ gate record and may run to 25 lines. The next session starts from the top entry.
 This is a fork of `iqtree/iqtree3`. Entries here describe work on the fork, not upstream
 development.
 
-## 2026-12-18 (thirty-first session): S7's Divvier-pf ready for Puma
+## 2026-12-18 (thirty-first session): S7's realignment checked; Divvier-pf ready for Puma
 
-- **Version.** Divvier's GitHub last changed in 2019; v1.01 (`70ceca5b`) is its only release and bioconda's only version.
-  Wheeler et al.'s Methods name none; their deposit (all seven `cloak_env.yml` versions, `divvierpf.sh`) takes it unpinned
-  from bioconda, so the version holds by elimination, the build unrecorded. Settings theirs (`-partial -divvygap`).
-- **Done.** Bioconda's 1.01 (`h5ca1c30_5`, `s7/divvier.lock`) and a source build as backup in `~/iqtree3-data/tools/divvier-v1.01/`;
-  both reproduce the release's example and agree byte for byte on three loci, a rerun too. `s7/divvierpf.py` and
-  `s7/slurm/divvierpf.sbatch`; tests 13 passed. Laptop timing projects 19.7 core-hours; one 32-core job (CODE_PLAN.md, S7, step 3).
-- **Failed.** The upstream Makefile under g++ 12 (missing `<cstring>`; built with `-include cstring`); my first example
-  check omitted `-mincol 4`; one JSON read used Debian's system Python, against the rule.
-- **Next.** Realignment's last two shards (17 h on 2026-12-18), `realign.py collect --tarball`, then Peter's Divvier-pf job.
+- **Divvier.** v1.01 (`70ceca5b`, 2019) is the only version on GitHub and bioconda; Wheeler et al. name none and took it
+  unpinned from bioconda, build unrecorded; settings theirs. Bioconda's build (`s7/divvier.lock`) and a source backup agree
+  byte for byte. `s7/divvierpf.py`, `s7/slurm/divvierpf.sbatch` (`e317c77c`), 19.7 core-hours by laptop timing (step 3).
+- **Realignment** (step 2): Peter's `collect` on Puma passed every row; three loci equal the laptop's. The large loci ran on
+  one core though given eight (`OMP_NUM_THREADS=1`; now in CLAUDE.md, Puma): 6,220 charged core-hours for 2,275 CPU hours.
+- **Rules from Peter:** files move through the HPC web GUI and Windows Downloads, never WinSCP (CLAUDE.md, Puma).
+- **Failed.** Upstream Makefile under g++ 12; my first example check omitted `-mincol 4`; a JSON read in Debian's system
+  Python; I told Peter to use WinSCP and left `<clone>` for him to fill in.
+- **Next.** Peter's Divvier-pf preflight and job, then `divvierpf.py collect`; then S7's collaborative planning.
 
 ## 2026-12-17 (thirtieth session): S7's primary analysis set (decision 048); OrthoMaM deposit checked; realignment ready for Puma
 

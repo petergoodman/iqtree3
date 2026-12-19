@@ -1343,8 +1343,8 @@ given: on Puma, one under Peter's xdisk directory; on the laptop,
      curve is in the checked-out commit; `run` refuses shard 5 without it.
   6. **Login node:** watch with `squeue -u $USER` and each job's `slurm-*.out`.
   7. **After each round:** run `S collect --out <run dir>` (compute node, since conda loads only there),
-     download the tarball with WinSCP (`filexfer.hpc.arizona.edu`) into
-     `\\wsl.localhost\Debian\home\petergoodman\iqtree3-runs\sim2\`, and tell the agent. Resubmit only the
+     download the tarball through the HPC web GUI into Windows Downloads (the agent moves it into
+     `~/iqtree3-runs/sim2/`; CLAUDE.md, Puma, "Moving files"), and tell the agent. Resubmit only the
      shards it names, with the core counts it names. Finished phases are skipped.
 - **Laptop work before submission,** in this order:
   1. **Calibration.** An engineering measurement, recorded here with its commands, about 3 to 5 h, run
@@ -1621,7 +1621,7 @@ given: on Puma, one under Peter's xdisk directory; on the laptop,
      <clone>/test_scripts/fixedeq/sim/slurm/sim2_gtr20.sbatch K <run dir> <frozen> <gate> <clone>`.
   4. After the jobs end, on a compute node with the conda block: `python
      <clone>/test_scripts/fixedeq/sim/sim2_gtr20.py collect --out <run dir>`; download
-     `collect-gtr20-*.tar.gz` with WinSCP into `\\wsl.localhost\Debian\home\petergoodman\iqtree3-runs\sim2-gtr20\`;
+     `collect-gtr20-*.tar.gz` through the HPC web GUI (the agent moves it into `~/iqtree3-runs/sim2-gtr20/`);
      tell the agent.
 - **Cost:** `sim2_gtr20.py design` at p = 0.05 and ratio 1.0141, its numbers in PLAN.md risk 26; every fit
   starts in its shard's first wave, and round 1's longest fit times the ratio is 27.9 h, inside the 40 h cap.
@@ -2189,6 +2189,13 @@ matrices; the rest of its list waits for the planning in PLAN.md's next step. Th
    (`plan-puma-central`, `plan-puma-pessimistic` in `~/iqtree3-runs/s7-bench/`): 10.3 h a job, or 16.5 h and
    19.4 h for the longest locus with cost^1.2 and the factor raised by a quarter for a full node. Muscle5
    v5.1 on test_351 (two threads, 719 CPU s) differs from v5.3: sum-of-pairs 0.998, total column 0.913.
+   **Done** on Puma at `3a0d9fc0` (jobs 25080409 to 25080411, 2026-12-18; run files in
+   `~/iqtree3-runs/s7/realign-puma-3a0d9fc0/`): `collect` passed every row (6,769 aligned, every row's residues
+   its input's, none failed); `aligned.tar.gz` SHA-256 `4957fbed...`; test_108, test_351 and test_3723
+   byte-identical to the laptop's v5.3 alignments. The 39 large loci ran on one core each though given eight
+   (CPU over wall 0.99 to 1.00; Puma's batch jobs set `OMP_NUM_THREADS=1`, `CLAUDE.md`, Puma, not diagnosed
+   further), so 2,275 CPU hours cost 6,220 charged core-hours and the longest locus, train_404, took 24.4 h on
+   one core; thread count does not change Muscle5's output (test_351, above).
 3. **Divvier-pf** on the 1,000 realigned training loci: `divvier -partial -divvygap` (their `divvierpf.sh`), every
    other option at its default, as theirs (threshold 0.857, which `-h` misprints as 0.774; `-mincol 2`). Divvier
    1.01 (tag v1.01, `70ceca5b`, the repository's last commit, 2019) is the only version on GitHub and bioconda;
@@ -2199,13 +2206,15 @@ matrices; the rest of its list waits for the planning in PLAN.md's next step. Th
    `s7/divvierpf.py run` filters one locus a core in a new work directory, checks each output as a partial
    filtering of its input and resumes; `collect` checks all 1,000, reports rows emptied (step 4 decides their
    handling; their `scripts.tar.gz` holds `fasta_drop.py`, which drops all-gap rows, used where is not shown) and
-   writes `filtered.tar.gz`; Puma runs it through `s7/slurm/divvierpf.sbatch`. Layout: one shard of 32 cores,
-   `--time=12:00:00`, from laptop timings on 2026-12-18 (`divvierpf.py run --loci`, one core a locus, three at
-   once; `~/iqtree3-runs/s7-bench/divvier-20261218T213952Z-*`): test_108 (cost 5.5e8; 181 rows, 234 columns)
-   16.3 s, test_351 (3.5e9; 185, 543) 47.6 s, test_3723 (2.3e10; 185, 1,681) 148 s and 208 MB, so seconds ≈
-   1.12e-4 cost^0.59. Over the training loci's costs (`plan-central/costs.tsv`) that is 19.7 core-hours, and the
-   longest locus, train_404 (7.9e11), 20 min, or 85 min if time grows linearly in cost beyond test_3723's (99
-   training loci exceed it): about 40 to 90 min on 32 cores. Divvier is not timed on Puma.
+   writes `filtered.tar.gz`; Puma runs it through `s7/slurm/divvierpf.sbatch`, after a preflight in an
+   `interactive` session (`run --loci test_108`, 16.3 s on the laptop). Layout: one shard of 32 cores,
+   `--time=04:00:00` (a timed-out shard resumes), from laptop timings on 2026-12-18 (`divvierpf.py run
+   --loci`, one core a locus, three at once; `~/iqtree3-runs/s7-bench/divvier-20261218T213952Z-*`):
+   test_108 (cost 5.5e8; 181 rows, 234 columns) 16.3 s, test_351 (3.5e9; 185, 543) 47.6 s, test_3723 (2.3e10;
+   185, 1,681) 148 s and 208 MB, so seconds ≈ 1.12e-4 cost^0.59. Over the training loci's costs
+   (`plan-central/costs.tsv`) that is 19.7 core-hours, and the longest locus, train_404 (7.9e11), 20 min, or
+   85 min if time grows linearly in cost beyond test_3723's (99 training loci exceed it): about 40 to 90 min on
+   32 cores. Divvier is not timed on Puma.
 4. **Training** on the unfiltered and on the Divvier-pf training loci, settings open. Theirs, one pass under
    `-S`: `-mset LG,WAG,JTT -cmax 4`, then `--model-joint GTR20+FO --init-model LG` on those trees (`qmaker.sh`).
 5. **Composition at inference**, open: theirs is each test locus's own, `-mfreq F`; NQC keeps π*.
